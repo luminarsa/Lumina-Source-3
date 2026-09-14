@@ -1,4 +1,4 @@
-// Currently active sources reported on 9:22:41 PM PST 7/30/2026
+// Currently active sources reported on 6:18:22 PM PST 9/13/2026
 
 // None Anime Tested: 936075
 // Anime Tested: 37854
@@ -6,6 +6,18 @@
 // Fshare/Fsonic Tested: 155 ( they don't have Michael )
 
 export const SOURCES = [
+    {
+        key: '4khdhub',
+        label: '4KHDHub',
+        sourceFile: '4khdhub',
+        proxyParam: 'khd',
+        timeout: 35000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        skipProxy: true,
+    },
+
     {
         key: '123anime',
         label: '123Anime',
@@ -23,6 +35,25 @@ export const SOURCES = [
                 Origin: 'https://play2.echovideo.ru',
             },
         },],
+    },
+
+    {
+        key: '111477',
+        label: '111477',
+        sourceFile: '111477',
+        proxyParam: 'a11',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /111477\.xyz/i,
+            headers: {
+                Referer: 'https://st.111477.xyz/',
+                Origin: 'https://st.111477.xyz',
+            },
+        }],
     },
 
     {
@@ -67,40 +98,6 @@ export const SOURCES = [
         timeout: 25000,
         jitter: 500,
         retries: 2
-    },
-
-    {
-        key: 'anipm-sub',
-        sourceFile: 'anipm',
-        label: 'AniPM (Sub)',
-        proxyParam: 'apsub',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        skipProxy: true,
-        skipVerify: true,
-        multiUrl: true,
-        verifyHeaders: {
-            Referer: 'https://ani.pm/',
-            Origin: 'https://ani.pm',
-        },
-    },
-
-    {
-        key: 'anipm-dub',
-        sourceFile: 'anipm',
-        label: 'AniPM (Dub)',
-        proxyParam: 'apdub',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        skipProxy: true,
-        skipVerify: true,
-        multiUrl: true,
-        verifyHeaders: {
-            Referer: 'https://ani.pm/',
-            Origin: 'https://ani.pm',
-        },
     },
 
     {
@@ -169,6 +166,25 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://cine.su/',
                 Origin: 'https://cine.su',
+            },
+        }],
+    },
+
+    {
+        key: 'downloadeverything',
+        label: 'DownloadEverything',
+        sourceFile: 'downloadeverything',
+        proxyParam: 'de',
+        timeout: 35000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /cloudflarestorage\.com|pixeldrain\.com|hakunaymatata\.com/i,
+            headers: {
+                Referer: 'https://downloadeverythingfromeverywhere.com/',
+                Origin: 'https://downloadeverythingfromeverywhere.com',
             },
         }],
     },
@@ -315,16 +331,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'mapple',
-        label: 'Mapple',
-        sourceFile: 'mapple',
-        proxyParam: 'mp',
-        timeout: 15000,
-        retries: 1,
-        jitter: 0
-    },
-
-    {
         key: 'meowtv',
         label: 'MeowTV',
         sourceFile: 'meowtv',
@@ -334,6 +340,44 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         skipProxy: true
+    },
+
+    {
+        key: 'movienight',
+        label: 'MovieNight',
+        sourceFile: 'movienight',
+        proxyParam: 'mn',
+        timeout: 20000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /movienig\.ht/i,
+            headers: {
+                Referer: 'https://movienig.ht/',
+                Origin: 'https://movienig.ht',
+            },
+        }],
+    },
+
+    {
+        key: 'movy',
+        label: 'Movy',
+        sourceFile: 'movy',
+        proxyParam: 'mv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /wecollege\.net|movy\.bz/i,
+            headers: {
+                Referer: 'https://www.movy.bz/',
+                Origin: 'https://www.movy.bz',
+            },
+        }],
     },
 
     {
@@ -373,28 +417,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'nova',
-        label: 'Nova',
-        sourceFile: 'nova',
-        proxyParam: 'nv',
-        timeout: 25000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-    },
-
-    {
-        key: 'megasource',
-        label: 'MegaSource',
-        sourceFile: 'megasource',
-        proxyParam: 'mg',
-        timeout: 25000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-    },
-
-    {
         key: 'purstream',
         sourceFile: 'purstream',
         label: 'Purstream',
@@ -417,6 +439,44 @@ export const SOURCES = [
     },
 
     {
+        key: 'streamaggregator',
+        label: 'StreamAggregator',
+        sourceFile: 'streamaggregator',
+        proxyParam: 'sa',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /streamaggregator\.in/i,
+            headers: {
+                Referer: 'https://streamaggregator.in/',
+                Origin: 'https://streamaggregator.in',
+            },
+        }],
+    },
+
+    {
+        key: 'vadapav',
+        label: 'Vadapav',
+        sourceFile: 'vadapav',
+        proxyParam: 'vp',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /vadapav\.mov/i,
+            headers: {
+                Referer: 'https://stremio.vadapav.mov/',
+                Origin: 'https://stremio.vadapav.mov',
+            },
+        }],
+    },
+
+    {
         key: 'vidapi',
         label: 'VidAPI',
         sourceFile: 'vidapi',
@@ -436,23 +496,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         sourcesTimeout: 10000,
-    },
-
-    {
-        key: 'videasy',
-        label: 'Videasy',
-        sourceFile: 'videasy',
-        proxyParam: 'vy',
-        timeout: 40000,
-        sourcesTimeout: 10000,
-        jitter: 900,
-        retries: 3,
-        multiUrl: true,
-        verifyHeaders: {
-            Accept: 'application/json, /; q=0.01',
-            Referer: 'https://player.videasy.net/',
-            Origin: 'https://player.videasy.net',
-        },
     },
 
     {
@@ -487,7 +530,6 @@ export const SOURCES = [
         retries: 2,
         skipProxy: true,
         multiUrl: true,
-        disabled: true, // Temporarily disabled because their site is down, all streams are returning 403's
     },
 
     {
@@ -603,25 +645,41 @@ export const SOURCES = [
     },
 
     {
-        key: 'xpass',
-        sourceFile: 'xpass',
-        label: 'XPass',
-        proxyParam: 'xp',
-        timeout: 20000,
-        jitter: 500,
-        retries: 2,
-        skipProxy: true,
-    },
-
-    {
-        key: 'zxcstream',
-        label: 'ZxcStream',
-        sourceFile: 'zxcstream',
-        proxyParam: 'zxc',
+        key: 'vuflix',
+        label: 'Vuflix',
+        sourceFile: 'vuflix',
+        proxyParam: 'vfx',
         timeout: 25000,
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /vuflix\.co/i,
+            headers: {
+                Referer: 'https://vuflix.co/',
+                Origin: 'https://vuflix.co',
+            },
+        }],
+    },
+
+    {
+        key: 'xdownloader',
+        label: 'XDownloader',
+        sourceFile: 'xdownloader',
+        proxyParam: 'xd',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /films365\.org/i,
+            headers: {
+                Referer: 'https://www.films365.org/',
+                Origin: 'https://www.films365.org',
+            },
+        }],
     },
 
 ];

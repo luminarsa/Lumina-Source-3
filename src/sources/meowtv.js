@@ -4,7 +4,7 @@ const API_BASE = 'https://api.meowtv.ru';
 const REFERER = 'https://meowtv.ru/';
 const ENC_DEC_API = 'https://enc-dec.app/api/dec-meowtv';
 
-const HEADERS = {
+const BASE_HEADERS = {
     'User-Agent': USER_AGENT,
     'Accept': 'application/json',
     'Referer': REFERER,
@@ -13,12 +13,45 @@ const HEADERS = {
 };
 
 const SERVERS = [
-    'hindiv3', 'tcloud'
+    'dcloud', 'acme', 'tcloud', 'ipcloud', 'turkce', 'hindiv3'
 ];
 
 const TIMEOUT_MS = 15000;
 
 export const VERIFY_HEADERS = { 'User-Agent': USER_AGENT, 'Referer': REFERER, 'Origin': 'https://meowtv.ru' };
+
+let cachedTicket = null;
+let ticketExpiry = 0;
+
+/**
+ * Fetches a stream ticket or returns a cached valid ticket.
+ */
+async function getTicket(forceRefresh = false) {
+    const now = Date.now();
+    if (!forceRefresh && cachedTicket && now < ticketExpiry - 10000) {
+        return cachedTicket;
+    }
+
+    try {
+        const res = await fetchJson(`${API_BASE}/streams/ticket`, {
+            method: 'POST',
+            headers: {
+                ...BASE_HEADERS,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({})
+        });
+
+        if (res?.ticket) {
+            cachedTicket = res.ticket;
+            ticketExpiry = typeof res.exp === 'number' ? res.exp : now + 60000;
+            return cachedTicket;
+        }
+    } catch {
+    }
+
+    return null;
+}
 
 async function decryptPayload(payload) {
     try {
@@ -47,6 +80,12 @@ export async function getStream({ id, s, e, server }) {
             targets = SERVERS.includes(cleanName) ? [cleanName] : [targets[0]];
         }
 
+        const ticket = await getTicket();
+        const requestHeaders = {
+            ...BASE_HEADERS,
+            ...(ticket ? { 'x-stream-ticket': ticket } : {})
+        };
+
         const results = await Promise.all(targets.map(async srv => {
             try {
                 return await Promise.race([
@@ -56,7 +95,7 @@ export async function getStream({ id, s, e, server }) {
                             : `/streams/movie/${id}?s=${encodeURIComponent(srv)}`;
 
                         const payload = await fetchJson(`${API_BASE}${path}`, {
-                            headers: HEADERS
+                            headers: requestHeaders
                         });
 
                         if (!payload) return null;

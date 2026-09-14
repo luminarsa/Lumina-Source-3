@@ -63,6 +63,6 @@ export default class VylaSDK {
         return await fetchSubtitles(paths);
     }
     async getDownloads(id, s = null, e = null) {
-        return await fetchDownloads(id, s, e);
+        return await fetchDownloads(this, id, s, e);
     }
 }
