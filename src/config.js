@@ -305,6 +305,27 @@ export const SOURCES = [
     },
 
     {
+        key: 'vidcore',
+        label: 'VidCore',
+        sourceFile: 'vidcore',
+        proxyParam: 'vc',
+        timeout: 35000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+    },
+    {
+        key: 'vidfast',
+        label: 'VidFast',
+        sourceFile: 'vidfast',
+        proxyParam: 'vf',
+        timeout: 35000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+    },
+
+    {
         key: 'vidgod',
         label: 'VidGod',
         sourceFile: 'vidgod',
