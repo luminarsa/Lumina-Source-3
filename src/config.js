@@ -7,18 +7,6 @@
 
 export const SOURCES = [
     {
-        key: '4khdhub',
-        label: '4KHDHub',
-        sourceFile: '4khdhub',
-        proxyParam: 'khd',
-        timeout: 35000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-        skipProxy: true,
-    },
-
-    {
         key: '123anime',
         label: '123Anime',
         sourceFile: '123anime',
@@ -119,72 +107,20 @@ export const SOURCES = [
     },
 
     {
-        key: 'cinejoy',
-        label: 'Cinejoy',
-        sourceFile: 'cinejoy',
-        proxyParam: 'cj',
-        timeout: 30000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-        skipProxy: true,
-    },
-
-    {
-        key: 'cinesrc',
-        label: 'CineSrc',
-        sourceFile: 'cinesrc',
-        proxyParam: 'csr',
+        key: 'dulo',
+        label: 'Dulo',
+        sourceFile: 'dulo',
+        proxyParam: 'dl',
         timeout: 25000,
         jitter: 500,
         retries: 2,
         multiUrl: true,
         skipProxy: true,
-        skipVerify: true,
         cdnHeaders: [{
-            pattern: /glendale-plumbing\.com|1embed\.cc|bright\d+\.online/i,
+            pattern: /dulo\.mov/i,
             headers: {
-                Referer: 'https://cinesrc.st/',
-                Origin: 'https://cinesrc.st',
-            },
-        }],
-    },
-
-    {
-        key: 'cinesu',
-        label: 'CineSu',
-        sourceFile: 'cinesu',
-        proxyParam: 'cs',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true,
-        skipVerify: true,
-        cdnHeaders: [{
-            pattern: /glendale-plumbing\.com/i,
-            headers: {
-                Referer: 'https://cine.su/',
-                Origin: 'https://cine.su',
-            },
-        }],
-    },
-
-    {
-        key: 'downloadeverything',
-        label: 'DownloadEverything',
-        sourceFile: 'downloadeverything',
-        proxyParam: 'de',
-        timeout: 35000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-        skipProxy: true,
-        cdnHeaders: [{
-            pattern: /cloudflarestorage\.com|pixeldrain\.com|hakunaymatata\.com/i,
-            headers: {
-                Referer: 'https://downloadeverythingfromeverywhere.com/',
-                Origin: 'https://downloadeverythingfromeverywhere.com',
+                Referer: 'https://dulo.mov/',
+                Origin: 'https://dulo.mov',
             },
         }],
     },
@@ -209,45 +145,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'frame',
-        label: 'Frame',
-        sourceFile: 'frame',
-        proxyParam: 'fr',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true,
-    },
-
-    {
-        key: 'fsharetv',
-        label: 'FShareTV',
-        sourceFile: 'fsharetv',
-        proxyParam: 'fs',
-        timeout: 25000,
-        jitter: 600,
-        retries: 2,
-        multiUrl: false,
-        verifyHeaders: {
-            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,/;q=0.8',
-            'Accept-Language': 'en-US,en;q=0.9',
-            Referer: 'https://fsharetv.cc',
-        },
-    },
-
-    {
-        key: 'fsonic',
-        label: 'Fsonic',
-        sourceFile: 'fsonic',
-        proxyParam: 'fn',
-        timeout: 35000,
-        jitter: 600,
-        retries: 1,
-        multiUrl: true,
-    },
-
-    {
         key: 'fsonline',
         label: 'FSOnline',
         sourceFile: 'fsonline',
@@ -257,16 +154,6 @@ export const SOURCES = [
         jitter: 0,
         multiUrl: true,
         skipProxy: true,
-    },
-
-    {
-        key: 'hexa',
-        label: 'Hexa',
-        sourceFile: 'hexa',
-        proxyParam: 'hx',
-        timeout: 20000,
-        jitter: 500,
-        retries: 2,
     },
 
     {
@@ -305,44 +192,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'luna-sub',
-        label: 'Luna (Sub)',
-        sourceFile: 'luna',
-        proxyParam: 'lusub',
-        subtype: 'sub',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true,
-    },
-
-    {
-        key: 'luna-dub',
-        label: 'Luna (Dub)',
-        sourceFile: 'luna',
-        proxyParam: 'ludub',
-        subtype: 'dub',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true,
-    },
-
-    {
-        key: 'meowtv',
-        label: 'MeowTV',
-        sourceFile: 'meowtv',
-        proxyParam: 'mt',
-        timeout: 20000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true
-    },
-
-    {
         key: 'movienight',
         label: 'MovieNight',
         sourceFile: 'movienight',
@@ -378,18 +227,6 @@ export const SOURCES = [
                 Origin: 'https://www.movy.bz',
             },
         }],
-    },
-
-    {
-        key: 'peestream',
-        label: 'PeeStream',
-        sourceFile: 'peestream',
-        proxyParam: 'pee',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true,
     },
 
     {
@@ -456,26 +293,6 @@ export const SOURCES = [
             },
         }],
     },
-
-    {
-        key: 'vadapav',
-        label: 'Vadapav',
-        sourceFile: 'vadapav',
-        proxyParam: 'vp',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true,
-        cdnHeaders: [{
-            pattern: /vadapav\.mov/i,
-            headers: {
-                Referer: 'https://stremio.vadapav.mov/',
-                Origin: 'https://stremio.vadapav.mov',
-            },
-        }],
-    },
-
     {
         key: 'vidapi',
         label: 'VidAPI',
@@ -485,27 +302,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true
-    },
-
-    {
-        key: 'vidcore',
-        sourceFile: 'vidcore',
-        label: 'Vidcore',
-        proxyParam: 'vc',
-        timeout: 30000,
-        jitter: 500,
-        retries: 2,
-        sourcesTimeout: 10000,
-    },
-
-    {
-        key: 'vidfast',
-        label: 'Vidfast',
-        sourceFile: 'vidfast',
-        proxyParam: 'vf',
-        timeout: 35000,
-        jitter: 500,
-        retries: 1,
     },
 
     {
@@ -642,25 +438,6 @@ export const SOURCES = [
             Referer: 'https://vixsrc.to/',
             Origin: 'https://vixsrc.to',
         },
-    },
-
-    {
-        key: 'vuflix',
-        label: 'Vuflix',
-        sourceFile: 'vuflix',
-        proxyParam: 'vfx',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true,
-        cdnHeaders: [{
-            pattern: /vuflix\.co/i,
-            headers: {
-                Referer: 'https://vuflix.co/',
-                Origin: 'https://vuflix.co',
-            },
-        }],
     },
 
     {
