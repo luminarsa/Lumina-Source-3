@@ -1,11 +1,23 @@
-// Currently active sources reported on 6:18:22 PM PST 9/13/2026
-
-// None Anime Tested: 936075
-// Anime Tested: 37854
-
-// Fshare/Fsonic Tested: 155 ( they don't have Michael )
-
 export const SOURCES = [
+    {
+        key: '3eyedraven',
+        label: '3eyedraven',
+        sourceFile: '3eyedraven',
+        proxyParam: '3er',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /3eyedraven\.watch/i,
+            headers: {
+                Referer: 'https://3eyedraven.watch/',
+                Origin: 'https://3eyedraven.watch',
+            },
+        }],
+    },
+
     {
         key: '123anime',
         label: '123Anime',
@@ -107,6 +119,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'cinemaarmy',
+        label: 'CinemaArmy',
+        sourceFile: 'cinemaarmy',
+        proxyParam: 'ca',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /cinema\.army/i,
+            headers: {
+                Referer: 'https://cinema.army/',
+                Origin: 'https://cinema.army',
+            },
+        }],
+    },
+
+    {
         key: 'dulo',
         label: 'Dulo',
         sourceFile: 'dulo',
@@ -189,6 +220,25 @@ export const SOURCES = [
         verifyHeaders: {
             'Accept-Language': 'en-US,en;q=0.9',
         },
+    },
+
+    {
+        key: 'movenerds',
+        label: 'MoverNerds',
+        sourceFile: 'movenerds',
+        proxyParam: 'mnr',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /movenerds\.space/i,
+            headers: {
+                Referer: 'https://movenerds.space/',
+                Origin: 'https://movenerds.space',
+            },
+        }],
     },
 
     {
@@ -293,6 +343,26 @@ export const SOURCES = [
             },
         }],
     },
+
+    {
+        key: 'thugtv',
+        label: 'ThugTV',
+        sourceFile: 'thugtv',
+        proxyParam: 'tv',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /thugtv\.online|thuktv\.onrender\.com/i,
+            headers: {
+                Referer: 'https://thugtv.online/',
+                Origin: 'https://thugtv.online',
+            },
+        }],
+    },
+
     {
         key: 'vidapi',
         label: 'VidAPI',
@@ -424,6 +494,25 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+    },
+
+    {
+        key: 'vidy',
+        label: 'Vidy',
+        sourceFile: 'vidy',
+        proxyParam: 'vy',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /wecollege\.net|vidy\.st/i,
+            headers: {
+                Referer: 'https://www.vidy.st/',
+                Origin: 'https://www.vidy.st',
+            },
+        }],
     },
 
     {

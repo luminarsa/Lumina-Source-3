@@ -1,5 +1,3 @@
-// im being salty
-
 import { USER_AGENT, fetchJson } from '../utils/helpers.js';
 
 const C_ARRAY = [
