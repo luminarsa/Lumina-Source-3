@@ -280,6 +280,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'peestream',
+        label: 'PeeStream',
+        sourceFile: 'peestream',
+        proxyParam: 'pee',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /peestream\.in/i,
+            headers: {
+                Referer: 'https://peestream.in/',
+                Origin: 'https://peestream.in',
+            },
+        }],
+    },
+
+    {
         key: 'pengu',
         label: 'Pengu',
         sourceFile: 'pengu',
