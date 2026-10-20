@@ -1,7 +1,7 @@
 // usage: npm test
 // Configure the variables below to customize your testing environment
 
-import fs from "fs";
+import fs, { truncate } from "fs";
 import path from "path";
 import VylaSDK from "../src/sdk.js";
 import dotenv from "dotenv";
@@ -13,13 +13,13 @@ const CONFIG = {
     TV_ID: "37854",               // TV TMDB ID to test, for anime I recommend using a random ID like 37854
     TV_SEASON: "1",              // TV Season to test
     TV_EPISODE: "1",             // TV Episode to test
-    STREAM_SOURCE: "atsu",    // Source key to test
+    STREAM_SOURCE: "cinezo",    // Source key to test
 
     TEST_SUBTITLE: false,
     TEST_DOWNLOAD: false,
-    TEST_MOVIE: false,
-    TEST_TV: false,
-    TEST_MANGA: true,
+    TEST_MOVIE: true,
+    TEST_TV: true,
+    TEST_MANGA: false,
     MANGA_QUERY: "Steel Ball Run",
 
     EXTRA_SDK_PARAMS: {

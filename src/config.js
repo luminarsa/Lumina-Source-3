@@ -119,6 +119,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'cinecat',
+        label: 'Cinecat',
+        sourceFile: 'cinecat',
+        proxyParam: 'ccat',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /bluevelvet\.space/i,
+            headers: {
+                Referer: 'https://zcdn.bluevelvet.space/',
+                Origin: 'https://zcdn.bluevelvet.space',
+            },
+        }],
+    },
+
+    {
         key: 'cinemaarmy',
         label: 'CinemaArmy',
         sourceFile: 'cinemaarmy',
@@ -133,6 +152,43 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://cinema.army/',
                 Origin: 'https://cinema.army',
+            },
+        }],
+    },
+
+    {
+        key: 'cinesrc',
+        label: 'CineSrc',
+        sourceFile: 'cinesrc',
+        proxyParam: 'cs',
+        timeout: 35000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /cinesrc\.st/i,
+            headers: {
+                Referer: 'https://cinesrc.st/',
+                Origin: 'https://cinesrc.st',
+            },
+        }],
+    },
+
+    {
+        key: 'cinezo',
+        label: 'Cinezo',
+        sourceFile: 'cinezo',
+        proxyParam: 'czo',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /yenime\.net|flikhub\.net|hakunaymatata\.com/i,
+            headers: {
+                Referer: 'https://player.cinezo.live/',
+                Origin: 'https://player.cinezo.live',
             },
         }],
     },
@@ -185,6 +241,43 @@ export const SOURCES = [
         jitter: 0,
         multiUrl: true,
         skipProxy: true,
+    },
+
+    {
+        key: 'hexa',
+        label: 'Hexa',
+        sourceFile: 'hexa',
+        proxyParam: 'hx',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /hexa\.su|flixer\.su/i,
+            headers: {
+                Referer: 'https://hexa.su/',
+                Origin: 'https://hexa.su',
+            },
+        }],
+    },
+
+    {
+        key: 'hyper',
+        label: 'Hyper',
+        sourceFile: 'hyper',
+        proxyParam: 'hyp',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /hakunaymatata\.com/i,
+            headers: {
+                Referer: 'https://mzfi.me/',
+                Origin: 'https://mzfi.me',
+            },
+        }],
     },
 
     {
@@ -586,6 +679,17 @@ export const SOURCES = [
                 Origin: 'https://www.films365.org',
             },
         }],
+    },
+
+    {
+        key: 'yastream',
+        label: 'YaStream',
+        sourceFile: 'yastream',
+        proxyParam: 'ya',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
     },
 
 ];
