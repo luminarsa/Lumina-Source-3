@@ -188,6 +188,18 @@ export const SOURCES = [
     },
 
     {
+        key: 'frost',
+        label: 'FrostStream',
+        sourceFile: 'frost',
+        proxyParam: 'fst',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+    },
+
+    {
         key: 'fsonline',
         label: 'FSOnline',
         sourceFile: 'fsonline',
@@ -195,6 +207,18 @@ export const SOURCES = [
         timeout: 20000,
         retries: 1,
         jitter: 0,
+        multiUrl: true,
+        skipProxy: true,
+    },
+
+    {
+        key: 'hdhub',
+        label: 'HDHub',
+        sourceFile: 'hdhub',
+        proxyParam: 'hdh',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
         multiUrl: true,
         skipProxy: true,
     },
@@ -606,6 +630,18 @@ export const SOURCES = [
             Referer: 'https://vixsrc.to/',
             Origin: 'https://vixsrc.to',
         },
+    },
+
+    {
+        key: 'watchout',
+        label: 'Watchout',
+        sourceFile: 'watchout',
+        proxyParam: 'wo',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
     },
 
     {
