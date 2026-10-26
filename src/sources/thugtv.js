@@ -1,62 +1,63 @@
-import { getUA } from "../utils/helpers.js";
+import { fetchJson } from '../utils/helpers.js';
 
-const API_BASE = "https://thuktv.onrender.com/api";
-
-function getHeaders() {
-    return {
-        "User-Agent": getUA(),
-        Accept: "application/json",
-        Referer: "https://thugtv.online/",
-        Origin: "https://thugtv.online",
-    };
-}
-
-function mapSource(source) {
-    if (!source || !source.url) return null;
-    if (source.type !== "hls" && source.type !== "mp4") return null;
-    if (!/^https?:\/\//.test(source.url)) return null;
-
-    return {
-        url: source.url,
-        headers: {
-            "User-Agent": getUA(),
-            Referer: "https://thugtv.online/",
-            Origin: "https://thugtv.online",
-        },
-        server: source.name || source.label || "ThugTV",
-        quality: source.quality || "1080p",
-        type: source.type,
-        skipProxy: true,
-    };
-}
-
-export async function getStream(args) {
-    const { id, s = null, e = null } = args;
+export async function getStream({ id, s, e }) {
     const isTv = s != null && e != null;
+    const path = isTv ? `/stream/tv/${id}/${s}/${e}` : `/stream/movie/${id}`;
+    const mainUrl = `https://api.thugtv.online/api${path}`;
 
-    const url = isTv
-        ? `${API_BASE}/stream/tv/${id}/${s}/${e}`
-        : `${API_BASE}/stream/movie/${id}`;
+    const headers = {
+        'Accept': 'application/json',
+        'Referer': 'https://thugtv.online/',
+        'Origin': 'https://thugtv.online',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'
+    };
 
-    try {
-        const res = await fetch(url, {
-            headers: getHeaders(),
-            signal: AbortSignal.timeout(15000),
-        });
-        if (!res.ok) return null;
+    const res = await fetchJson(mainUrl, { headers }).catch(() => null);
+    if (!res || !Array.isArray(res.sources) || !res.sources.length) return null;
 
-        const data = await res.json();
-        const sources = Array.isArray(data?.sources) ? data.sources : [];
-        if (!sources.length) return null;
+    const allUrls = [];
 
-        const allUrls = sources
-            .map(mapSource)
-            .filter(Boolean);
+    for (const src of res.sources) {
+        if (src.type === 'embed') continue;
 
-        if (!allUrls.length) return null;
+        if (src.url && src.url.startsWith('http')) {
+            allUrls.push({
+                url: src.url,
+                server: `ThugTV - ${src.name || src.label || 'Direct'} (${src.quality || 'Auto'})`,
+                headers: {
+                    Referer: 'https://thugtv.online/',
+                    Origin: 'https://thugtv.online'
+                }
+            });
+            continue;
+        }
 
-        return { allUrls };
-    } catch {
-        return null;
+        if (src.resolvePath) {
+            const cleanPath = src.resolvePath.startsWith('/') ? src.resolvePath : `/${src.resolvePath}`;
+            const resolveUrl = `https://thugtv.online/api${cleanPath}`;
+
+            try {
+                const resolved = await fetchJson(resolveUrl, { headers });
+                const directUrl = resolved?.source?.url;
+                if (directUrl && directUrl.startsWith('http')) {
+                    allUrls.push({
+                        url: directUrl,
+                        server: `ThugTV - ${resolved.source.name || resolved.source.label || src.name || 'Direct'}`,
+                        headers: {
+                            Referer: 'https://thugtv.online/',
+                            Origin: 'https://thugtv.online'
+                        }
+                    });
+                }
+            } catch { }
+        }
     }
+
+    if (!allUrls.length) return null;
+
+    return {
+        url: allUrls[0].url,
+        headers: allUrls[0].headers,
+        allUrls
+    };
 }
