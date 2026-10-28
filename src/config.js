@@ -57,24 +57,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'bcine',
-        label: 'Bcine',
-        sourceFile: 'bcine',
-        proxyParam: 'bc',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /1embed\.cc|videasy\.to/i,
-            headers: {
-                Referer: 'https://bcine.ru/',
-                Origin: 'https://bcine.ru',
-            },
-        }],
-    },
-
-    {
         key: 'cinemaarmy',
         label: 'CinemaArmy',
         sourceFile: 'cinemaarmy',
@@ -361,14 +343,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
-        cdnHeaders: [{
-            pattern: /hakunaymatata\.com/i,
-            headers: {
-                Referer: 'https://net79.cc/',
-                Origin: 'https://net79.cc',
-            },
-        }],
     },
 
     {
@@ -493,7 +467,16 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /vidcore\.io/i,
+            headers: {
+                Referer: 'https://vidcore.io/',
+                Origin: 'https://vidcore.io',
+            },
+        }],
     },
+    
     {
         key: 'vidfast',
         label: 'VidFast',
@@ -506,25 +489,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'vidora',
-        label: 'Vidora',
-        sourceFile: 'vidora',
-        proxyParam: 'vdra',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true,
-        cdnHeaders: [{
-            pattern: /rousav\.tech|vidbolt\.xyz|vidrift\.in|goldenkite\.top|ravok\.buzz/i,
-            headers: {
-                Referer: 'https://vidora-3l2w.onrender.com/',
-                Origin: 'https://vidora-3l2w.onrender.com',
-            },
-        }],
-    },
-
-    {
         key: 'vidlink',
         label: 'Vidlink',
         sourceFile: 'vidlink',
@@ -532,7 +496,6 @@ export const SOURCES = [
         timeout: 20000,
         jitter: 500,
         retries: 2,
-        skipProxy: true,
         multiUrl: true,
     },
 
