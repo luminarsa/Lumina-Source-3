@@ -18,7 +18,7 @@ const CONFIG = {
     TEST_SUBTITLE: false,
     TEST_DOWNLOAD: false,
     TEST_MOVIE: true,
-    TEST_TV: false,
+    TEST_TV: true,
     TEST_MANGA: false,
     MANGA_QUERY: "Steel Ball Run",
 

@@ -458,7 +458,7 @@ export const SOURCES = [
             },
         }],
     },
-    
+
     {
         key: 'vidfast',
         label: 'VidFast',
