@@ -2,6 +2,7 @@ import { USER_AGENT, fetchText, fetchJson } from '../utils/helpers.js';
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const LM_DOMAINS = ['https://www.lookmovie2.to', 'https://lookmovie2.to', 'https://lookmovie.foundation'];
+
 const HEADERS_BASE = { 'User-Agent': USER_AGENT, 'Accept-Language': 'en-US,en;q=0.9' };
 
 async function searchLookMovie(type, title, year, clientIP) {

@@ -1,13 +1,18 @@
-import { fetchJson, resolveImdbId } from '../utils/helpers.js';
+import { fetchJson, resolveImdbId, resolveTmdbKey } from '../utils/helpers.js';
 
-export async function getStream({ id, s, e, tmdbApiKey, sdk }) {
+const BASE_URL = 'https://hdhub.thevolecitor.qzz.io';
+
+export async function getStream(args) {
+    const { id, s, e, sdk } = args || {};
     const isTv = s != null && e != null;
     const type = isTv ? 'series' : 'movie';
-    const imdb = await resolveImdbId(id, isTv, tmdbApiKey || sdk?.tmdbApiKey);
+    const apiKey = resolveTmdbKey(args, sdk);
+
+    const imdb = await resolveImdbId(id, isTv, apiKey);
     if (!imdb) return null;
 
-    const CONFIG = btoa(JSON.stringify({ "torbox": "unset", "qualities": "2160p,1080p,720p", "sort": "desc", "catalogs": "featured,popular" }));
-    const url = `https://hdhub.thevolecitor.qzz.io/${CONFIG}/stream/${type}/${imdb}${isTv ? `:${s}:${e}` : ""}.json`;
+    const config = btoa(JSON.stringify({ torbox: 'unset', qualities: '2160p,1080p,720p', sort: 'desc', catalogs: 'featured,popular' }));
+    const url = `${BASE_URL}/${config}/stream/${type}/${imdb}${isTv ? `:${s}:${e}` : ''}.json`;
 
     const res = await fetchJson(url).catch(() => null);
     if (!res || !Array.isArray(res.streams) || !res.streams.length) return null;
@@ -24,13 +29,15 @@ export async function getStream({ id, s, e, tmdbApiKey, sdk }) {
     const allUrls = validStreams.map(st => ({
         url: st.url,
         server: `HDHub - ${st.name || 'Server'}`,
+        quality: 'Auto',
+        type: st.url.includes('.m3u8') ? 'hls' : 'mp4',
         headers: st.behaviorHints?.proxyHeaders?.request || undefined,
-        skipProxy: st.behaviorHints?.notWebReady === false
+        skipProxy: st.behaviorHints?.notWebReady === false,
     }));
 
     return {
         url: allUrls[0].url,
         headers: allUrls[0].headers,
-        allUrls
+        allUrls,
     };
 }

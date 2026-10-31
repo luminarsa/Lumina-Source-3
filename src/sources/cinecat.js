@@ -1,19 +1,38 @@
 import { fetchJson } from '../utils/helpers.js';
 
-export async function getStream({ id, s, e }) {
+const BASE_URL = 'https://zcdn.bluevelvet.space';
+
+export async function getStream(args) {
+    const { id, s, e } = args || {};
     const isTv = s != null && e != null;
+
     const url = isTv
-        ? `https://zcdn.bluevelvet.space/cdn?tmdb=${id}&type=tv&season=${s}&episode=${e}`
-        : `https://zcdn.bluevelvet.space/cdn?tmdb=${id}&type=movie`;
+        ? `${BASE_URL}/cdn?tmdb=${id}&type=tv&season=${s}&episode=${e}`
+        : `${BASE_URL}/cdn?tmdb=${id}&type=movie`;
 
-    const res = await fetchJson(url);
-    if (!res || !res.ready || !res.url) return null;
+    try {
+        const res = await fetchJson(url);
+        if (!res || !res.ready || !res.url) return null;
 
-    return {
-        url: res.url,
-        headers: {
-            Referer: 'https://zcdn.bluevelvet.space/',
-            Origin: 'https://zcdn.bluevelvet.space',
-        }
-    };
+        const headers = {
+            Referer: `${BASE_URL}/`,
+            Origin: BASE_URL,
+        };
+
+        const allUrls = [{
+            url: res.url,
+            server: 'CineCat',
+            quality: 'Auto',
+            type: res.url.includes('.m3u8') ? 'hls' : 'mp4',
+            headers,
+        }];
+
+        return {
+            url: res.url,
+            headers,
+            allUrls,
+        };
+    } catch {
+        return null;
+    }
 }

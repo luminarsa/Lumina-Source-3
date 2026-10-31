@@ -1,22 +1,23 @@
 import { fetchJson, USER_AGENT } from '../utils/helpers.js';
 
-const BASE = "https://vidlink.pro";
-const HEADERS = { 'User-Agent': USER_AGENT, Origin: BASE, Referer: `${BASE}/` };
+const BASE_URL = 'https://vidlink.pro';
+const HEADERS = { 'User-Agent': USER_AGENT, Origin: BASE_URL, Referer: `${BASE_URL}/` };
 
-export async function getStream({ id, s, e }) {
+export async function getStream(args) {
+    const { id, s, e } = args || {};
+
     try {
         const encData = await fetchJson(`https://enc-dec.app/api/enc-vidlink?text=${id}`, { signal: AbortSignal.timeout(6000) });
         if (encData?.status !== 200 || !encData?.result) return null;
 
-        const basePath = s ? `${BASE}/api/b/tv/${encData.result}/${s}/${e || 1}` : `${BASE}/api/b/movie/${encData.result}`;
+        const basePath = s ? `${BASE_URL}/api/b/tv/${encData.result}/${s}/${e || 1}` : `${BASE_URL}/api/b/movie/${encData.result}`;
         const responses = await Promise.allSettled([
             fetchJson(basePath, { headers: HEADERS, signal: AbortSignal.timeout(10000) }),
-            fetchJson(`${basePath}?multiLang=0`, { headers: HEADERS, signal: AbortSignal.timeout(10000) })
+            fetchJson(`${basePath}?multiLang=0`, { headers: HEADERS, signal: AbortSignal.timeout(10000) }),
         ]);
 
         const streamList = [];
         const seenUrls = new Set();
-        const seenSubs = new Set();
 
         for (const res of responses) {
             if (res.status !== 'fulfilled' || !res.value?.stream) continue;
@@ -30,9 +31,9 @@ export async function getStream({ id, s, e }) {
                     quality: stream.playbackMetadata?.resolutions?.[0] ? `${stream.playbackMetadata.resolutions[0]}p` : 'Auto',
                     label: `Vidlink ${isDash ? 'DASH' : 'HLS'}`,
                     name: `Vidlink ${isDash ? 'DASH' : 'HLS'}`,
+                    server: 'Vidlink',
                     type: isDash ? 'dash' : 'hls',
                     headers: stream.playlistHeaders || {},
-                    server: 'Vidlink',
                 });
             }
 
@@ -51,9 +52,9 @@ export async function getStream({ id, s, e }) {
                         quality: `${q}p`,
                         label: `Vidlink ${q}p`,
                         name: `Vidlink ${q}p`,
+                        server: 'Vidlink',
                         type: qData.type || 'mp4',
                         headers: qData.headers || {},
-                        server: 'Vidlink',
                     });
                 }
             }
@@ -62,6 +63,8 @@ export async function getStream({ id, s, e }) {
         if (!streamList.length) return null;
 
         return {
+            url: streamList[0].url,
+            headers: streamList[0].headers,
             allUrls: streamList,
             streams: streamList,
         };

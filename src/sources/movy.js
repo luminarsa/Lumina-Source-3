@@ -1,10 +1,10 @@
-import { fetchJson, fetchText, getTmdbInfo } from '../utils/helpers.js';
+import { fetchJson, fetchText, getTmdbMetadata, resolveTmdbKey } from '../utils/helpers.js';
 
 const K = [
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
     0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
     0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
-    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174
+    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
 ];
 const MAGIC = [109, 118, 109, 49];
 
@@ -62,7 +62,7 @@ function initCipherState(keyStr, seedStr) {
     }
     return {
         S,
-        acc: scramble(0xa5a5a5a5 ^ n) >>> 0
+        acc: scramble(0xa5a5a5a5 ^ n) >>> 0,
     };
 }
 
@@ -82,7 +82,7 @@ function nextKeystreamWord(state, step) {
 }
 
 function decodeBase64Url(str) {
-    const padded = str.replace(/-/g, "+").replace(/_/g, "/").padEnd(4 * Math.ceil(str.length / 4), "=");
+    const padded = str.replace(/-/g, '+').replace(/_/g, '/').padEnd(4 * Math.ceil(str.length / 4), '=');
     const bin = atob(padded);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -111,45 +111,31 @@ function decryptPayload(ciphertext, seed, mediaId) {
 
     for (let i = 0; i < MAGIC.length; i++) {
         if (rawBytes[i] !== MAGIC[i]) {
-            throw new Error("decrypt failed: bad seed or tampered payload");
+            throw new Error('decrypt failed: bad seed or tampered payload');
         }
     }
 
     const payload = rawBytes.subarray(MAGIC.length);
-    return new TextDecoder("utf-8").decode(payload);
+    return new TextDecoder('utf-8').decode(payload);
 }
 
-export async function getStream({ id, s, e, tmdbApiKey, sdk }) {
+export async function getStream(args) {
+    const { id, s, e, sdk } = args || {};
     const isTv = s != null && e != null;
     const type = isTv ? 'tv' : 'movie';
-    const apiKey = tmdbApiKey || sdk?.tmdbApiKey || process.env.TMDB_API_KEY || '45dbdd5e714da212424bda0336167447';
+    const apiKey = resolveTmdbKey(args, sdk);
 
     const headers = {
-        'Accept': '*/*',
-        'Origin': 'https://www.movy.sx',
-        'Referer': 'https://www.movy.sx/',
-        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
+        Accept: '*/*',
+        Origin: 'https://www.movy.sx',
+        Referer: 'https://www.movy.sx/',
+        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',
     };
 
-    let title = '';
-    let year = '';
-    let imdbId = '';
-
-    try {
-        const info = await getTmdbInfo(apiKey, id, type, s);
-        title = info?.titles?.[0] || '';
-        year = info?.year || '';
-        imdbId = info?.imdbId || '';
-    } catch { }
-
-    if (!title) {
-        try {
-            const tmdbRes = await fetchJson(`https://api.themoviedb.org/3/${type}/${id}?api_key=${apiKey}&append_to_response=external_ids`);
-            title = tmdbRes?.title || tmdbRes?.name || '';
-            year = (tmdbRes?.release_date || tmdbRes?.first_air_date || '').split('-')[0] || '';
-            imdbId = tmdbRes?.imdb_id || tmdbRes?.external_ids?.imdb_id || '';
-        } catch { }
-    }
+    const meta = await getTmdbMetadata(id, isTv, apiKey);
+    const title = meta?.title || '';
+    const year = meta?.year ? String(meta.year) : '';
+    const imdbId = meta?.imdbId || '';
 
     if (!title) return null;
 
@@ -170,7 +156,7 @@ export async function getStream({ id, s, e, tmdbApiKey, sdk }) {
             tmdbId: String(id),
             imdbId: String(imdbId || ''),
             enc: '2',
-            seed
+            seed,
         });
 
         const url = `https://api.wecollege.net/${srv}/sources?${params.toString()}`;
@@ -187,10 +173,12 @@ export async function getStream({ id, s, e, tmdbApiKey, sdk }) {
                         allUrls.push({
                             url: src.url,
                             server: `Movy - ${srv.toUpperCase()} (${src.quality || 'Auto'})`,
+                            quality: src.quality || 'Auto',
+                            type: src.url.includes('.m3u8') ? 'hls' : 'mp4',
                             headers: {
                                 Referer: 'https://www.movy.sx/',
-                                Origin: 'https://www.movy.sx'
-                            }
+                                Origin: 'https://www.movy.sx',
+                            },
                         });
                     }
                 }
@@ -205,6 +193,6 @@ export async function getStream({ id, s, e, tmdbApiKey, sdk }) {
     return {
         url: allUrls[0].url,
         headers: allUrls[0].headers,
-        allUrls
+        allUrls,
     };
 }

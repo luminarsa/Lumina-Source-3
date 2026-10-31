@@ -95,24 +95,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'cinezo',
-        label: 'Cinezo',
-        sourceFile: 'cinezo',
-        proxyParam: 'czo',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /yenime\.net|flikhub\.net|hakunaymatata\.com/i,
-            headers: {
-                Referer: 'https://player.cinezo.live/',
-                Origin: 'https://player.cinezo.live',
-            },
-        }],
-    },
-
-    {
         key: 'cno',
         label: 'Cno',
         sourceFile: 'cno',
@@ -355,7 +337,7 @@ export const SOURCES = [
         retries: 1,
         multiUrl: true,
         skipProxy: true,
-        disabled: false, // Enabled, but only returns streams when a manifest is provided
+        disabled: false,
     },
 
     {
@@ -497,26 +479,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-    },
-
-    {
-        key: 'vidrock',
-        label: 'VidRock',
-        sourceFile: 'vidrock',
-        proxyParam: 'vr',
-        timeout: 20000,
-        jitter: 800,
-        retries: 3,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /./,
-            headers: {
-                Accept: '/',
-                'Accept-Language': 'en-US,en;q=0.9',
-                Referer: 'https://vidrock.ru/',
-                Origin: 'https://vidrock.ru',
-            },
-        },],
     },
 
     {

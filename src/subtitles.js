@@ -1,27 +1,10 @@
-import { getUA } from './utils/helpers.js';
+import { getUA, resolveImdbId } from './utils/helpers.js';
 
 const SUBTITLE_BASES = [
     'https://sub.vdrk.site/v1',
     'https://sub.vdrk.site/v2',
     'https://opensubtitles-v3.strem.io'
 ];
-
-async function resolveImdbId(id, isTv) {
-    if (typeof id === 'string' && id.startsWith('tt')) return id;
-    const apiKey = process.env.TMDB_API_KEY;
-    if (!apiKey) return `tt${id}`;
-    const type = isTv ? 'tv' : 'movie';
-    try {
-        const res = await fetch(`https://api.themoviedb.org/3/${type}/${id}?api_key=${apiKey}&append_to_response=external_ids`, {
-            signal: AbortSignal.timeout(5000),
-        });
-        if (!res.ok) return `tt${id}`;
-        const data = await res.json();
-        return data.imdb_id || data.external_ids?.imdb_id || `tt${id}`;
-    } catch {
-        return `tt${id}`;
-    }
-}
 
 export async function fetchSubtitles(paths = []) {
     try {

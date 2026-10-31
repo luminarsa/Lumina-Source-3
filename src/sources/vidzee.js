@@ -1,4 +1,4 @@
-import { USER_AGENT, fetchJson } from '../utils/helpers.js';
+import { fetchJson, USER_AGENT } from '../utils/helpers.js';
 
 const BASE_URL = 'https://core.vidzee.wtf';
 const PLAYER_URL = 'https://player.vidzee.wtf';
@@ -19,7 +19,7 @@ async function getWasmInstance() {
         const env = {
             abort() {
                 throw new Error('WASM abort');
-            }
+            },
         };
 
         const res = await WebAssembly.instantiate(wasmModule, { env });
@@ -39,9 +39,9 @@ async function getWasmInstance() {
             if (ptr) {
                 const count = refMap.get(ptr);
                 if (count === 1) {
-                    exports.__unpin(ptr);
                     refMap.delete(ptr);
-                } else if (count) {
+                    exports.__unpin(ptr);
+                } else if (count > 1) {
                     refMap.set(ptr, count - 1);
                 }
             }
@@ -82,7 +82,7 @@ async function getWasmInstance() {
                 } finally {
                     unpin(dataPtr);
                 }
-            }
+            },
         };
         return wasmInstanceCache;
     } catch {
@@ -94,7 +94,7 @@ async function requestEndpoint(url, headers) {
     try {
         return await fetchJson(url, {
             headers,
-            signal: AbortSignal.timeout(6000)
+            signal: AbortSignal.timeout(6000),
         });
     } catch {
         return null;
@@ -136,26 +136,26 @@ async function resolveServiceStream(service, isMovie, id, s, e, headers) {
             type: format,
             headers: {
                 'User-Agent': USER_AGENT,
-                'Referer': `${PLAYER_URL}/`,
-                'Origin': PLAYER_URL,
-                ...(res.headers || {})
-            }
+                Referer: `${PLAYER_URL}/`,
+                Origin: PLAYER_URL,
+                ...(res.headers || {}),
+            },
         };
     }
     return null;
 }
 
 export async function getStream(args) {
-    const { id, s, e, server, clientIP } = args;
+    const { id, s, e, server, clientIP } = args || {};
     const isTv = s != null && e != null;
     const isMovie = !isTv;
 
     const headers = {
         'User-Agent': USER_AGENT,
-        'Accept': 'application/json, text/plain, */*',
-        'Referer': `${PLAYER_URL}/`,
-        'Origin': PLAYER_URL,
-        ...(clientIP && { 'X-Forwarded-For': clientIP })
+        Accept: 'application/json, text/plain, */*',
+        Referer: `${PLAYER_URL}/`,
+        Origin: PLAYER_URL,
+        ...(clientIP && { 'X-Forwarded-For': clientIP }),
     };
 
     let targets = SERVICES;
@@ -176,7 +176,13 @@ export async function getStream(args) {
         }
     }
 
-    return allUrls.length ? { allUrls } : null;
+    if (!allUrls.length) return null;
+
+    return {
+        url: allUrls[0].url,
+        headers: allUrls[0].headers,
+        allUrls,
+    };
 }
 
 export async function getSources() {

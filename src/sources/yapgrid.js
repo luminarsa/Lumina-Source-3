@@ -1,17 +1,22 @@
 import { fetchJson } from '../utils/helpers.js';
 
-export async function getStream({ id, s, e }) {
+const BASE_URL = 'https://yapgrid.com';
+const EMBED_BASE = 'https://embedwave.cc';
+
+export async function getStream(args) {
+    const { id, s, e } = args || {};
     const isTv = s != null && e != null;
+
     const targetEmbedUrl = isTv
-        ? `https://embedwave.cc/embed/tv/${id}/${s}/${e}`
-        : `https://embedwave.cc/embed/movie/${id}`;
+        ? `${EMBED_BASE}/embed/tv/${id}/${s}/${e}`
+        : `${EMBED_BASE}/embed/movie/${id}`;
 
     const headers = {
-        'Accept': 'application/json',
+        Accept: 'application/json',
         'Content-Type': 'application/json',
-        'Origin': 'https://yapgrid.com',
-        'Referer': isTv ? `https://yapgrid.com/embed/tv/${id}/${s}/${e}` : `https://yapgrid.com/embed/movie/${id}`,
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'
+        Origin: BASE_URL,
+        Referer: isTv ? `${BASE_URL}/embed/tv/${id}/${s}/${e}` : `${BASE_URL}/embed/movie/${id}`,
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36',
     };
 
     const payload = {
@@ -20,13 +25,13 @@ export async function getStream({ id, s, e }) {
         strictSource: true,
         waitMs: 5000,
         nativeHls: false,
-        cacheOnly: true
+        cacheOnly: true,
     };
 
-    const res = await fetchJson('https://yapgrid.com/player/api/extract', {
+    const res = await fetchJson(`${BASE_URL}/player/api/extract`, {
         method: 'POST',
         headers,
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
     }).catch(() => null);
 
     if (!res?.success || !Array.isArray(res.found) || !res.found.length) return null;
@@ -38,18 +43,19 @@ export async function getStream({ id, s, e }) {
 
         let streamUrl = item.url;
         if (streamUrl.startsWith('/')) {
-            streamUrl = `https://yapgrid.com${streamUrl}`;
+            streamUrl = `${BASE_URL}${streamUrl}`;
         }
 
         allUrls.push({
             url: streamUrl,
             server: `YapGrid - ${item.nxshaProvider || item.provider || 'Server'}`,
+            quality: 'Auto',
             type: item.type === 'master' ? 'hls' : (streamUrl.includes('.m3u8') ? 'hls' : 'mp4'),
             headers: {
-                Referer: 'https://yapgrid.com/',
-                Origin: 'https://yapgrid.com',
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
-            }
+                Referer: `${BASE_URL}/`,
+                Origin: BASE_URL,
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+            },
         });
     }
 
@@ -58,6 +64,6 @@ export async function getStream({ id, s, e }) {
     return {
         url: allUrls[0].url,
         headers: allUrls[0].headers,
-        allUrls
+        allUrls,
     };
 }

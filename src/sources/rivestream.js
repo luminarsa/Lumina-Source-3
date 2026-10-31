@@ -1,4 +1,4 @@
-import { USER_AGENT, fetchJson } from '../utils/helpers.js';
+import { fetchJson, USER_AGENT } from '../utils/helpers.js';
 
 const C_ARRAY = [
     '4Z7lUo', 'gwIVSMD', 'PLmz2elE2v', 'Z4OFV0', 'SZ6RZq6Zc', 'zhJEFYxrz8', 'FOm7b0', 'axHS3q4KDq', 'o9zuXQ', '4Aebt',
@@ -7,12 +7,12 @@ const C_ARRAY = [
     'W81hjts92', 'rJhAT', 'NON7LKoMQ', 'NMdY3nsKzI', 't4En5v', 'Qq5cOQ9H', 'Y9nwrp', 'VX5FYVfsf', 'cE5SJG', 'x1vj1',
     'HegbLe', 'zJ3nmt4OA', 'gt7rxW57dq', 'clIE9b', 'jyJ9g', 'B5jXjMCSx', 'cOzZBZTV', 'FTXGy', 'Dfh1q1', 'ny9jqZ2POI',
     'X2NnMn', 'MBtoyD', 'qz4Ilys7wB', '68lbOMye', '3YUJnmxp', '1fv5Imona', 'PlfvvXD7mA', 'ZarKfHCaPR', 'owORnX', 'dQP1YU',
-    'dVdkx', 'qgiK0E', 'cx9wQ', '5F9bGa', '7UjkKrp', 'Yvhrj', 'wYXez5Dg3', 'pG4GMU', 'MwMAu', 'rFRD5wlM'
+    'dVdkx', 'qgiK0E', 'cx9wQ', '5F9bGa', '7UjkKrp', 'Yvhrj', 'wYXez5Dg3', 'pG4GMU', 'MwMAu', 'rFRD5wlM',
 ];
 
 const DEFAULT_SERVICES = [
     'apex', 'pulse', 'solstice', 'quasar', 'horizon', 'primevids',
-    'flowcast', 'asiacloud', 'citadel', 'hindicast', 'guru'
+    'flowcast', 'asiacloud', 'citadel', 'hindicast', 'guru',
 ];
 
 function generateRiveSecretKey(e) {
@@ -80,10 +80,10 @@ async function fetchRiveServices() {
         const res = await fetchJson(url, {
             headers: {
                 'User-Agent': USER_AGENT,
-                'Referer': 'https://www.rivestream.app/',
-                'Accept': 'application/json, text/plain, */*'
+                Referer: 'https://www.rivestream.app/',
+                Accept: 'application/json, text/plain, */*',
             },
-            signal: AbortSignal.timeout(6000)
+            signal: AbortSignal.timeout(6000),
         });
         return Array.isArray(res?.data) && res.data.length ? res.data : DEFAULT_SERVICES;
     } catch {
@@ -106,10 +106,10 @@ async function fetchServiceStreams(service, isMovie, id, s, e, secretKey, refere
         const res = await fetchJson(url, {
             headers: {
                 'User-Agent': USER_AGENT,
-                'Referer': referer,
-                'Accept': 'application/json, text/plain, */*'
+                Referer: referer,
+                Accept: 'application/json, text/plain, */*',
             },
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout(10000),
         });
 
         if (!res?.data?.sources || !Array.isArray(res.data.sources)) return [];
@@ -129,8 +129,8 @@ async function fetchServiceStreams(service, isMovie, id, s, e, secretKey, refere
                 type: isM3U8 ? 'hls' : 'mp4',
                 headers: {
                     'User-Agent': USER_AGENT,
-                    'Referer': referer
-                }
+                    Referer: referer,
+                },
             });
         }
         return streams;
@@ -140,7 +140,7 @@ async function fetchServiceStreams(service, isMovie, id, s, e, secretKey, refere
 }
 
 export async function getStream(args) {
-    const { id, s, e, server } = args;
+    const { id, s, e, server } = args || {};
     const isTv = s != null && e != null;
     const isMovie = !isTv;
 
@@ -168,7 +168,13 @@ export async function getStream(args) {
         }
     }
 
-    return allUrls.length ? { allUrls } : null;
+    if (!allUrls.length) return null;
+
+    return {
+        url: allUrls[0].url,
+        headers: allUrls[0].headers,
+        allUrls,
+    };
 }
 
 export async function getSources() {

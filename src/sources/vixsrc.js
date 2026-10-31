@@ -1,13 +1,12 @@
 import { fetchText, USER_AGENT } from '../utils/helpers.js';
 
 const BASE_URL = 'https://vixsrc.to';
-
 const HEADERS = {
     'User-Agent': USER_AGENT,
-    'Accept': 'application/json, text/javascript, */*; q=0.01',
+    Accept: 'application/json, text/javascript, */*; q=0.01',
     'Accept-Language': 'en-US,en;q=0.9',
-    'Referer': `${BASE_URL}/`,
-    'Origin': BASE_URL
+    Referer: `${BASE_URL}/`,
+    Origin: BASE_URL,
 };
 
 function extract(regex, text) {
@@ -20,9 +19,12 @@ function extract(regex, text) {
     return val;
 }
 
-export async function getStream({ id, s, e, absoluteBase }) {
+export async function getStream(args) {
+    const { id, s, e, absoluteBase } = args || {};
+    const isTv = s != null && e != null;
+
     try {
-        const apiUrl = s && e
+        const apiUrl = isTv
             ? `${BASE_URL}/api/tv/${id}/${s}/${e}`
             : `${BASE_URL}/api/movie/${id}`;
 
@@ -59,7 +61,7 @@ export async function getStream({ id, s, e, absoluteBase }) {
             ? `${absoluteBase.replace(/^https:\/\/(localhost|127\.0\.0\.1)/, 'http://$1')}/api?url=${encodeURIComponent(rawMasterUrl)}&proxyHeaders=${encodeURIComponent(JSON.stringify({ ...HEADERS, Referer: embedUrl }))}`
             : rawMasterUrl;
 
-        const playlistText = await fetchText(masterProxy, { headers: { ...HEADERS, 'Referer': embedUrl } }).catch(() => null);
+        const playlistText = await fetchText(masterProxy, { headers: { ...HEADERS, Referer: embedUrl } }).catch(() => null);
         if (!playlistText?.includes('#EXTM3U')) return null;
 
         const lines = playlistText.split('\n');
@@ -88,27 +90,35 @@ export async function getStream({ id, s, e, absoluteBase }) {
                 allUrls.push({
                     url: streamUrl,
                     server: `VixSrc (${track.name})`,
+                    quality: 'Auto',
+                    type: 'hls',
                     skipProxy: true,
                     headers: {
                         ...HEADERS,
-                        'Referer': `${BASE_URL}/`
-                    }
+                        Referer: `${BASE_URL}/`,
+                    },
                 });
             }
         } else {
             allUrls.push({
                 url: rawMasterUrl,
                 server: 'VixSrc',
+                quality: 'Auto',
+                type: 'hls',
                 skipProxy: true,
                 headers: {
                     ...HEADERS,
-                    'Referer': `${BASE_URL}/`
-                }
+                    Referer: `${BASE_URL}/`,
+                },
             });
         }
 
-        return { allUrls };
-    } catch (err) {
+        return {
+            url: allUrls[0].url,
+            headers: allUrls[0].headers,
+            allUrls,
+        };
+    } catch {
         return null;
     }
 }

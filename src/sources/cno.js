@@ -1,20 +1,23 @@
 import { fetchText } from '../utils/helpers.js';
 
-export async function getStream({ id, s, e }) {
+const BASE_URL = 'https://cno.to';
+
+export async function getStream(args) {
+    const { id, s, e } = args || {};
     const isTv = s != null && e != null;
     const serverIndices = Array.from({ length: 50 }, (_, i) => i + 1);
 
     const headers = {
-        'Accept': 'application/json, text/plain, */*',
-        'Referer': 'https://cno.to/',
-        'Origin': 'https://cno.to',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'
+        Accept: 'application/json, text/plain, */*',
+        Referer: `${BASE_URL}/`,
+        Origin: BASE_URL,
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36',
     };
 
     const promises = serverIndices.map(async (serverNum) => {
         const url = isTv
-            ? `https://cno.to/api/s/${serverNum}/tv/${id}/${s}/${e}`
-            : `https://cno.to/api/s/${serverNum}/movie/${id}?v=3`;
+            ? `${BASE_URL}/api/s/${serverNum}/tv/${id}/${s}/${e}`
+            : `${BASE_URL}/api/s/${serverNum}/movie/${id}?v=3`;
 
         try {
             const raw = await fetchText(url, { headers });
@@ -50,16 +53,18 @@ export async function getStream({ id, s, e }) {
 
                 if (streamUrl) {
                     if (streamUrl.startsWith('/')) {
-                        streamUrl = `https://cno.to${streamUrl}`;
+                        streamUrl = `${BASE_URL}${streamUrl}`;
                     }
 
                     return {
                         url: streamUrl,
                         server: `Cno - Server ${serverNum} (${quality})`,
+                        quality,
+                        type: 'hls',
                         headers: {
-                            Referer: 'https://cno.to/',
-                            Origin: 'https://cno.to'
-                        }
+                            Referer: `${BASE_URL}/`,
+                            Origin: BASE_URL,
+                        },
                     };
                 }
             }
@@ -71,10 +76,12 @@ export async function getStream({ id, s, e }) {
                     return {
                         url: jsonUrl,
                         server: `Cno - Server ${serverNum} (${json.quality || 'Auto'})`,
+                        quality: json.quality || 'Auto',
+                        type: jsonUrl.includes('.m3u8') ? 'hls' : 'mp4',
                         headers: {
-                            Referer: 'https://cno.to/',
-                            Origin: 'https://cno.to'
-                        }
+                            Referer: `${BASE_URL}/`,
+                            Origin: BASE_URL,
+                        },
                     };
                 }
             } catch { }
@@ -90,6 +97,6 @@ export async function getStream({ id, s, e }) {
     return {
         url: allUrls[0].url,
         headers: allUrls[0].headers,
-        allUrls
+        allUrls,
     };
 }

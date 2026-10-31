@@ -1,57 +1,51 @@
-import { fetchJson, USER_AGENT, getTmdbInfo } from '../utils/helpers.js';
+import { fetchJson, getTmdbMetadata, resolveTmdbKey, USER_AGENT } from '../utils/helpers.js';
 
 const DOMAIN = 'https://purstream.ad';
 const API_BASE = 'https://api.purstream.ad/api/v1';
 
 const HEADERS = {
     'User-Agent': USER_AGENT,
-    'Accept': 'application/json, text/plain, */*',
-    'Referer': `${DOMAIN}/`,
-    'Origin': DOMAIN,
+    Accept: 'application/json, text/plain, */*',
+    Referer: `${DOMAIN}/`,
+    Origin: DOMAIN,
     'X-Requested-With': 'XMLHttpRequest',
     'Sec-Fetch-Dest': 'empty',
     'Sec-Fetch-Mode': 'cors',
-    'Sec-Fetch-Site': 'same-site'
+    'Sec-Fetch-Site': 'same-site',
 };
 
-export async function getStream({ id, s, e }) {
+export async function getStream(args) {
+    const { id, s, e, sdk } = args || {};
+    const isTv = s != null && e != null;
+    const type = isTv ? 'tv' : 'movie';
+    const apiKey = resolveTmdbKey(args, sdk);
+
     try {
-        const isTv = s != null;
+        const meta = await getTmdbMetadata(id, isTv, apiKey);
+        if (!meta?.titles?.length) return null;
 
-        const info = await getTmdbInfo(id, isTv ? 'tv' : 'movie');
-
-
-        if (!info?.titles?.length) {
-            return null;
-        }
-
-        const title = info.titles[0];
-
+        const title = meta.titles[0];
         const searchUrl = `${API_BASE}/search-bar/search/${encodeURIComponent(title)}`;
 
         const searchData = await fetchJson(searchUrl, {
             headers: HEADERS,
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout(10000),
         });
 
         const items = searchData?.data?.items?.movies?.items || [];
-
-        const type = isTv ? 'tv' : 'movie';
         const lowerTitle = title.toLowerCase();
 
         let match = items.find(item =>
             item.type === type &&
             item.title?.toLowerCase() === lowerTitle &&
-            (!info.year || item.release_date?.startsWith(String(info.year)))
+            (!meta.year || item.release_date?.startsWith(String(meta.year)))
         );
 
         if (!match) {
             match = items.find(item => item.type === type);
         }
 
-        if (!match?.id) {
-            return null;
-        }
+        if (!match?.id) return null;
 
         const streamUrl = isTv
             ? `${API_BASE}/stream/${match.id}/episode?season=${s}&episode=${e}`
@@ -59,46 +53,44 @@ export async function getStream({ id, s, e }) {
 
         const json = await fetchJson(streamUrl, {
             headers: HEADERS,
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout(10000),
         });
 
         const sources = json?.data?.items?.sources;
-
-        if (json?.type !== 'success' || !Array.isArray(sources) || !sources.length) {
-            return null;
-        }
+        if (json?.type !== 'success' || !Array.isArray(sources) || !sources.length) return null;
 
         const chosen = sources.find(src => src.stream_url);
+        if (!chosen?.stream_url) return null;
 
-        if (!chosen?.stream_url) {
-            return null;
-        }
+        const streamHeaders = {
+            'User-Agent': USER_AGENT,
+            Referer: `${DOMAIN}/`,
+        };
 
-        const result = {
+        const allUrls = [{
             url: chosen.stream_url,
-            headers: {
-                'User-Agent': USER_AGENT,
-                'Referer': `${DOMAIN}/`
-            },
+            headers: streamHeaders,
             server: 'purstream',
             quality: chosen.source_name || 'Auto',
             type: chosen.format || 'hls',
-            skipProxy: true
+            skipProxy: true,
+        }];
+
+        return {
+            url: chosen.stream_url,
+            headers: streamHeaders,
+            server: 'purstream',
+            quality: chosen.source_name || 'Auto',
+            type: chosen.format || 'hls',
+            skipProxy: true,
+            allUrls,
         };
-
-        return result;
-
-    } catch (err) {
+    } catch {
         return null;
     }
 }
 
 export async function getSources(args) {
     const stream = await getStream(args);
-
-    return stream ? [stream] : [];
+    return stream?.allUrls ? stream.allUrls.map(u => u.server) : ['purstream'];
 }
-
-export const VERIFY_HEADERS = {
-    ...HEADERS
-};

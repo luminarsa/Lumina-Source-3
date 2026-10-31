@@ -1,7 +1,7 @@
-import { getUA } from "../utils/helpers.js";
+import { getUA } from '../utils/helpers.js';
 
-const API_URL = "https://api.wecollege.net";
-const SERVERS = ["miami", "atlanta", "seattle", "denver", "dallas", "tampa"];
+const API_URL = 'https://api.wecollege.net';
+const SERVERS = ['miami', 'atlanta', 'seattle', 'denver', 'dallas', 'tampa'];
 const MAGIC = [109, 118, 109, 49];
 
 function imul(a, b) {
@@ -26,10 +26,10 @@ function gFn(e, t) {
 }
 
 function decryptVidy(ciphertext, seedStr, mediaId) {
-    let padded = ciphertext.replace(/-/g, "+").replace(/_/g, "/");
-    while (padded.length % 4) padded += "=";
+    let padded = ciphertext.replace(/-/g, '+').replace(/_/g, '/');
+    while (padded.length % 4) padded += '=';
 
-    const raw = new Uint8Array(Buffer.from(padded, "base64"));
+    const raw = new Uint8Array(Buffer.from(padded, 'base64'));
     const length = raw.length;
 
     let tFnv = 2166136261;
@@ -85,7 +85,7 @@ function decryptVidy(ciphertext, seedStr, mediaId) {
 
     for (let i = 0; i < MAGIC.length; i++) {
         if (raw[i] !== MAGIC[i]) {
-            throw new Error("Vidy decrypt failed: magic header mismatch");
+            throw new Error('Vidy decrypt failed: magic header mismatch');
         }
     }
 
@@ -93,19 +93,19 @@ function decryptVidy(ciphertext, seedStr, mediaId) {
 }
 
 export async function getStream(args) {
-    const { id, s = null, e = null } = args;
+    const { id, s, e } = args || {};
     const isTv = s != null && e != null;
     const mediaId = Number(id);
 
     const headers = {
-        "User-Agent": getUA(),
-        Referer: "https://www.vidy.st/",
-        Origin: "https://www.vidy.st",
+        'User-Agent': getUA(),
+        Referer: 'https://www.vidy.st/',
+        Origin: 'https://www.vidy.st',
     };
 
     try {
         const seedUrl = new URL(`${API_URL}/seed`);
-        seedUrl.searchParams.set("mediaId", String(id));
+        seedUrl.searchParams.set('mediaId', String(id));
 
         const seedRes = await fetch(seedUrl.toString(), {
             headers,
@@ -120,13 +120,13 @@ export async function getStream(args) {
         for (const server of SERVERS) {
             try {
                 const srcUrl = new URL(`${API_URL}/${server}/sources`);
-                srcUrl.searchParams.set("mediaType", isTv ? "tv" : "movie");
-                srcUrl.searchParams.set("tmdbId", String(id));
-                srcUrl.searchParams.set("enc", "2");
-                srcUrl.searchParams.set("seed", seed);
+                srcUrl.searchParams.set('mediaType', isTv ? 'tv' : 'movie');
+                srcUrl.searchParams.set('tmdbId', String(id));
+                srcUrl.searchParams.set('enc', '2');
+                srcUrl.searchParams.set('seed', seed);
                 if (isTv) {
-                    srcUrl.searchParams.set("seasonId", String(s));
-                    srcUrl.searchParams.set("episodeId", String(e));
+                    srcUrl.searchParams.set('seasonId', String(s));
+                    srcUrl.searchParams.set('episodeId', String(e));
                 }
 
                 const res = await fetch(srcUrl.toString(), {
@@ -145,35 +145,40 @@ export async function getStream(args) {
                 }
 
                 const sources = data?.sources || [];
-                const playlist = data?.playlist || "";
+                const playlist = data?.playlist || '';
                 if (!sources.length && !playlist) continue;
 
                 let streamUrl = playlist;
-                let quality = "1080p";
+                let quality = '1080p';
 
                 for (const src of sources) {
-                    if (src?.quality === "1080p" && src?.url) {
+                    if (src?.quality === '1080p' && src?.url) {
                         streamUrl = src.url;
-                        quality = "1080p";
+                        quality = '1080p';
                         break;
                     }
                 }
                 if (!streamUrl && sources.length) {
-                    streamUrl = sources[0]?.url || "";
-                    quality = sources[0]?.quality || "";
+                    streamUrl = sources[0]?.url || '';
+                    quality = sources[0]?.quality || '';
                 }
                 if (!streamUrl) continue;
 
+                const allUrls = [{
+                    url: streamUrl,
+                    headers,
+                    server: 'Vidy',
+                    quality,
+                    type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
+                }];
+
                 return {
                     url: streamUrl,
-                    headers: {
-                        "User-Agent": getUA(),
-                        Referer: "https://www.vidy.st/",
-                        Origin: "https://www.vidy.st",
-                    },
-                    server: "Vidy",
+                    headers,
+                    server: 'Vidy',
                     quality,
-                    type: streamUrl.includes(".m3u8") ? "hls" : "mp4",
+                    type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
+                    allUrls,
                 };
             } catch {
                 continue;

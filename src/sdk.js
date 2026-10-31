@@ -30,7 +30,7 @@ export default class VylaSDK {
         const active = SOURCES.filter(cfg => !cfg.disabled);
 
         const results = await Promise.allSettled(
-            active.map(async cfg => await probeSource(cfg, SOURCE_MODULES[cfg.key]))
+            active.map(async cfg => await probeSource(this, cfg, SOURCE_MODULES[cfg.key]))
         );
 
         const sources = Object.fromEntries(
@@ -55,7 +55,11 @@ export default class VylaSDK {
         const mod = SOURCE_MODULES[key];
         if (!mod) throw new Error(`Source module for key "${key}" not found`);
         const streamArgs = await createStreamArgs(cfg, this, id, s, e, clientIP);
-        return await mod.getStream(streamArgs);
+        const result = await mod.getStream(streamArgs);
+        if (result && typeof result === 'object') {
+            delete result.subtitles;
+        }
+        return result;
     }
     async getSubtitles(id, s = null, e = null) {
         const paths = s != null && e != null

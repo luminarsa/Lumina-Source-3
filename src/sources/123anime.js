@@ -1,7 +1,9 @@
-import { getTmdbInfo, fetchJson, USER_AGENT } from '../utils/helpers.js';
+import { fetchJson, getTmdbMetadata, resolveTmdbKey, USER_AGENT } from '../utils/helpers.js';
 
-async function resolveSlug(id, s, e, info) {
-    const titles = info?.titles || [];
+const BASE_URL = 'https://123animehub.cc';
+const CDN_ORIGIN = 'https://play2.echovideo.ru';
+
+async function resolveSlug(id, s, e, titles) {
     const keywords = [];
     for (const title of titles) {
         const t = title.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -12,11 +14,21 @@ async function resolveSlug(id, s, e, info) {
             if (!keywords.includes(short)) keywords.push(short);
         }
     }
+
     const slugCandidates = [];
     for (const keyword of keywords) {
         try {
-            const data = await fetchJson(`https://123animehub.cc/ajax/film/search?keyword=${encodeURIComponent(keyword)}&_=${Date.now()}`, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Referer': 'https://123animehub.cc', 'Accept': 'application/json', 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
-            let html = data.html || '', idx = 0;
+            const data = await fetchJson(`${BASE_URL}/ajax/film/search?keyword=${encodeURIComponent(keyword)}&_=${Date.now()}`, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    Referer: `${BASE_URL}/`,
+                    Accept: 'application/json',
+                    'User-Agent': USER_AGENT,
+                },
+                signal: AbortSignal.timeout(8000),
+            });
+            let html = data.html || '';
+            let idx = 0;
             while ((idx = html.indexOf('href="/anime/', idx)) !== -1) {
                 const start = idx + 13;
                 const end = html.indexOf('"', start);
@@ -27,31 +39,83 @@ async function resolveSlug(id, s, e, info) {
         } catch { }
         if (slugCandidates.length) break;
     }
+
     for (const slug of slugCandidates) {
         try {
-            const data = await fetchJson(`https://123animehub.cc/ajax/episode/info?epr=${encodeURIComponent(s ? `${slug}/${s}/${e}` : `${slug}/1`)}&ts=1&_=${Date.now()}`, { headers: { 'Referer': `https://123animehub.cc/anime/${slug}`, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json, text/javascript, */*; q=0.01', 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(10000) });
+            const data = await fetchJson(`${BASE_URL}/ajax/episode/info?epr=${encodeURIComponent(s ? `${slug}/${s}/${e}` : `${slug}/1`)}&ts=1&_=${Date.now()}`, {
+                headers: {
+                    Referer: `${BASE_URL}/anime/${slug}`,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    Accept: 'application/json, text/javascript, */*; q=0.01',
+                    'User-Agent': USER_AGENT,
+                },
+                signal: AbortSignal.timeout(10000),
+            });
             if (data?.target) return data.target;
         } catch { }
     }
     return null;
 }
 
-export async function getStream({ id, s, e }) {
+export async function getStream(args) {
+    const { id, s, e, sdk } = args || {};
+    const isTv = s != null && e != null;
     if (!s) return null;
-    const info = await getTmdbInfo(id, 'tv', s);
-    if (!info.isAnime) return null;
-    const target = await resolveSlug(id, s, e, info);
+
+    const apiKey = resolveTmdbKey(args, sdk);
+    const meta = await getTmdbMetadata(id, isTv, apiKey);
+    if (!meta?.isAnime) return null;
+
+    const target = await resolveSlug(id, s, e, meta.titles || []);
     if (!target) return null;
+
     const embedMatch = target.match(/\/embed-[^/]+\/([A-Za-z0-9+/=]+)$/);
     if (!embedMatch) return null;
+
     const origin = new URL(target).origin;
     try {
-        const embedRes = await fetch(target, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(10000) });
+        const embedRes = await fetch(target, {
+            headers: { 'User-Agent': USER_AGENT },
+            signal: AbortSignal.timeout(10000),
+        });
         if (!embedRes.ok) return null;
+
         const setCookie = embedRes.headers.get('set-cookie');
-        const data = await fetchJson(`${origin}/hs/getSources?id=${embedMatch[1]}`, { headers: { 'Referer': target, 'Accept': '*/*', 'User-Agent': USER_AGENT, ...(setCookie ? { 'Cookie': setCookie.split(';')[0].trim() } : {}) }, signal: AbortSignal.timeout(10000) });
-        const src = typeof data.sources === 'string' && data.sources.length ? data.sources : (Array.isArray(data.sources) && data.sources.length ? (data.sources[0].file || data.sources[0].src || data.sources[0].url) : null);
-        if (src) return { url: src, headers: { 'Referer': 'https://play2.echovideo.ru/', 'Origin': 'https://play2.echovideo.ru' } };
-    } catch { }
-    return null;
+        const data = await fetchJson(`${origin}/hs/getSources?id=${embedMatch[1]}`, {
+            headers: {
+                Referer: target,
+                Accept: '*/*',
+                'User-Agent': USER_AGENT,
+                ...(setCookie ? { Cookie: setCookie.split(';')[0].trim() } : {}),
+            },
+            signal: AbortSignal.timeout(10000),
+        });
+
+        const streamUrl = typeof data.sources === 'string' && data.sources.length
+            ? data.sources
+            : (Array.isArray(data.sources) && data.sources.length ? (data.sources[0].file || data.sources[0].src || data.sources[0].url) : null);
+
+        if (!streamUrl) return null;
+
+        const headers = {
+            Referer: `${CDN_ORIGIN}/`,
+            Origin: CDN_ORIGIN,
+        };
+
+        const allUrls = [{
+            url: streamUrl,
+            server: '123Anime',
+            quality: 'Auto',
+            type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
+            headers,
+        }];
+
+        return {
+            url: streamUrl,
+            headers,
+            allUrls,
+        };
+    } catch {
+        return null;
+    }
 }

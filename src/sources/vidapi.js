@@ -5,8 +5,8 @@ const EMBED_ORIGIN = 'https://nextgencloudfabric.com';
 
 export const VERIFY_HEADERS = {
     'User-Agent': USER_AGENT,
-    'Referer': `${EMBED_ORIGIN}/`,
-    'Origin': EMBED_ORIGIN
+    Referer: `${EMBED_ORIGIN}/`,
+    Origin: EMBED_ORIGIN,
 };
 
 function extractStreamUrls(obj, urls = new Set()) {
@@ -25,21 +25,22 @@ function extractStreamUrls(obj, urls = new Set()) {
     return urls;
 }
 
-export async function getStream({ id, s, e }) {
+export async function getStream(args) {
+    const { id, s, e } = args || {};
+    const isTv = s != null && e != null;
+    const type = isTv ? 'tv' : 'movie';
+
+    const url = `${API_BASE}?tmdb=${id}&type=${type}${isTv ? `&season=${s}&episode=${e}` : ''}`;
+
     try {
-        const isTv = s != null && e != null;
-        const type = isTv ? 'tv' : 'movie';
-
-        const url = `${API_BASE}?tmdb=${id}&type=${type}${isTv ? `&season=${s}&episode=${e}` : ''}`;
-
         const data = await fetchJson(url, {
             headers: {
-                'Accept': '*/*',
-                'Origin': EMBED_ORIGIN,
-                'Referer': `${EMBED_ORIGIN}/`,
-                'User-Agent': USER_AGENT
+                Accept: '*/*',
+                Origin: EMBED_ORIGIN,
+                Referer: `${EMBED_ORIGIN}/`,
+                'User-Agent': USER_AGENT,
             },
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout(10000),
         });
 
         const streamUrls = Array.from(extractStreamUrls(data));
@@ -54,8 +55,8 @@ export async function getStream({ id, s, e }) {
 
         const subtitles = subs.map(sub => ({
             url: sub.url || sub.file || sub.src,
-            lang: sub.display || sub.label || sub.language || sub.lang || 'Unknown'
-        })).filter(s => s.url);
+            lang: sub.display || sub.label || sub.language || sub.lang || 'Unknown',
+        })).filter(subItem => subItem.url);
 
         const allUrls = streamUrls.map(streamUrl => {
             let type = 'mp4';
@@ -69,11 +70,18 @@ export async function getStream({ id, s, e }) {
                 type,
                 headers: VERIFY_HEADERS,
                 subtitles: subtitles.length > 0 ? subtitles : undefined,
-                skipProxy: false
+                skipProxy: false,
             };
         });
 
-        return allUrls.length ? { allUrls } : null;
+        if (!allUrls.length) return null;
+
+        return {
+            url: allUrls[0].url,
+            headers: allUrls[0].headers,
+            allUrls,
+            ...(subtitles.length > 0 ? { subtitles } : {}),
+        };
     } catch {
         return null;
     }

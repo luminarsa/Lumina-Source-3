@@ -1,4 +1,4 @@
-import { USER_AGENT, fetchJson, getTmdbInfo } from '../utils/helpers.js';
+import { fetchJson, getTmdbMetadata, resolveTmdbKey, USER_AGENT } from '../utils/helpers.js';
 
 const BASE_URL = 'https://providers.peestream.in';
 
@@ -6,58 +6,40 @@ const PROVIDERS = {
     purstream: 'Athena',
     vidrock: 'Thor',
     vaplayer: 'Poseidon',
-    netmirror: 'Ra'
+    netmirror: 'Ra',
 };
 
 export async function getStream(args) {
-    const { id, s, e, server, tmdbApiKey } = args;
+    const { id, s, e, server, sdk } = args || {};
     const isTv = s != null && e != null;
     const type = isTv ? 'tv' : 'movie';
+    const apiKey = resolveTmdbKey(args, sdk);
 
-    let title = args.title || '';
-    let releaseYear = args.year || '';
-    let imdbId = args.imdbId || '';
-    let seasonTmdbId = args.seasonTmdbId || '';
-    let episodeTmdbId = args.episodeTmdbId || '';
+    let title = args?.title || '';
+    let releaseYear = args?.year || '';
+    let imdbId = args?.imdbId || '';
+    let seasonTmdbId = args?.seasonTmdbId || '';
+    let episodeTmdbId = args?.episodeTmdbId || '';
 
     try {
-        const info = await getTmdbInfo(id, type, s, tmdbApiKey);
-        if (info) {
-            title = title || info.name || info.title || '';
-
-            if (!releaseYear) {
-                const date = info.release_date || info.first_air_date || '';
-                releaseYear = date ? date.split('-')[0] : (info.year || '');
-            }
-
-            if (!imdbId && info.external_ids?.imdb_id) {
-                imdbId = info.external_ids.imdb_id;
-            } else if (!imdbId && info.imdb_id) {
-                imdbId = info.imdb_id;
-            }
+        const meta = await getTmdbMetadata(id, isTv, apiKey);
+        if (meta) {
+            title = title || meta.title || '';
+            if (!releaseYear && meta.year) releaseYear = String(meta.year);
+            if (!imdbId && meta.imdbId) imdbId = meta.imdbId;
 
             if (isTv) {
-                if (!seasonTmdbId && Array.isArray(info.seasons)) {
-                    const matchedSeason = info.seasons.find(
-                        item => item.season_number === Number(s)
-                    );
-                    if (matchedSeason) {
-                        seasonTmdbId = String(matchedSeason.id);
-                    }
+                if (!seasonTmdbId && Array.isArray(meta.seasons)) {
+                    const matchedSeason = meta.seasons.find(item => item.season_number === Number(s));
+                    if (matchedSeason) seasonTmdbId = String(matchedSeason.id);
                 }
 
-                if (!episodeTmdbId && tmdbApiKey) {
+                if (!episodeTmdbId && apiKey) {
                     try {
-                        const seasonData = await fetchJson(
-                            `https://api.themoviedb.org/3/tv/${id}/season/${s}?api_key=${tmdbApiKey}`
-                        );
+                        const seasonData = await fetchJson(`https://api.themoviedb.org/3/tv/${id}/season/${s}?api_key=${apiKey}`);
                         if (seasonData?.episodes) {
-                            const matchedEp = seasonData.episodes.find(
-                                ep => ep.episode_number === Number(e)
-                            );
-                            if (matchedEp) {
-                                episodeTmdbId = String(matchedEp.id);
-                            }
+                            const matchedEp = seasonData.episodes.find(ep => ep.episode_number === Number(e));
+                            if (matchedEp) episodeTmdbId = String(matchedEp.id);
                         }
                     } catch { }
                 }
@@ -68,7 +50,7 @@ export async function getStream(args) {
     const queryParams = new URLSearchParams({
         type,
         tmdbId: String(id),
-        title: title || String(id)
+        title: title || String(id),
     });
 
     if (releaseYear) queryParams.set('releaseYear', String(releaseYear));
@@ -88,10 +70,10 @@ export async function getStream(args) {
         const res = await fetch(scrapeUrl, {
             headers: {
                 'User-Agent': USER_AGENT,
-                'Accept': 'text/event-stream',
-                'Referer': `${BASE_URL}/`
+                Accept: 'text/event-stream',
+                Referer: `${BASE_URL}/`,
             },
-            signal: AbortSignal.timeout(20000)
+            signal: AbortSignal.timeout(20000),
         });
 
         if (res.ok) {
@@ -114,8 +96,8 @@ export async function getStream(args) {
                                     quality: 'Auto',
                                     type: stream.type === 'hls' || streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
                                     headers: stream.headers || {
-                                        'User-Agent': USER_AGENT
-                                    }
+                                        'User-Agent': USER_AGENT,
+                                    },
                                 });
                             }
                         } catch { }
@@ -128,10 +110,16 @@ export async function getStream(args) {
     if (server && server !== 'all') {
         const clean = server.toLowerCase().replace('peestream - ', '').trim();
         const filtered = allUrls.filter(u => u.server.toLowerCase().includes(clean));
-        if (filtered.length) return { allUrls: filtered };
+        if (filtered.length) return { url: filtered[0].url, headers: filtered[0].headers, allUrls: filtered };
     }
 
-    return allUrls.length ? { allUrls } : null;
+    if (!allUrls.length) return null;
+
+    return {
+        url: allUrls[0].url,
+        headers: allUrls[0].headers,
+        allUrls,
+    };
 }
 
 export async function getSources() {

@@ -1,6 +1,7 @@
 import { fetchJson } from '../utils/helpers.js';
 
-export async function getStream({ id, s, e }) {
+export async function getStream(args) {
+    const { id, s, e } = args || {};
     const isTv = s != null && e != null;
     const allUrls = [];
 
@@ -17,10 +18,12 @@ export async function getStream({ id, s, e }) {
                         allUrls.push({
                             url: streamUrl,
                             server: `TheMovieBox - ${item.server || item.provider || 'Server'}`,
+                            quality: 'Auto',
+                            type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
                             headers: {
                                 Referer: 'https://themoviebox.uk/',
-                                Origin: 'https://themoviebox.uk'
-                            }
+                                Origin: 'https://themoviebox.uk',
+                            },
                         });
                     }
                 }
@@ -39,10 +42,12 @@ export async function getStream({ id, s, e }) {
                         allUrls.push({
                             url: streamUrl,
                             server: `CineBros - ${item.name || item.quality || 'Server'}`,
+                            quality: item.quality || 'Auto',
+                            type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
                             headers: item.headers || {
                                 Referer: 'https://pro2.nabilekson.workers.dev/',
-                                Origin: 'https://pro2.nabilekson.workers.dev'
-                            }
+                                Origin: 'https://pro2.nabilekson.workers.dev',
+                            },
                         });
                     }
                 }
@@ -61,10 +66,12 @@ export async function getStream({ id, s, e }) {
                         allUrls.push({
                             url: streamUrl,
                             server: `Praxi - ${item.name || item.providerName || 'Server'}`,
+                            quality: 'Auto',
+                            type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
                             headers: item.headers || {
                                 Referer: 'https://praxi.nabilekson.workers.dev/',
-                                Origin: 'https://praxi.nabilekson.workers.dev'
-                            }
+                                Origin: 'https://praxi.nabilekson.workers.dev',
+                            },
                         });
                     }
                 }
@@ -83,15 +90,17 @@ export async function getStream({ id, s, e }) {
                         allUrls.push({
                             url: streamUrl,
                             server: `FreakyNiki - ${item.server || item.provider || 'Server'}`,
+                            quality: 'Auto',
+                            type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
                             headers: {
                                 Referer: 'https://freakyniki.elaxo.lol/',
-                                Origin: 'https://freakyniki.elaxo.lol'
-                            }
+                                Origin: 'https://freakyniki.elaxo.lol',
+                            },
                         });
                     }
                 }
             }
-        }
+        },
     ];
 
     await Promise.allSettled(endpoints.map(fn => fn().catch(() => { })));
@@ -101,6 +110,6 @@ export async function getStream({ id, s, e }) {
     return {
         url: allUrls[0].url,
         headers: allUrls[0].headers,
-        allUrls
+        allUrls,
     };
 }

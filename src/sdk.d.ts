@@ -20,10 +20,12 @@ export interface SourceConfig {
     disabled?: boolean;
     sourcesTimeout?: number;
 }
+
 export interface ProbeResult {
     ok: boolean;
     ms: number | null;
 }
+
 export interface StreamResult {
     url: string;
     headers: {
@@ -46,6 +48,7 @@ export interface DownloadResult {
     type: "mkv";
     active: boolean;
 }
+
 export interface SubtitleResult {
     label: string;
     file: string;
@@ -64,30 +67,12 @@ export default class VylaSDK {
 
     constructor(options?: VylaSDKOptions);
 
-    /**
-     * Get the list of configured sources.
-     * @param excludeDisabled If true, filters out disabled sources.
-     */
     getSources(excludeDisabled?: boolean): SourceConfig[];
 
-    /**
-     * Probe all active (non-disabled) sources for availability.
-     */
     probeAllSources(): Promise<ProbeAllResult>;
 
-    /**
-     * Probe a single source by key.
-     */
     probeSource(key: string): Promise<ProbeResult>;
 
-    /**
-     * Get a playable stream for a given source/media id.
-     * @param key Source key
-     * @param id Media id (e.g. TMDB id)
-     * @param s Season number (for TV), or null for movies
-     * @param e Episode number (for TV), or null for movies
-     * @param clientIP Optional client IP for source-specific logic
-     */
     getStream(
         key: string,
         id: string | number,
@@ -96,24 +81,12 @@ export default class VylaSDK {
         clientIP?: string | null
     ): Promise<StreamResult | { allUrls: StreamResult[] }>;
 
-    /**
-     * Get subtitles for a movie or TV episode.
-     * @param id Media id
-     * @param s Season number (for TV), or null for movies
-     * @param e Episode number (for TV), or null for movies
-     */
     getSubtitles(
         id: string | number,
         s?: number | null,
         e?: number | null
     ): Promise<SubtitleResult[]>;
 
-    /**
-     * Get download links for a movie or TV episode.
-     * @param id Media id
-     * @param s Season number (for TV), or null for movies
-     * @param e Episode number (for TV), or null for movies
-     */
     getDownloads(
         id: string | number,
         s?: number | null,

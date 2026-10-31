@@ -1,34 +1,17 @@
-import { getUA } from '../utils/helpers.js';
+import { getTmdbMetadata, getUA, resolveTmdbKey } from '../utils/helpers.js';
 
 const BASE_URL = 'https://streamaggregator.in';
 
-async function resolveDetails(sdk, id, isTv) {
-    const apiKey = sdk?.tmdbApiKey || process.env.TMDB_API_KEY;
-    if (!apiKey) return null;
-    const type = isTv ? 'tv' : 'movie';
-    try {
-        const res = await fetch(`https://api.themoviedb.org/3/${type}/${id}?api_key=${apiKey}`, {
-            signal: AbortSignal.timeout(6000),
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        const title = isTv ? data.name : data.title;
-        const releaseDate = isTv ? data.first_air_date : data.release_date;
-        const year = releaseDate ? releaseDate.split('-')[0] : null;
-        return { title, year };
-    } catch {
-        return null;
-    }
-}
-
-export async function getStream({ id, s, e, sdk }) {
-    const isTv = Boolean(s && e);
+export async function getStream(args) {
+    const { id, s, e, sdk } = args || {};
+    const isTv = s != null && e != null;
     const mediaType = isTv ? 'tv' : 'movie';
+    const apiKey = resolveTmdbKey(args, sdk);
     const ua = getUA();
 
-    const details = await resolveDetails(sdk, id, isTv);
-    const title = details?.title || String(id);
-    const year = details?.year || '';
+    const meta = await getTmdbMetadata(id, isTv, apiKey);
+    const title = meta?.title || String(id);
+    const year = meta?.year ? String(meta.year) : '';
 
     const formattedTitle = encodeURIComponent(title).replaceAll('%20', '+');
     const params = new URLSearchParams({
@@ -114,6 +97,9 @@ export async function getStream({ id, s, e, sdk }) {
             allUrls.push({
                 url: streamUrl,
                 label,
+                server: serverName,
+                quality: item.quality || 'Auto',
+                type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
                 headers,
             });
         } catch { }
@@ -123,7 +109,7 @@ export async function getStream({ id, s, e, sdk }) {
 
     return {
         url: allUrls[0].url,
-        allUrls,
         headers: allUrls[0].headers,
+        allUrls,
     };
 }
