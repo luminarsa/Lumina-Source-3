@@ -19,6 +19,25 @@ export const SOURCES = [
     },
 
     {
+        key: '4movies',
+        label: '4Movies',
+        sourceFile: '4movies',
+        proxyParam: '4m',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /4movie\.in|aapanel\.devcorp\.me/i,
+            headers: {
+                Referer: 'https://4movie.in/',
+                Origin: 'https://4movie.in',
+            },
+        }],
+    },
+
+    {
         key: '123anime',
         label: '123Anime',
         sourceFile: '123anime',
@@ -54,6 +73,37 @@ export const SOURCES = [
                 Origin: 'https://st.111477.xyz',
             },
         }],
+    },
+
+    {
+        key: 'aether',
+        label: 'Aether',
+        sourceFile: 'aether',
+        proxyParam: 'aet',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /raccoonunbutteredbagel\.zip|1x2\.space|kaxate\.fun|mechanicalserenity\.xyz|reelvault\.click|visionaryfounderslab\.site|goldenkite\.top|aether\.ist/i,
+            headers: {
+                Referer: 'https://aether.st/',
+                Origin: 'https://aether.st',
+            },
+        }],
+    },
+
+    {
+        key: 'castle',
+        label: 'Castle',
+        sourceFile: 'castle',
+        proxyParam: 'cst',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
     },
 
     {
@@ -147,6 +197,25 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://themoviebox.uk/',
                 Origin: 'https://themoviebox.uk',
+            },
+        }],
+    },
+
+    {
+        key: 'framextv',
+        label: 'FrameXTV',
+        sourceFile: 'framextv',
+        proxyParam: 'fxt',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /framextv\.cc|streamos\.top|workers\.dev|films365\.org/i,
+            headers: {
+                Referer: 'https://framextv.cc/',
+                Origin: 'https://framextv.cc',
             },
         }],
     },
@@ -276,6 +345,25 @@ export const SOURCES = [
         verifyHeaders: {
             'Accept-Language': 'en-US,en;q=0.9',
         },
+    },
+
+    {
+        key: 'meowtv',
+        label: 'MeowTV',
+        sourceFile: 'meowtv',
+        proxyParam: 'mtv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /meowtv\.ru/i,
+            headers: {
+                Referer: 'https://meowtv.ru/',
+                Origin: 'https://meowtv.ru',
+            },
+        }],
     },
 
     {
@@ -479,6 +567,25 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+    },
+
+    {
+        key: 'vidora',
+        label: 'Vidora',
+        sourceFile: 'vidora',
+        proxyParam: 'vd',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /vidoraplayer\.duckdns\.org/i,
+            headers: {
+                Referer: 'https://vidoraplayer.duckdns.org/',
+                Origin: 'https://vidoraplayer.duckdns.org',
+            },
+        }],
     },
 
     {
