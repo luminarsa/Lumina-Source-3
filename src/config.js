@@ -95,6 +95,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'braflix',
+        label: 'Braflix',
+        sourceFile: 'braflix',
+        proxyParam: 'bf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /braflix\.dev/i,
+            headers: {
+                Referer: 'https://braflix.dev/',
+                Origin: 'https://braflix.dev',
+            },
+        }],
+    },
+
+    {
         key: 'castle',
         label: 'Castle',
         sourceFile: 'castle',
@@ -723,6 +742,25 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+    },
+
+    {
+        key: 'zenox',
+        label: 'Zenox',
+        sourceFile: 'zenox',
+        proxyParam: 'zx',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /zenox\.lol|hls-m3u8\.lol/i,
+            headers: {
+                Referer: 'https://zenox.lol/',
+                Origin: 'https://zenox.lol',
+            },
+        }],
     },
 
 ];
