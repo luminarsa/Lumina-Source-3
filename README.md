@@ -1,4 +1,5 @@
 # vyla-entertainment/sdk
+
 The Vyla SDK (@vyla-entertainment/sdk) is a server-side JavaScript/TypeScript package that provides direct access to Vyla's stream resolvers, health probes, download resolvers, and subtitle providers.
 
 ## Installing
@@ -11,7 +12,7 @@ npm install @vyla-entertainment/sdk
 pnpm install @vyla-entertainment/sdk
 ```
 
-View our full documentation at https://docs.vyla.cc/sdk
+View our full documentation at https://vyla.cc/sdk
 
 # [DMCA](https://vyla.cc/misc/project/DMCA)
 
