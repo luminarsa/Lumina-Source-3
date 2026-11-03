@@ -183,25 +183,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'dulo',
-        label: 'Dulo',
-        sourceFile: 'dulo',
-        proxyParam: 'dl',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true,
-        cdnHeaders: [{
-            pattern: /dulo\.mov/i,
-            headers: {
-                Referer: 'https://dulo.mov/',
-                Origin: 'https://dulo.mov',
-            },
-        }],
-    },
-
-    {
         key: 'flaxmovies',
         label: 'FlaxMovies',
         sourceFile: 'flaxmovies',
@@ -216,6 +197,25 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://themoviebox.uk/',
                 Origin: 'https://themoviebox.uk',
+            },
+        }],
+    },
+
+    {
+        key: 'fmovies4u',
+        label: 'Fmovies4U',
+        sourceFile: 'fmovies4u',
+        proxyParam: 'fm4u',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /fmfau\.com/i,
+            headers: {
+                Referer: 'https://fmfau.com/',
+                Origin: 'https://fmfau.com',
             },
         }],
     },
@@ -537,6 +537,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'torrentio',
+        label: 'Torrentio',
+        sourceFile: 'torrentio',
+        proxyParam: 'tio',
+        timeout: 30000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /torrentio\.to|fcxmb\.com/i,
+            headers: {
+                Referer: 'https://stream.vidplay.to/',
+                Origin: 'https://stream.vidplay.to',
+            },
+        }],
+    },
+
+    {
         key: 'vidapi',
         label: 'VidAPI',
         sourceFile: 'vidapi',
@@ -545,6 +564,25 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true
+    },
+
+    {
+        key: 'vidbolt',
+        label: 'VidBolt',
+        sourceFile: 'vidbolt',
+        proxyParam: 'vb',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /rousav\.tech|vidbolt\.xyz/i,
+            headers: {
+                Referer: 'https://vidbolt.xyz/',
+                Origin: 'https://vidbolt.xyz',
+            },
+        }],
     },
 
     {
@@ -696,6 +734,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'willow',
+        label: 'Willow',
+        sourceFile: 'willow',
+        proxyParam: 'wl',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /hscow\.com|downloadwella\.com|willowmovies\.com/i,
+            headers: {
+                Referer: 'https://willowmovies.com/',
+                Origin: 'https://willowmovies.com',
+            },
+        }],
+    },
+
+    {
         key: 'xdownloader',
         label: 'XDownloader',
         sourceFile: 'xdownloader',
@@ -742,25 +799,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-    },
-
-    {
-        key: 'zenox',
-        label: 'Zenox',
-        sourceFile: 'zenox',
-        proxyParam: 'zx',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        skipProxy: true,
-        cdnHeaders: [{
-            pattern: /zenox\.lol|hls-m3u8\.lol/i,
-            headers: {
-                Referer: 'https://zenox.lol/',
-                Origin: 'https://zenox.lol',
-            },
-        }],
     },
 
 ];
