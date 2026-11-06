@@ -8,7 +8,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: false,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /3eyedraven\.watch/i,
             headers: {
@@ -27,7 +26,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /4movie\.in|aapanel\.devcorp\.me/i,
             headers: {
@@ -46,7 +44,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: false,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /hlsx\d+cdn\.|burntburst\d+\.store|echovideo\.ru/i,
             headers: {
@@ -65,7 +62,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /111477\.xyz/i,
             headers: {
@@ -84,7 +80,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /raccoonunbutteredbagel\.zip|1x2\.space|kaxate\.fun|mechanicalserenity\.xyz|reelvault\.click|visionaryfounderslab\.site|goldenkite\.top|aether\.ist/i,
             headers: {
@@ -103,7 +98,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /braflix\.dev/i,
             headers: {
@@ -122,7 +116,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
     },
 
     {
@@ -134,7 +127,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /cinema\.army/i,
             headers: {
@@ -153,7 +145,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /cinesrc\.st/i,
             headers: {
@@ -172,7 +163,6 @@ export const SOURCES = [
         jitter: 300,
         retries: 1,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /cno\.to/i,
             headers: {
@@ -191,7 +181,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /themoviebox\.uk|vidrock\.|orbitingdreams\.xyz|fastcloud\.live|deton444eik\.com/i,
             headers: {
@@ -210,7 +199,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /fmfau\.com/i,
             headers: {
@@ -229,7 +217,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /framextv\.cc|streamos\.top|workers\.dev|films365\.org/i,
             headers: {
@@ -248,7 +235,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
     },
 
     {
@@ -260,7 +246,6 @@ export const SOURCES = [
         retries: 1,
         jitter: 0,
         multiUrl: true,
-        skipProxy: true,
     },
 
     {
@@ -272,7 +257,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
     },
 
     {
@@ -284,7 +268,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /hexa\.su|flixer\.su/i,
             headers: {
@@ -303,7 +286,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /krussdomi\.com/i,
             headers: {
@@ -375,7 +357,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /meowtv\.ru/i,
             headers: {
@@ -394,7 +375,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /movenerds\.space/i,
             headers: {
@@ -413,7 +393,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /wecollege\.net|movy\.sx|goldenkite\.top/i,
             headers: {
@@ -435,6 +414,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'nexa',
+        label: 'Nexa',
+        sourceFile: 'nexa',
+        proxyParam: 'nx',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /nexa\.mov|providers\.nexa\.mov/i,
+            headers: {
+                Referer: 'https://nexa.mov/',
+                Origin: 'https://nexa.mov',
+            },
+        }],
+    },
+
+    {
         key: 'pengu',
         label: 'Pengu',
         sourceFile: 'pengu',
@@ -443,7 +440,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
-        skipProxy: true,
         disabled: false,
     },
 
@@ -507,7 +503,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /streamaggregator\.in/i,
             headers: {
@@ -526,7 +521,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /thugtv\.online|fcxmb\.com|hscow\.com/i,
             headers: {
@@ -545,7 +539,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /torrentio\.to|fcxmb\.com/i,
             headers: {
@@ -575,7 +568,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /rousav\.tech|vidbolt\.xyz/i,
             headers: {
@@ -594,7 +586,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /vidcore\.io/i,
             headers: {
@@ -635,7 +626,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /vidoraplayer\.duckdns\.org/i,
             headers: {
@@ -676,7 +666,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /wecollege\.net|vidy\.st/i,
             headers: {
@@ -712,7 +701,6 @@ export const SOURCES = [
         jitter: 0,
         retries: 2,
         multiUrl: false,
-        skipProxy: true,
         verifyHeaders: {
             Accept: 'application/json, text/javascript, /; q=0.01',
             'Accept-Language': 'en-US,en;q=0.9',
@@ -730,7 +718,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
     },
 
     {
@@ -742,7 +729,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /hscow\.com|downloadwella\.com|willowmovies\.com/i,
             headers: {
@@ -761,7 +747,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /films365\.org/i,
             headers: {
@@ -780,7 +765,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        skipProxy: true,
         cdnHeaders: [{
             pattern: /yapgrid\.com|embedwave\.cc/i,
             headers: {
