@@ -117,6 +117,8 @@ export async function getStream(args) {
         const seed = seedData?.seed;
         if (!seed) return null;
 
+        const allUrls = [];
+
         for (const server of SERVERS) {
             try {
                 const srcUrl = new URL(`${API_URL}/${server}/sources`);
@@ -164,28 +166,26 @@ export async function getStream(args) {
                 }
                 if (!streamUrl) continue;
 
-                const allUrls = [{
+                allUrls.push({
                     url: streamUrl,
                     headers,
-                    server: 'Vidy',
+                    server: `Vidy - ${server.toUpperCase()}`,
                     quality,
                     type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
-                }];
-
-                return {
-                    url: streamUrl,
-                    headers,
-                    server: 'Vidy',
-                    quality,
-                    type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
-                    allUrls,
-                };
+                });
+                break;
             } catch {
                 continue;
             }
         }
 
-        return null;
+        if (!allUrls.length) return null;
+
+        return {
+            url: allUrls[0].url,
+            headers: allUrls[0].headers,
+            allUrls,
+        };
     } catch {
         return null;
     }

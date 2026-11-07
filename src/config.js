@@ -90,6 +90,42 @@ export const SOURCES = [
     },
 
     {
+        key: 'anizone',
+        label: 'AniZone',
+        sourceFile: 'anizone',
+        proxyParam: 'anz',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /anizone\.to/i,
+            headers: {
+                Referer: 'https://anizone.to/',
+                Origin: 'https://anizone.to',
+            },
+        }],
+    },
+
+    {
+        key: 'anv',
+        label: 'ANV',
+        sourceFile: 'anv',
+        proxyParam: 'anv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /anv\.to/i,
+            headers: {
+                Referer: 'https://anv.to/',
+                Origin: 'https://anv.to',
+            },
+        }],
+    },
+
+    {
         key: 'braflix',
         label: 'Braflix',
         sourceFile: 'braflix',
@@ -385,6 +421,23 @@ export const SOURCES = [
     },
 
     {
+        key: 'moviebox',
+        label: 'MovieBox',
+        sourceFile: 'moviebox',
+        proxyParam: 'mb',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /mzfi\.me|net79\.cc/i,
+            headers: {
+                Referer: 'https://mzfi.me/',
+            },
+        }],
+    },
+
+    {
         key: 'movy',
         label: 'Movy',
         sourceFile: 'movy',
@@ -477,19 +530,19 @@ export const SOURCES = [
     },
 
     {
-        key: 'rivo',
-        label: 'Rivo',
-        sourceFile: 'rivo',
-        proxyParam: 'rv',
+        key: 'streamrip',
+        label: 'Streamrip',
+        sourceFile: 'streamrip',
+        proxyParam: 'srip',
         timeout: 25000,
         jitter: 500,
         retries: 2,
         multiUrl: true,
         cdnHeaders: [{
-            pattern: /rivo\.st/i,
+            pattern: /streamrip\.fun/i,
             headers: {
-                Referer: 'https://f.rivo.st/',
-                Origin: 'https://f.rivo.st',
+                Referer: 'https://streamrip.fun/',
+                Origin: 'https://streamrip.fun',
             },
         }],
     },
@@ -615,6 +668,24 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+    },
+
+    {
+        key: 'vidly',
+        label: 'Vidly',
+        sourceFile: 'vidly',
+        proxyParam: 'vdly',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /rousav\.tech|hakunaymatata\.com|johndoesdmc\.workers\.dev|vidly\.pro/i,
+            headers: {
+                Referer: 'https://vidly.pro/',
+                Origin: 'https://vidly.pro',
+            },
+        }],
     },
 
     {

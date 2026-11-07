@@ -46,30 +46,17 @@ export async function getStream(args) {
         const streamUrls = Array.from(extractStreamUrls(data));
         if (!streamUrls.length) return null;
 
-        let subs = [];
-        if (data.subtitles && Array.isArray(data.subtitles)) {
-            subs = data.subtitles;
-        } else if (data.captions && Array.isArray(data.captions)) {
-            subs = data.captions;
-        }
-
-        const subtitles = subs.map(sub => ({
-            url: sub.url || sub.file || sub.src,
-            lang: sub.display || sub.label || sub.language || sub.lang || 'Unknown',
-        })).filter(subItem => subItem.url);
-
         const allUrls = streamUrls.map(streamUrl => {
-            let type = 'mp4';
-            if (streamUrl.includes('.mpd')) type = 'dash';
-            else if (streamUrl.includes('.m3u8')) type = 'hls';
+            let streamType = 'mp4';
+            if (streamUrl.includes('.mpd')) streamType = 'dash';
+            else if (streamUrl.includes('.m3u8')) streamType = 'hls';
 
             return {
                 url: streamUrl,
                 server: 'VidAPI',
                 quality: 'Auto',
-                type,
+                type: streamType,
                 headers: VERIFY_HEADERS,
-                subtitles: subtitles.length > 0 ? subtitles : undefined,
                 skipProxy: false,
             };
         });
@@ -80,15 +67,10 @@ export async function getStream(args) {
             url: allUrls[0].url,
             headers: allUrls[0].headers,
             allUrls,
-            ...(subtitles.length > 0 ? { subtitles } : {}),
         };
     } catch {
         return null;
     }
-}
-
-export async function getSources() {
-    return ['VidAPI'];
 }
 
 export async function proxyStream({ url, res, proxyUtils: { fetchUpstream, rewriteM3u8 } }) {

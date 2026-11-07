@@ -16,7 +16,7 @@ export async function getStream(args) {
             fetchJson(`${basePath}?multiLang=0`, { headers: HEADERS, signal: AbortSignal.timeout(10000) }),
         ]);
 
-        const streamList = [];
+        const allUrls = [];
         const seenUrls = new Set();
 
         for (const res of responses) {
@@ -26,12 +26,10 @@ export async function getStream(args) {
             if (stream.playlist && !seenUrls.has(stream.playlist)) {
                 seenUrls.add(stream.playlist);
                 const isDash = stream.type === 'dash' || stream.deliveryType === 'dash' || stream.playlist.includes('.mpd');
-                streamList.push({
+                allUrls.push({
                     url: stream.playlist,
                     quality: stream.playbackMetadata?.resolutions?.[0] ? `${stream.playbackMetadata.resolutions[0]}p` : 'Auto',
-                    label: `Vidlink ${isDash ? 'DASH' : 'HLS'}`,
-                    name: `Vidlink ${isDash ? 'DASH' : 'HLS'}`,
-                    server: 'Vidlink',
+                    server: `Vidlink ${isDash ? 'DASH' : 'HLS'}`,
                     type: isDash ? 'dash' : 'hls',
                     headers: stream.playlistHeaders || {},
                 });
@@ -47,12 +45,10 @@ export async function getStream(args) {
                     const qData = stream.qualities[q];
                     if (!qData?.url || seenUrls.has(qData.url)) continue;
                     seenUrls.add(qData.url);
-                    streamList.push({
+                    allUrls.push({
                         url: qData.url,
                         quality: `${q}p`,
-                        label: `Vidlink ${q}p`,
-                        name: `Vidlink ${q}p`,
-                        server: 'Vidlink',
+                        server: `Vidlink ${q}p`,
                         type: qData.type || 'mp4',
                         headers: qData.headers || {},
                     });
@@ -60,20 +56,14 @@ export async function getStream(args) {
             }
         }
 
-        if (!streamList.length) return null;
+        if (!allUrls.length) return null;
 
         return {
-            url: streamList[0].url,
-            headers: streamList[0].headers,
-            allUrls: streamList,
-            streams: streamList,
+            url: allUrls[0].url,
+            headers: allUrls[0].headers,
+            allUrls,
         };
     } catch {
         return null;
     }
-}
-
-export async function getSources(args) {
-    const stream = await getStream(args);
-    return stream?.allUrls ? [...new Set(stream.allUrls.map(u => u.server || 'Vidlink'))] : [];
 }

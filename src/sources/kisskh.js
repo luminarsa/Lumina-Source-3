@@ -67,49 +67,24 @@ export async function getStream(args) {
         });
         if (!videoData?.Video) return null;
 
-        let subtitles = [];
-        const subKey = await encKey(episodeId, 'sub');
-        if (subKey) {
-            try {
-                const subList = await fetchJson(`${BASE_URL}/api/Sub/${episodeId}?kkey=${subKey}`, {
-                    headers: HEADERS,
-                    signal: AbortSignal.timeout(8000),
-                });
-                if (Array.isArray(subList)) {
-                    subtitles = subList.map(sub => ({
-                        url: sub.src,
-                        label: sub.label,
-                        lang: sub.land,
-                        default: Boolean(sub.default),
-                    }));
-                }
-            } catch { }
-        }
-
         const streamUrl = videoData.Video;
         const allUrls = [{
             url: streamUrl,
             type: streamUrl.includes('.m3u8') ? 'hls' : 'mp4',
-            audio: 'sub',
             server: 'KissKH',
             quality: 'Auto',
             headers: HEADERS,
             skipProxy: false,
-            subtitles,
         }];
 
+        if (!allUrls.length) return null;
+
         return {
-            url: streamUrl,
-            headers: HEADERS,
+            url: allUrls[0].url,
+            headers: allUrls[0].headers,
             allUrls,
-            subtitles,
         };
     } catch {
         return null;
     }
-}
-
-export async function getSources(args) {
-    const stream = await getStream(args);
-    return stream?.allUrls ? [...new Set(stream.allUrls.map(u => u.server))] : ['KissKH'];
 }

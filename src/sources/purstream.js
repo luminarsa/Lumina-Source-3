@@ -76,21 +76,14 @@ export async function getStream(args) {
             skipProxy: true,
         }];
 
+        if (!allUrls.length) return null;
+
         return {
-            url: chosen.stream_url,
-            headers: streamHeaders,
-            server: 'purstream',
-            quality: chosen.source_name || 'Auto',
-            type: chosen.format || 'hls',
-            skipProxy: true,
+            url: allUrls[0].url,
+            headers: allUrls[0].headers,
             allUrls,
         };
     } catch {
         return null;
     }
-}
-
-export async function getSources(args) {
-    const stream = await getStream(args);
-    return stream?.allUrls ? stream.allUrls.map(u => u.server) : ['purstream'];
 }
