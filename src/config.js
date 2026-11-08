@@ -173,6 +173,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'chillflix',
+        label: 'ChillFlix',
+        sourceFile: 'chillflix',
+        proxyParam: 'cf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /chillflix\.pw|chillflix\.lol|nextgencloudfabric\.com/i,
+            headers: {
+                Referer: 'https://www.chillflix.pw/',
+                Origin: 'https://www.chillflix.pw',
+            },
+        }],
+    },
+
+    {
         key: 'cinebros',
         label: 'CineBros',
         sourceFile: 'cinebros',
@@ -532,24 +550,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'nexa',
-        label: 'Nexa',
-        sourceFile: 'nexa',
-        proxyParam: 'nx',
-        timeout: 30000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /nexa\.mov|providers\.nexa\.mov/i,
-            headers: {
-                Referer: 'https://nexa.mov/',
-                Origin: 'https://nexa.mov',
-            },
-        }],
-    },
-
-    {
         key: 'pengu',
         label: 'Pengu',
         sourceFile: 'pengu',
@@ -679,6 +679,24 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://stream.vidplay.to/',
                 Origin: 'https://stream.vidplay.to',
+            },
+        }],
+    },
+
+    {
+        key: 'trendimovies',
+        label: 'TrendiMovies',
+        sourceFile: 'trendimovies',
+        proxyParam: 'tm',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /trendimovies\.com|tgstream/i,
+            headers: {
+                Referer: 'https://trendimovies.com/',
+                Origin: 'https://trendimovies.com',
             },
         }],
     },

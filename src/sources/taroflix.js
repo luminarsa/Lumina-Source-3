@@ -26,8 +26,6 @@ const PLAYBACK_HEADERS = {
     Origin: BACKEND_BASE,
 };
 
-// Known active servers ranked by reliability
-// Hemlic [Multi], Siddle, and Tyler yield the workers.dev/v1... stream directly
 const ACTIVE_SERVERS = [
     { name: 'Hemlic [Multi]', responseType: 'vidly' },
     { name: 'Siddle', responseType: 'vidly' },
@@ -177,7 +175,6 @@ function parseStreamData(data, srv) {
         });
     };
 
-    // Vidly: Hemlic [Multi] and Siddle
     if (type === 'vidly' && Array.isArray(data.streams)) {
         for (const s of data.streams) {
             if (s?.url) {
@@ -185,7 +182,6 @@ function parseStreamData(data, srv) {
             }
         }
     } else if (type === 'vidlink') {
-        // Tyler combined playlist
         if (typeof data.combinedPlaylistUrl === 'string' && data.combinedPlaylistUrl) {
             add(data.combinedPlaylistUrl, 'Auto', true);
         }
@@ -230,7 +226,6 @@ function parseStreamData(data, srv) {
 
 function scoreStream(item) {
     let score = 0;
-    // Highest priority for the exact workers.dev / v1 stream
     if (item.url?.includes('workers.dev')) score += 50000;
     if (item.url?.includes('/v1.')) score += 30000;
     if (item.isPrimary) score += 20000;
@@ -255,7 +250,6 @@ export async function getStream(args) {
         Referer: referer,
     };
 
-    // Race top servers: Hemlic [Multi], Siddle, Tyler, Cipher, Eternal
     const candidateBatch = ACTIVE_SERVERS.slice(0, 5);
 
     const settled = await Promise.allSettled(
