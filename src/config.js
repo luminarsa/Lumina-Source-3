@@ -956,6 +956,17 @@ export const SOURCES = [
         multiUrl: true,
     },
 
+    {
+        key: 'youplex',
+        label: 'YouPlex',
+        sourceFile: 'youplex',
+        proxyParam: 'ypx',
+        timeout: 30000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+    },
+
 ];
 
 export const HEALTH_PROBE_ID = '155';
