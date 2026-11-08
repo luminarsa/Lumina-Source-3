@@ -90,6 +90,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'allaboutmovies',
+        label: 'AllAboutMovies',
+        sourceFile: 'allaboutmovies',
+        proxyParam: 'aam',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /lorenzo-rapattoni-pc\.workers\.dev/i,
+            headers: {
+                Referer: 'https://allaboutmovies.pages.dev/',
+                Origin: 'https://allaboutmovies.pages.dev',
+            },
+        }],
+    },
+
+    {
         key: 'anizone',
         label: 'AniZone',
         sourceFile: 'anizone',
@@ -152,6 +170,24 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+    },
+
+    {
+        key: 'cinebros',
+        label: 'CineBros',
+        sourceFile: 'cinebros',
+        proxyParam: 'cb',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /cinebros\.net|medialink\.[a-z0-9-]+\.workers\.dev/i,
+            headers: {
+                Referer: 'https://cinebros.net/',
+                Origin: 'https://cinebros.net',
+            },
+        }],
     },
 
     {
@@ -438,6 +474,17 @@ export const SOURCES = [
     },
 
     {
+        key: 'movienerds',
+        label: 'MovieNerds',
+        sourceFile: 'movienerds',
+        proxyParam: 'mvi',
+        timeout: 35000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+    },
+
+    {
         key: 'movy',
         label: 'Movy',
         sourceFile: 'movy',
@@ -464,6 +511,24 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+    },
+
+    {
+        key: 'netplayz',
+        label: 'NetPlayz',
+        sourceFile: 'netplayz',
+        proxyParam: 'npz',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /fcxmb\.com|hscow\.com/i,
+            headers: {
+                Referer: 'https://netplayz.icu/',
+                Origin: 'https://netplayz.icu',
+            },
+        }],
     },
 
     {
@@ -515,7 +580,6 @@ export const SOURCES = [
         timeout: 20000,
         jitter: 500,
         retries: 2,
-        skipProxy: true
     },
 
     {
@@ -543,6 +607,24 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://streamrip.fun/',
                 Origin: 'https://streamrip.fun',
+            },
+        }],
+    },
+
+    {
+        key: 'taroflix',
+        label: 'TaroFlix',
+        sourceFile: 'taroflix',
+        proxyParam: 'tf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /starkio\.cyou|taroflix\.net|workers\.dev/i,
+            headers: {
+                Referer: 'https://taroflix.net/',
+                Origin: 'https://taroflix.net',
             },
         }],
     },
@@ -702,6 +784,24 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://vidoraplayer.duckdns.org/',
                 Origin: 'https://vidoraplayer.duckdns.org',
+            },
+        }],
+    },
+
+    {
+        key: 'vidspark',
+        label: 'VidSpark',
+        sourceFile: 'vidspark',
+        proxyParam: 'vsp',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidspark\.to|paretocdn\.site|netrocdn\.site/i,
+            headers: {
+                Referer: 'https://vidspark.to/',
+                Origin: 'https://vidspark.to',
             },
         }],
     },
