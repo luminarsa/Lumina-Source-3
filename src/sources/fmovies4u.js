@@ -16,14 +16,27 @@ const PLAYBACK_HEADERS = {
 };
 
 const PROVIDERS = [
+    'moovie',
+    'mapple',
+    'anikoto',
+    'anikototv',
+    'anistream',
+    'aniwave',
+    'animex',
+    'yenime',
+    'otakutsu',
+    'vidnest',
+    'phantomflix',
+    'movy',
     'cinetaro',
     'filmu',
     'streamingunity',
     'vaultplayer',
+    'vixsrc',
     'ernax',
-    'phantomflix',
-    'moovie',
     'watchflux',
+    'xtream',
+    'rarefilmm'
 ];
 
 function extractStreams(data, providerName) {
