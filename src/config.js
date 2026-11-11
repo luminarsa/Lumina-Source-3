@@ -760,6 +760,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'vidflix',
+        label: 'VidFlix',
+        sourceFile: 'vidflix',
+        proxyParam: 'vfl',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidflix\.club|followguchimany\.workers\.dev|hakunaymatata\.com|claritybusinessacademy\.site|fcxmb\.com/i,
+            headers: {
+                Referer: 'https://player.vidflix.club/',
+                Origin: 'https://player.vidflix.club',
+            },
+        }],
+    },
+
+    {
         key: 'vidlink',
         label: 'Vidlink',
         sourceFile: 'vidlink',
@@ -768,6 +786,24 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+    },
+
+    {
+        key: 'vidlux',
+        label: 'VidLux',
+        sourceFile: 'vidlux',
+        proxyParam: 'vlx',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidlux\.xyz/i,
+            headers: {
+                Referer: 'https://vidlux.xyz/',
+                Origin: 'https://vidlux.xyz',
+            },
+        }],
     },
 
     {
