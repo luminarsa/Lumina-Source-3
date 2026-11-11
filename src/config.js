@@ -757,6 +757,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidfast\.vc/i,
+            headers: {
+                Referer: 'https://vidfast.vc/',
+                Origin: 'https://vidfast.vc',
+            },
+        }],
     },
 
     {
