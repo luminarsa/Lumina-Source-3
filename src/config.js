@@ -50,7 +50,7 @@ export const SOURCES = [
                 Referer: 'https://play2.echovideo.ru/',
                 Origin: 'https://play2.echovideo.ru',
             },
-        },],
+        }],
     },
 
     {
@@ -439,6 +439,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'mapple',
+        label: 'Mapple',
+        sourceFile: 'mapple',
+        proxyParam: 'mp',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /mapple\.fun/i,
+            headers: {
+                Referer: 'https://mapple.fun/',
+                Origin: 'https://mapple.fun',
+            },
+        }],
+    },
+
+    {
         key: 'meowtv',
         label: 'MeowTV',
         sourceFile: 'meowtv',
@@ -516,6 +534,24 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://www.movy.sx/',
                 Origin: 'https://www.movy.sx',
+            },
+        }],
+    },
+
+    {
+        key: 'mysterious',
+        label: 'Mysterious',
+        sourceFile: 'mysterious',
+        proxyParam: 'mys',
+        timeout: 20000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /speedoflight\.buzz|febbox\.com/i,
+            headers: {
+                Referer: 'https://atlantic.speedoflight.buzz/',
+                Origin: 'https://atlantic.speedoflight.buzz',
             },
         }],
     },
@@ -709,7 +745,7 @@ export const SOURCES = [
         timeout: 25000,
         jitter: 500,
         retries: 1,
-        multiUrl: true
+        multiUrl: true,
     },
 
     {
@@ -850,6 +886,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'vidqueen',
+        label: 'Vidqueen',
+        sourceFile: 'vidqueen',
+        proxyParam: 'vq',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidqueen\.st|surrealviews\.com/i,
+            headers: {
+                Referer: 'https://vidqueen.st/',
+                Origin: 'https://vidqueen.st',
+            },
+        }],
+    },
+
+    {
         key: 'vidspark',
         label: 'VidSpark',
         sourceFile: 'vidspark',
@@ -875,7 +929,7 @@ export const SOURCES = [
         timeout: 35000,
         jitter: 500,
         retries: 1,
-        multiUrl: true
+        multiUrl: true,
     },
 
     {
