@@ -1,3 +1,5 @@
+// some dedicated sources in the config may be wrong :shrug:
+
 export const SOURCES = [
     {
         key: '3eyedraven',
@@ -44,6 +46,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: false,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /hlsx\d+cdn\.|burntburst\d+\.store|echovideo\.ru/i,
             headers: {
@@ -62,6 +65,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /111477\.xyz/i,
             headers: {
@@ -116,6 +120,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /anizone\.to/i,
             headers: {
@@ -134,6 +139,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /anv\.to/i,
             headers: {
@@ -152,6 +158,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /braflix\.dev/i,
             headers: {
@@ -170,6 +177,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
     },
 
     {
@@ -217,6 +225,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /cinema\.army/i,
             headers: {
@@ -253,6 +262,7 @@ export const SOURCES = [
         jitter: 300,
         retries: 1,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /cno\.to/i,
             headers: {
@@ -317,17 +327,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'frost',
-        label: 'FrostStream',
-        sourceFile: 'frost',
-        proxyParam: 'fst',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-    },
-
-    {
         key: 'fsonline',
         label: 'FSOnline',
         sourceFile: 'fsonline',
@@ -336,6 +335,7 @@ export const SOURCES = [
         retries: 1,
         jitter: 0,
         multiUrl: true,
+        dedicated: true,
     },
 
     {
@@ -347,6 +347,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
     },
 
     {
@@ -376,6 +377,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /krussdomi\.com/i,
             headers: {
@@ -411,6 +413,7 @@ export const SOURCES = [
         timeout: 30000,
         jitter: 500,
         retries: 1,
+        dedicated: true,
     },
 
     {
@@ -422,6 +425,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
     },
 
     {
@@ -433,6 +437,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         verifyHeaders: {
             'Accept-Language': 'en-US,en;q=0.9',
         },
@@ -483,6 +488,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /movenerds\.space/i,
             headers: {
@@ -501,6 +507,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /mzfi\.me|net79\.cc/i,
             headers: {
@@ -529,6 +536,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /wecollege\.net|movy\.sx|goldenkite\.top/i,
             headers: {
@@ -547,6 +555,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /speedoflight\.buzz|febbox\.com/i,
             headers: {
@@ -595,6 +604,7 @@ export const SOURCES = [
         retries: 1,
         multiUrl: true,
         disabled: false,
+
     },
 
     {
@@ -616,6 +626,7 @@ export const SOURCES = [
         timeout: 20000,
         jitter: 500,
         retries: 2,
+        dedicated: true,
     },
 
     {
@@ -728,6 +739,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /trendimovies\.com|tgstream/i,
             headers: {
@@ -775,6 +787,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /vidcore\.io/i,
             headers: {
@@ -793,6 +806,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [{
             pattern: /vidfast\.vc/i,
             headers: {
@@ -829,6 +843,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
     },
 
     {
@@ -930,6 +945,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
+        dedicated: true,
     },
 
     {
@@ -941,6 +957,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
     },
 
     {
@@ -970,6 +987,7 @@ export const SOURCES = [
         sourcesTimeout: 10000,
         jitter: 400,
         retries: 3,
+        dedicated: true,
         verifyHeaders: {
             Accept: '/',
             'Accept-Language': 'en-US,en;q=0.9',
@@ -987,6 +1005,7 @@ export const SOURCES = [
         jitter: 0,
         retries: 2,
         multiUrl: false,
+        dedicated: true,
         verifyHeaders: {
             Accept: 'application/json, text/javascript, /; q=0.01',
             'Accept-Language': 'en-US,en;q=0.9',
@@ -1086,4 +1105,6 @@ export const SOURCES = [
 
 export const HEALTH_PROBE_ID = '155';
 export const SOURCE_MAP = Object.fromEntries(SOURCES.map(s => [s.key, s]));
+export const DEDICATED_SOURCES = SOURCES.filter(s => s.dedicated);
+export const AGGREGATOR_SOURCES = SOURCES.filter(s => !s.dedicated);
 export default SOURCES;
