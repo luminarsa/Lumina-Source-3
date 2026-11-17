@@ -169,6 +169,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'bingebang',
+        label: 'BingeBang',
+        sourceFile: 'bingebang',
+        proxyParam: 'bb',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /bingebang\.st/i,
+            headers: {
+                Referer: 'https://bingebang.st/',
+                Origin: 'https://bingebang.st',
+            },
+        }],
+    },
+
+    {
         key: 'castle',
         label: 'Castle',
         sourceFile: 'castle',
@@ -363,6 +382,18 @@ export const SOURCES = [
         sourceFile: 'hdhub',
         proxyParam: 'hdh',
         timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+    },
+
+    {
+        key: 'hicine',
+        label: 'Hicine',
+        sourceFile: 'hicine',
+        proxyParam: 'hc',
+        timeout: 30000,
         jitter: 500,
         retries: 2,
         multiUrl: true,
