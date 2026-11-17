@@ -566,25 +566,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'mysterious',
-        label: 'Mysterious',
-        sourceFile: 'mysterious',
-        proxyParam: 'mys',
-        timeout: 20000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /speedoflight\.buzz|febbox\.com/i,
-            headers: {
-                Referer: 'https://atlantic.speedoflight.buzz/',
-                Origin: 'https://atlantic.speedoflight.buzz',
-            },
-        }],
-    },
-
-    {
         key: 'net79',
         label: 'Net79',
         sourceFile: 'net79',
@@ -624,17 +605,6 @@ export const SOURCES = [
         multiUrl: true,
         disabled: false,
 
-    },
-
-    {
-        key: 'pstream',
-        label: 'PStream',
-        sourceFile: 'pstream',
-        proxyParam: 'ps',
-        timeout: 35000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
     },
 
     {
