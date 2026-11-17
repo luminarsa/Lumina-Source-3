@@ -255,25 +255,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'cinemaarmy',
-        label: 'CinemaArmy',
-        sourceFile: 'cinemaarmy',
-        proxyParam: 'ca',
-        timeout: 30000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /cinema\.army/i,
-            headers: {
-                Referer: 'https://cinema.army/',
-                Origin: 'https://cinema.army',
-            },
-        }],
-    },
-
-    {
         key: 'cinesrc',
         label: 'CineSrc',
         sourceFile: 'cinesrc',

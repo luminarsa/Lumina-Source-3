@@ -21,17 +21,44 @@
   "description": "Vyla's multi-provider stream scraper SDK",
   "main": "src/sdk.js",
   "types": "src/sdk.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/sdk.d.ts",
+      "import": "./src/sdk.js"
+    }
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vyla-entertainment/sdk.git"
+  },
+  "homepage": "https://github.com/vyla-entertainment/sdk#readme",
+  "bugs": {
+    "url": "https://github.com/vyla-entertainment/sdk/issues"
+  },
   "directories": {
     "test": "test"
   },
-  "keywords": [],
+  "keywords": [
+    "vyla",
+    "sdk",
+    "streaming",
+    "scraper",
+    "tmdb",
+    "hls",
+    "subtitles"
+  ],
   "devDependencies": {
-    "dotenv": "^17.4.2"
+    "dotenv": "17.4.2"
   },
   "publishConfig": {
     "access": "public"
-  },
-  "dependencies": {
-    "node-tls-client": "^2.1.0"
   }
 }

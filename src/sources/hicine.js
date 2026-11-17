@@ -1,7 +1,6 @@
 import { USER_AGENT, getTmdbMetadata, resolveTmdbKey } from '../utils/helpers.js';
 
 const API_BASE = 'https://api.hicine.sbs';
-const TMDB_API = 'https://api.themoviedb.org/3';
 const FALLBACK_WORKER_BASE = 'https://quiet-lab-41f9.yolku.workers.dev';
 const KNOWN_DEAD_WORKERS = new Set([
     'snowy-sea-35bf.rukoy.workers.dev'
@@ -305,7 +304,7 @@ async function resolveWorker(target) {
     let hostname = '';
     try {
         hostname = new URL(base).hostname.toLowerCase();
-    } catch {}
+    } catch { }
 
     if (KNOWN_DEAD_WORKERS.has(hostname) || hostname.endsWith('.rukoy.workers.dev')) {
         base = FALLBACK_WORKER_BASE;
@@ -318,7 +317,7 @@ async function resolveWorker(target) {
             signal: AbortSignal.timeout(15000),
         });
         data = await res.json();
-    } catch {}
+    } catch { }
 
     if ((!data || !data.tokens) && base !== FALLBACK_WORKER_BASE) {
         try {
@@ -331,7 +330,7 @@ async function resolveWorker(target) {
                 data = fbData;
                 base = FALLBACK_WORKER_BASE;
             }
-        } catch {}
+        } catch { }
     }
 
     if (!data) {
@@ -386,7 +385,7 @@ async function resolveWorker(target) {
                     signal: AbortSignal.timeout(15000),
                     redirect: 'manual',
                 });
-                const redirectedUrl = directRes.headers?.location || directRes.url || '';
+                const redirectedUrl = directRes.headers?.get('location') || directRes.url || '';
                 const m = redirectedUrl.match(/^https?:\/\/(pixeldrain\.[a-z]+)\/(?:u|api\/file)\/([A-Za-z0-9]+)/);
                 if (m) {
                     resolvedStreams.push({
@@ -400,7 +399,7 @@ async function resolveWorker(target) {
                         audioDetails
                     });
                 }
-            } catch {}
+            } catch { }
         } else {
             resolvedStreams.push({
                 url: goUrl,
@@ -470,7 +469,7 @@ export async function getStream(args) {
                     if (detailData && !detailData.error) {
                         record = { ...record, ...detailData };
                     }
-                } catch {}
+                } catch { }
             }
 
             const candidateTargets = isTv

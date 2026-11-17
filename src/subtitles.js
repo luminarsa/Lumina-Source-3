@@ -48,23 +48,6 @@ export async function fetchSubtitles(paths = []) {
                         }).filter(Boolean);
                     }
 
-                    if (base.includes('fed-subs.pstream.mov')) {
-                        if (!data?.subtitles || typeof data.subtitles !== 'object') return [];
-
-                        return Object.entries(data.subtitles)
-                            .map(([language, sub]) => {
-                                if (!sub?.subtitle_link) return null;
-                                const ext = sub.subtitle_link.split('.').pop()?.toLowerCase();
-                                return {
-                                    label: sub.subtitle_name || language,
-                                    file: sub.subtitle_link,
-                                    type: ext === 'vtt' ? 'vtt' : 'srt',
-                                    source: 'febbox'
-                                };
-                            })
-                            .filter(Boolean);
-                    }
-
                     const v1 = Array.isArray(data) ? data : [];
                     return v1.map(x => ({
                         label: x.label,

@@ -213,7 +213,6 @@ async function solveStage2(data) {
 export async function getStream(args) {
     const { id, s, e } = args || {};
     const isTv = s != null && e != null;
-    const mediaType = isTv ? 'tv' : 'movie';
     const type = isTv ? 'tv' : 'movie';
     const url = isTv
         ? `https://cinesrc.st/embed/tv/${id}?s=${s}&e=${e}`

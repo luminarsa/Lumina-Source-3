@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { resolveTmdbKey } from '../utils/helpers.js';
 
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const CASTLE_BASE = 'https://api.hlowb.com';
@@ -40,11 +41,7 @@ function safeJsonParse(text) {
 
 class CastleScraper {
     constructor(apiKey) {
-        this.tmdbKey =
-            apiKey ||
-            process.env.CASTLE_TMDB_API_KEY ||
-            process.env.TMDB_API_KEY ||
-            '439c478a771f35c05022f9feabcca01c';
+        this.tmdbKey = apiKey || '439c478a771f35c05022f9feabcca01c';
         this.securityKey = null;
     }
 
@@ -342,9 +339,7 @@ class CastleScraper {
                             `[${langName}]`
                         );
                         allStreams.push(...langStreams);
-                    } catch (e) {
-                        console.error(`[Castle] ${langName}: v1 failed - ${e?.message || e}`);
-                    }
+                    } catch { }
                 }
             }
 
@@ -369,8 +364,7 @@ class CastleScraper {
                 (a, b) => this.qualityValue(b.quality) - this.qualityValue(a.quality)
             );
             return allStreams;
-        } catch (e) {
-            console.error(`[Castle] Error: ${e?.message || e}`);
+        } catch {
             return [];
         }
     }
@@ -378,7 +372,7 @@ class CastleScraper {
 
 export async function getStream(args) {
     const { id, s, e, sdk } = args || {};
-    const scraper = new CastleScraper(sdk?.tmdbApiKey);
+    const scraper = new CastleScraper(resolveTmdbKey(args, sdk));
     const tmdbId = parseInt(String(id), 10);
     const season = s != null ? parseInt(String(s), 10) : 0;
     const episode = e != null ? parseInt(String(e), 10) : 0;

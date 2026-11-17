@@ -19,7 +19,7 @@ export async function fetchDownloads(sdkOrId, idOrS = null, sOrE = null, maybeE 
     const seenUrls = new Set();
     const downloads = [];
 
-    const results = await Promise.allSettled(
+    await Promise.allSettled(
         activeSources.map(async (cfg) => {
             try {
                 const res = await sdk.getStream(cfg.key, id, s, e);
@@ -34,7 +34,7 @@ export async function fetchDownloads(sdkOrId, idOrS = null, sOrE = null, maybeE 
                     const url = item.url.trim();
 
                     if (!url.startsWith('http') || url.includes('.m3u8')) continue;
-                    if (!/\.mp4(\?|$)/i.test(url) && !url.includes('.mp4')) continue;
+                    if (!/\.mp4(\?|$)/i.test(url)) continue;
                     if (seenUrls.has(url)) continue;
 
                     seenUrls.add(url);

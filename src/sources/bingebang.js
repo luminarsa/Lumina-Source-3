@@ -4,123 +4,120 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 const K256 = new Int32Array([
-  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
 ]);
 
 const rotr = (x, n) => (x >>> n) | (x << (32 - n));
 
 function sha256(bytes) {
-  const len = bytes.length;
-  const padded = new Uint8Array(((len + 9 + 63) >> 6) << 6);
-  padded.set(bytes);
-  padded[len] = 0x80;
-  const view = new DataView(padded.buffer);
-  view.setUint32(padded.length - 8, Math.floor((len * 8) / 4294967296));
-  view.setUint32(padded.length - 4, (len * 8) >>> 0);
+    const len = bytes.length;
+    const padded = new Uint8Array(((len + 9 + 63) >> 6) << 6);
+    padded.set(bytes);
+    padded[len] = 0x80;
+    const view = new DataView(padded.buffer);
+    view.setUint32(padded.length - 8, Math.floor((len * 8) / 4294967296));
+    view.setUint32(padded.length - 4, (len * 8) >>> 0);
 
-  const H = new Int32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
-  const w = new Int32Array(64);
+    const H = new Int32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    const w = new Int32Array(64);
 
-  for (let off = 0; off < padded.length; off += 64) {
-    for (let i = 0; i < 16; i++) w[i] = view.getInt32(off + i * 4);
-    for (let i = 16; i < 64; i++) {
-      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    for (let off = 0; off < padded.length; off += 64) {
+        for (let i = 0; i < 16; i++) w[i] = view.getInt32(off + i * 4);
+        for (let i = 16; i < 64; i++) {
+            const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+            const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+            const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K256[i] + w[i]) | 0;
+            const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+            h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
     }
-    let [a, b, c, d, e, f, g, h] = H;
-    for (let i = 0; i < 64; i++) {
-      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K256[i] + w[i]) | 0;
-      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
-      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
-    }
-    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
-  }
 
-  const out = new Uint8Array(32);
-  const outView = new DataView(out.buffer);
-  for (let i = 0; i < 8; i++) outView.setInt32(i * 4, H[i]);
-  return out;
+    const out = new Uint8Array(32);
+    const outView = new DataView(out.buffer);
+    for (let i = 0; i < 8; i++) outView.setInt32(i * 4, H[i]);
+    return out;
 }
 
 function base64UrlDecode(v) {
-  let s = v.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
-  s += '='.repeat((4 - (s.length % 4)) % 4);
-  const bin = Buffer.from(s, 'base64').toString('binary');
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
+    let s = v.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+    s += '='.repeat((4 - (s.length % 4)) % 4);
+    const bin = Buffer.from(s, 'base64').toString('binary');
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
 }
 
 function parseNumList(s) {
-  return s.split(',').map((x) => parseInt(x, 10)).filter((x) => !isNaN(x));
+    return s.split(',').map((x) => parseInt(x, 10)).filter((x) => !isNaN(x));
 }
 
 function decryptXorBlock(html) {
-  if (!html) return null;
-  // Try multiple patterns for the key and data arrays
-  const km = /k\s*=\s*\[([0-9,\s]+)\]/i.exec(html) ||
-             /key\s*=\s*\[([0-9,\s]+)\]/i.exec(html) ||
-             /const\s+k\s*=\s*\[([0-9,\s]+)\]/i.exec(html);
-  const dm = /d\s*=\s*\[([0-9,\s]+)\]/i.exec(html) ||
-             /data\s*=\s*\[([0-9,\s]+)\]/i.exec(html) ||
-             /const\s+d\s*=\s*\[([0-9,\s]+)\]/i.exec(html);
-  if (!km || !dm) return null;
-  const key = parseNumList(km[1]);
-  const data = parseNumList(dm[1]);
-  if (!key.length || !data.length) return null;
-  return decoder.decode(Uint8Array.from(data, (x, i) => (x ^ key[i % key.length]) & 255));
+    if (!html) return null;
+    const km = /k\s*=\s*\[([0-9,\s]+)\]/i.exec(html) ||
+        /key\s*=\s*\[([0-9,\s]+)\]/i.exec(html) ||
+        /const\s+k\s*=\s*\[([0-9,\s]+)\]/i.exec(html);
+    const dm = /d\s*=\s*\[([0-9,\s]+)\]/i.exec(html) ||
+        /data\s*=\s*\[([0-9,\s]+)\]/i.exec(html) ||
+        /const\s+d\s*=\s*\[([0-9,\s]+)\]/i.exec(html);
+    if (!km || !dm) return null;
+    const key = parseNumList(km[1]);
+    const data = parseNumList(dm[1]);
+    if (!key.length || !data.length) return null;
+    return decoder.decode(Uint8Array.from(data, (x, i) => (x ^ key[i % key.length]) & 255));
 }
 
 function decryptPayload(body, ticket) {
-  const m = /"enc":"([^"]+)"/.exec(body);
-  if (!m) return body;
-  let raw;
-  try {
-    raw = base64UrlDecode(m[1]);
-  } catch {
-    return body;
-  }
-  if (raw.length <= 48) return body;
+    const m = /"enc":"([^"]+)"/.exec(body);
+    if (!m) return body;
+    let raw;
+    try {
+        raw = base64UrlDecode(m[1]);
+    } catch {
+        return body;
+    }
+    if (raw.length <= 48) return body;
 
-  const payload = raw.subarray(16);
-  const k = [199, 71, 13, 231, 255, 68, 237];
-  const v = [254, 34, 63, 133, 200, 39, 217, 246, 38, 61, 129, 201, 32, 213, 242, 37, 62, 132, 206, 33, 218, 166, 126, 57, 129, 205, 113, 137, 247, 37, 53, 209];
-  const seed = String.fromCharCode(...v.map((x, i) => x ^ k[i % k.length]));
-  const block = new Uint8Array(52);
-  block.set(sha256(encoder.encode(seed + ticket)));
-  block.set(raw.subarray(0, 16), 32);
-  const counterView = new DataView(block.buffer, 48, 4);
-  const out = new Uint8Array(payload.length);
+    const payload = raw.subarray(16);
+    const seed = '9e2b7c41a0f6d85b3c1e7a94f25d0b86';
+    const block = new Uint8Array(52);
+    block.set(sha256(encoder.encode(seed + ticket)));
+    block.set(raw.subarray(0, 16), 32);
+    const counterView = new DataView(block.buffer, 48, 4);
+    const out = new Uint8Array(payload.length);
 
-  for (let pos = 0, counter = 0; pos < payload.length; pos += 32, counter++) {
-    counterView.setUint32(0, counter);
-    const stream = sha256(block);
-    const n = Math.min(32, payload.length - pos);
-    for (let i = 0; i < n; i++) out[pos + i] = payload[pos + i] ^ stream[i];
-  }
-  return decoder.decode(out);
+    for (let pos = 0, counter = 0; pos < payload.length; pos += 32, counter++) {
+        counterView.setUint32(0, counter);
+        const stream = sha256(block);
+        const n = Math.min(32, payload.length - pos);
+        for (let i = 0; i < n; i++) out[pos + i] = payload[pos + i] ^ stream[i];
+    }
+    return decoder.decode(out);
 }
 
 function normalizeTitle(s) {
-  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function parseStreamQuality(raw) {
-  const s = String(raw || '').toLowerCase();
-  if (s.includes('2160') || s.includes('4k')) return '4K';
-  if (s.includes('1440') || s.includes('2k')) return '1440p';
-  if (s.includes('1080') || s.includes('full hd') || s.includes('fhd')) return '1080p';
-  if (s.includes('720') || s.includes('hd')) return '720p';
-  if (s.includes('480') || s.includes('sd')) return '480p';
-  return raw || 'Auto';
+    const s = String(raw || '').toLowerCase();
+    if (s.includes('2160') || s.includes('4k')) return '4K';
+    if (s.includes('1440') || s.includes('2k')) return '1440p';
+    if (s.includes('1080') || s.includes('full hd') || s.includes('fhd')) return '1080p';
+    if (s.includes('720') || s.includes('hd')) return '720p';
+    if (s.includes('480') || s.includes('sd')) return '480p';
+    return raw || 'Auto';
 }
 
 const BASE_URL = 'https://bingebang.sx';
@@ -142,13 +139,13 @@ const PLAYBACK_HEADERS = {
     'User-Agent': USER_AGENT
 };
 
-async function findWatchUrl({ title, year, tmdbId, isTv }) {
+async function findWatchUrl({ title, year, tmdbId, isTv, apiKey }) {
     const searchQueries = new Set();
     if (title) searchQueries.add(title);
 
     if (tmdbId && searchQueries.size === 0) {
         try {
-            const tmdbKey = process.env.TMDB_API_KEY || '45dbdd5e714da212424bda0336167447';
+            const tmdbKey = apiKey || '45dbdd5e714da212424bda0336167447';
             const tmdbUrl = `https://api.themoviedb.org/3/${isTv ? 'tv' : 'movie'}/${tmdbId}?api_key=${tmdbKey}`;
             const res = await fetch(tmdbUrl, { signal: AbortSignal.timeout(3000) });
             const data = await res.json();
@@ -156,7 +153,7 @@ async function findWatchUrl({ title, year, tmdbId, isTv }) {
             if (data?.name) searchQueries.add(data.name);
             if (data?.original_title) searchQueries.add(data.original_title);
             if (data?.original_name) searchQueries.add(data.original_name);
-        } catch {}
+        } catch { }
     }
 
     for (const q of searchQueries) {
@@ -198,7 +195,7 @@ async function findWatchUrl({ title, year, tmdbId, isTv }) {
             if (bestScore >= 60 && best?.url) {
                 return best.url;
             }
-        } catch {}
+        } catch { }
     }
 
     return null;
@@ -231,40 +228,23 @@ export async function getStream(args) {
         });
 
         const html = await pageRes.text();
-        
-        // Try to extract ticket from various sources
+
         let ticket = null;
-        
-        // Method 1: Try XOR decryption first
+
         const decryptedConfig = decryptXorBlock(html);
         if (decryptedConfig) {
             const ticketMatch = /ticket:\s*"([^"]+)"/.exec(decryptedConfig) ||
-                              /ticket:\s*'([^']+)'/.exec(decryptedConfig) ||
-                              /"ticket"\s*:\s*"([^"]+)"/.exec(decryptedConfig) ||
-                              /ticket=([a-zA-Z0-9_-]+)/.exec(decryptedConfig);
+                /ticket:\s*'([^']+)'/.exec(decryptedConfig) ||
+                /"ticket"\s*:\s*"([^"]+)"/.exec(decryptedConfig) ||
+                /ticket=([a-zA-Z0-9_-]+)/.exec(decryptedConfig);
             if (ticketMatch) ticket = ticketMatch[1];
         }
-        
-        // Method 2: Try extracting from inline scripts
-        if (!ticket) {
-            const scriptMatch = /ticket["']?\s*[:=]\s*["']([a-zA-Z0-9_\-\.]+)["']/.exec(html) ||
-                              /"ticket"\s*:\s*"([^"]+)"/.exec(html) ||
-                              /data-ticket=["']([^"']+)["']/.exec(html);
-            if (scriptMatch) ticket = scriptMatch[1];
-        }
-        
-        // Method 3: Try extracting from JSON-like structures in scripts
+
         if (!ticket) {
             const jsonMatch = /"ticket"\s*:\s*"([^"]{20,})"/.exec(html);
             if (jsonMatch) ticket = jsonMatch[1];
         }
-        
-        if (!ticket) {
-            // If no ticket found, try without it (some endpoints might not require it)
-            console.log('No ticket found, trying without ticket');
-        }
-        
-        // Build player headers
+
         const playerHeaders = {
             'User-Agent': USER_AGENT,
             Accept: 'application/json, text/plain, */*',
@@ -272,15 +252,13 @@ export async function getStream(args) {
             Origin: BASE_URL,
             'X-BB-Player': '1',
         };
-        
-        // Only add ticket if we found one
+
         if (ticket) {
             playerHeaders['X-BB-Ticket'] = ticket;
         }
-        
-        // Also try with CSRF token if present in HTML
+
         const csrfMatch = /name="csrf" content="([^"]+)"/.exec(html) ||
-                        /csrf-token" content="([^"]+)"/.exec(html);
+            /csrf-token" content="([^"]+)"/.exec(html);
         if (csrfMatch && csrfMatch[1]) {
             playerHeaders['X-CSRF-Token'] = csrfMatch[1];
         }

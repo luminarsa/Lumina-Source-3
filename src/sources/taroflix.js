@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import { USER_AGENT } from '../utils/helpers.js';
 
-const TARO_ORIGIN = 'https://taroflix.net';
 const BACKEND_BASE = 'https://starkio.cyou';
 
 const FALLBACK_SCHEME = {

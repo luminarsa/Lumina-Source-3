@@ -57,7 +57,6 @@ export function resolveTmdbKey(args = {}, sdk = null) {
         args?.tmdbApiKey ||
         args?.sdk?.tmdbApiKey ||
         sdk?.tmdbApiKey ||
-        process.env.TMDB_API_KEY ||
         DEFAULT_TMDB_KEY
     );
 }
@@ -120,7 +119,7 @@ export function decryptPartner(responseText, keyEnv) {
 }
 
 export async function getTmdbMetadata(id, isTv, apiKey = null) {
-    const key = apiKey || process.env.TMDB_API_KEY || DEFAULT_TMDB_KEY;
+    const key = apiKey || DEFAULT_TMDB_KEY;
     const type = isTv ? 'tv' : 'movie';
     const cacheKey = `${id}-${type}-${key}`;
     const cached = cacheGet(tmdbMetaCache, cacheKey);
@@ -203,7 +202,7 @@ export async function getTmdbInfo(arg1, arg2, arg3, arg4) {
         type = arg1;
         id = arg2;
         season = arg3;
-        apiKey = arg4 || process.env.TMDB_API_KEY || DEFAULT_TMDB_KEY;
+        apiKey = arg4 || DEFAULT_TMDB_KEY;
     } else if (arg2 === 'movie' || arg2 === 'tv') {
         if (typeof arg1 === 'string' && arg1.length > 20 && !/^\d+$/.test(arg1)) {
             apiKey = arg1;
@@ -214,7 +213,7 @@ export async function getTmdbInfo(arg1, arg2, arg3, arg4) {
             id = arg1;
             type = arg2;
             season = arg3;
-            apiKey = arg4 || process.env.TMDB_API_KEY || DEFAULT_TMDB_KEY;
+            apiKey = arg4 || DEFAULT_TMDB_KEY;
         }
     } else if (arg3 === 'movie' || arg3 === 'tv') {
         apiKey = arg1;
@@ -225,10 +224,10 @@ export async function getTmdbInfo(arg1, arg2, arg3, arg4) {
         id = arg1;
         type = arg2 || 'movie';
         season = arg3;
-        apiKey = arg4 || process.env.TMDB_API_KEY || DEFAULT_TMDB_KEY;
+        apiKey = arg4 || DEFAULT_TMDB_KEY;
     }
 
-    if (!apiKey) apiKey = process.env.TMDB_API_KEY || DEFAULT_TMDB_KEY;
+    if (!apiKey) apiKey = DEFAULT_TMDB_KEY;
 
     const isTv = type === 'tv';
     const key = `${id}-${type}-${season || ''}-${apiKey}`;
@@ -295,10 +294,10 @@ export async function validateTmdbId(tmdbApiKey, tmdbId, mediaType = 'movie') {
         if (apiKey && apiKey !== 'movie' && apiKey !== 'tv') {
             type = id || 'movie';
             id = apiKey;
-            apiKey = process.env.TMDB_API_KEY || DEFAULT_TMDB_KEY;
+            apiKey = DEFAULT_TMDB_KEY;
         }
     }
-    if (!apiKey) apiKey = process.env.TMDB_API_KEY || DEFAULT_TMDB_KEY;
+    if (!apiKey) apiKey = DEFAULT_TMDB_KEY;
 
     const key = `${id}-${type}`;
     const cached = cacheGet(tmdbValidationCache, key);
@@ -331,9 +330,9 @@ export async function imdbToTmdb(tmdbApiKey, imdbId, mediaType = 'movie') {
     if (id === 'movie' || id === 'tv') {
         type = id;
         id = apiKey;
-        apiKey = process.env.TMDB_API_KEY || DEFAULT_TMDB_KEY;
+        apiKey = DEFAULT_TMDB_KEY;
     }
-    if (!apiKey) apiKey = process.env.TMDB_API_KEY || DEFAULT_TMDB_KEY;
+    if (!apiKey) apiKey = DEFAULT_TMDB_KEY;
 
     const key = `imdb-${id}`;
     const cached = cacheGet(tmdbInfoCache, key);
