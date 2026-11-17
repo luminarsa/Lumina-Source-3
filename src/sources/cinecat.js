@@ -1,6 +1,6 @@
 import { fetchJson } from '../utils/helpers.js';
 
-const BASE_URL = 'https://zcdn.bluevelvet.space';
+const BASE_URL = 'https://zcdn3.c3204a347-edge.workers.dev';
 
 export async function getStream(args) {
     const { id, s, e } = args || {};
@@ -15,8 +15,8 @@ export async function getStream(args) {
         if (!res || !res.ready || !res.url) return null;
 
         const headers = {
-            Referer: `${BASE_URL}/`,
-            Origin: BASE_URL,
+            Referer: 'https://cinecat.eu/',
+            Origin: 'https://cinecat.eu',
         };
 
         const allUrls = [{

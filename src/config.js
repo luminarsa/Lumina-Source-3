@@ -217,6 +217,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'cinecat',
+        label: 'CineCat',
+        sourceFile: 'cinecat',
+        proxyParam: 'cc',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /zcdn3\.c3204a347-edge\.workers\.dev/i,
+            headers: {
+                Referer: 'https://cinecat.eu/',
+                Origin: 'https://cinecat.eu',
+            },
+        }],
+    },
+
+    {
         key: 'cinemaarmy',
         label: 'CinemaArmy',
         sourceFile: 'cinemaarmy',
