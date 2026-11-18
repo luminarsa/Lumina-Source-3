@@ -902,24 +902,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'vidqueen',
-        label: 'Vidqueen',
-        sourceFile: 'vidqueen',
-        proxyParam: 'vq',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /vidqueen\.st|surrealviews\.com/i,
-            headers: {
-                Referer: 'https://vidqueen.st/',
-                Origin: 'https://vidqueen.st',
-            },
-        }],
-    },
-
-    {
         key: 'vidspark',
         label: 'VidSpark',
         sourceFile: 'vidspark',
