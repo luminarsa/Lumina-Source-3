@@ -21,13 +21,6 @@ export const EMBEDS = [
         ads: false,
     },
     {
-        key: 'moviesapi',
-        label: 'MoviesAPI',
-        movie: 'https://moviesapi.to/movie/{id}',
-        tv: 'https://moviesapi.to/tv/{id}-{s}-{e}',
-        ads: false,
-    },
-    {
         key: 'nxsha',
         label: 'nxsha',
         movie: 'https://nxsha.space/embed/movie/{id}?lang=hi&sub=en&disable_app_ad=true&server=MhPly-[Multi-Lang]',
