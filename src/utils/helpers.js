@@ -583,3 +583,256 @@ export async function scrapeVidcoreFamily({ id, s, e, baseUrl, apiName, serverLa
         return null;
     }
 }
+
+export function normText(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+export function decodeHtml(s) {
+    return String(s || '')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&#8211;|&ndash;/gi, '–')
+        .replace(/&#8212;|&mdash;/gi, '—')
+        .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+        .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)));
+}
+
+export function stripTags(s) {
+    return decodeHtml(String(s || '').replace(/<[^>]+>/g, ' '));
+}
+
+export async function fetchPage(url, options = {}, timeout = 20000) {
+    try {
+        const res = await fetch(url, {
+            ...options,
+            headers: { 'User-Agent': getUA(), ...(options.headers || {}) },
+            signal: options.signal || AbortSignal.timeout(timeout),
+        });
+        const text = await res.text();
+        return { ok: res.ok, status: res.status, url: res.url || url, headers: res.headers, text };
+    } catch {
+        return null;
+    }
+}
+
+export function extractAnchors(html, baseUrl = '') {
+    if (!html) return [];
+    const out = [];
+    const re = /<a\b([^>]*?)\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))([^>]*)>([\s\S]*?)<\/a>/gi;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+        let href = decodeHtml((m[2] ?? m[3] ?? m[4] ?? '').trim());
+        if (!href) continue;
+        if (baseUrl) {
+            try {
+                href = new URL(href, baseUrl).href;
+            } catch {
+                continue;
+            }
+        }
+        const attrs = `${m[1] || ''} ${m[5] || ''}`;
+        const text = stripTags(m[6] || '').replace(/\s+/g, ' ').trim();
+        const titleMatch = attrs.match(/\btitle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        const classMatch = attrs.match(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        out.push({
+            href,
+            text,
+            title: titleMatch ? decodeHtml(titleMatch[1] ?? titleMatch[2] ?? '') : '',
+            className: classMatch ? (classMatch[1] ?? classMatch[2] ?? '') : '',
+            attrs,
+            index: m.index,
+        });
+    }
+    return out;
+}
+
+const TAG_PATTERNS = [
+    [/\b(2160p+|4k|uhd)\b|\b\d{3,4}\s*[x×]\s*2160\b/i, '2160p'],
+    [/\b1080p+\b|\b\d{3,4}\s*[x×]\s*1080\b/i, '1080p'],
+    [/\b720p+\b|\b720\s*hc\b|\b720hc\b|\b\d{3,4}\s*[x×]\s*720\b/i, '720p'],
+    [/\b540p+\b|\b\d{3,4}\s*[x×]\s*540\b/i, '540p'],
+    [/\b480p+\b|\b480\s*hc\b|\b\d{3,4}\s*[x×]\s*480\b/i, '480p'],
+    [/\b400p+\b|\b\d{3,4}\s*[x×]\s*400\b/i, '400p'],
+    [/\b360p+\b|\b\d{3,4}\s*[x×]\s*360\b/i, '360p'],
+    [/\bremux\b/i, 'REMUX'],
+    [/\bbluray|blu[-\s]?ray|bdrip|brrip\b/i, 'BluRay'],
+    [/\bweb[-\s]?dl\b/i, 'WEB-DL'],
+    [/\bwebrip\b/i, 'WEBRip'],
+    [/\bhdtv\b/i, 'HDTV'],
+    [/\bhdrip\b/i, 'HDRip'],
+    [/\b(x265|h\.?265|hevc)\b/i, 'x265'],
+    [/\b(x264|h\.?264|avc)\b/i, 'x264'],
+    [/\b10\s*-?\s*bit\b/i, '10bit'],
+    [/\bhdr10?\+?\b/i, 'HDR'],
+    [/\bdolby\.?\s*vision|\bdv\b/i, 'DV'],
+    [/\batmos\b/i, 'Atmos'],
+    [/\bddp?5\.?1|truehd|dts\b/i, '5.1'],
+    [/\bdual(?:[_\s-]*audio)?\b/i, 'Dual'],
+    [/\bmulti(?:[_\s-]*audio)?\b/i, 'Multi'],
+    [/\bhindi\b/i, 'Hindi'],
+    [/\benglish\b/i, 'English'],
+    [/\bindonesian\b|\bsubtitle\s+indonesia\b|\bsub(?:title)?\s*indo(?:nesia)?\b/i, 'Indonesian'],
+];
+
+export function extractTags(...parts) {
+    const blob = parts.filter(Boolean).join(' ');
+    if (!blob.trim()) return [];
+    const tags = [];
+    const seen = new Set();
+    const quals = [];
+    for (const [pat, tag] of TAG_PATTERNS) {
+        if (seen.has(tag) || !pat.test(blob)) continue;
+        seen.add(tag);
+        if (/^(2160p|1080p|720p|540p|480p|400p|360p)$/.test(tag)) quals.push(tag);
+        else tags.push(tag);
+    }
+    const sizeMatches = blob.matchAll(/\b(\d+(?:[.,]\d+)?)\s*(KB|MB|GB|TB|KiB|MiB|GiB|TiB)\b/gi);
+    for (const m of sizeMatches) {
+        let num = m[1].replace(',', '.');
+        if (num.includes('.')) num = num.replace(/0+$/, '').replace(/\.$/, '');
+        const t = `${num}${m[2].toUpperCase().replace('IB', 'B')}`;
+        if (!seen.has(t)) {
+            seen.add(t);
+            tags.push(t);
+        }
+    }
+    if (quals.length === 1) tags.unshift(quals[0]);
+    return tags;
+}
+
+export async function resolveContentMeta(args = {}) {
+    const { id, s, e, sdk, tmdbApiKey } = args;
+    if (id == null) return null;
+    const isTv = s != null;
+    const key = resolveTmdbKey(args, sdk);
+    const meta = await getTmdbMetadata(id, isTv, key);
+    if (!meta?.title) return null;
+    return {
+        title: meta.title,
+        titles: meta.titles || [meta.title],
+        year: meta.year || null,
+        imdbId: meta.imdbId || null,
+        tmdbId: id,
+        isTv,
+        s: s != null ? Number(s) : null,
+        e: e != null ? Number(e) : null,
+    };
+}
+
+export async function resolveIntermediateLinks(items, limit = 12) {
+    const GOOGLE = /https:\/\/video-downloads\.googleusercontent\.com\/[^\s"'<>]+/;
+    const GOFILE = /https:\/\/gofile\.io\/d\/[A-Za-z0-9]+/g;
+    const PIXEL = /https?:\/\/pixeldrain\.(?:net|com|dev)\/u\/[A-Za-z0-9]+/g;
+    const GAMER = /https?:\/\/gamerxyt\.com\/hubcloud\.php\?[^\s"'<>]+/;
+    const FASTD = /https?:\/\/fastdl\.zip\/embed\?download=[A-Za-z0-9]+/;
+    const GOFLIX = /https?:\/\/goflix\.[a-z]+\/[^\s"'<>]+/g;
+    const VIKING_F = /https?:\/\/(?:[\w-]+\.)?vikingfile\.com\/f\/[A-Za-z0-9]+/g;
+    const KMHD_HOST = /(acefile\.|anidrive|topddl|drive\.google|gdflix|filepress|gofile|hubdrive|hubcloud|pixeldrain|katdrive)/i;
+    const UNWRAP = /nexdrive|gdflix|gdlink|hubcloud|vikingfile\.com\/f\/|kmhd\.eu|fastdl\.zip\/embed/i;
+
+    const closer = async url => {
+        const low = (url || '').toLowerCase();
+        if (low.includes('fastdl.zip/embed')) {
+            const r = await fetchPage(url, {}, 12000);
+            const g = r ? r.text.match(GOOGLE) : null;
+            return g ? [g[0]] : [];
+        }
+        if (low.includes('nexdrive')) {
+            const r = await fetchPage(url, {}, 12000);
+            if (!r || !r.ok) return [];
+            const m = r.text.match(FASTD);
+            if (!m) return [];
+            const r2 = await fetchPage(m[0], {}, 12000);
+            const g = r2 ? r2.text.match(GOOGLE) : null;
+            return g ? [g[0]] : [];
+        }
+        if (low.includes('gdflix') || low.includes('gdlink')) {
+            const r = await fetchPage(url, {}, 12000);
+            if (!r || !r.ok) return [url];
+            const found = [...(r.text.match(GOFILE) || [])];
+            for (const m of r.text.match(GOFLIX) || []) {
+                const r2 = await fetchPage(m, {}, 12000);
+                if (!r2) continue;
+                found.push(...(r2.text.match(GOFILE) || []));
+                found.push(...(r2.text.match(VIKING_F) || []));
+            }
+            return found.length ? [...new Set(found)] : [url];
+        }
+        if (low.includes('hubcloud')) {
+            const r = await fetchPage(url, {}, 12000);
+            if (!r || !r.ok) return [url];
+            const m = r.text.match(GAMER);
+            if (!m) return [url];
+            const r2 = await fetchPage(m[0], {}, 12000);
+            if (!r2) return [url];
+            const cands = [...new Set([...(r2.text.match(PIXEL) || []), ...(r2.text.match(GOFILE) || [])])];
+            return cands.length ? [...cands, url] : [url];
+        }
+        if (low.includes('vikingfile.com') && low.includes('/f/')) {
+            const r = await fetchPage(url, { headers: { Range: 'bytes=0-0' } }, 12000);
+            if (!r) return [url];
+            return r.url.includes('/download/') ? [r.url] : [url];
+        }
+        if (low.includes('kmhd.eu')) {
+            const r = await fetchPage(url, {}, 12000);
+            if (!r || !r.ok) return [url];
+            const found = extractAnchors(r.text, url)
+                .map(a => a.href)
+                .filter(h => h.startsWith('http') && KMHD_HOST.test(h));
+            return found.length ? [...new Set(found)] : [url];
+        }
+        return [url];
+    };
+
+    const out = [];
+    const seen = new Set();
+    let hops = 0;
+    for (const it of items || []) {
+        const url = typeof it === 'string' ? it : it?.url;
+        if (!url) continue;
+        let nextUrls;
+        if (UNWRAP.test(url)) {
+            if (hops < limit) {
+                hops++;
+                nextUrls = await closer(url);
+            } else if (url.toLowerCase().includes('nexdrive') || url.toLowerCase().includes('fastdl.zip')) {
+                nextUrls = [];
+            } else {
+                nextUrls = [url];
+            }
+        } else {
+            nextUrls = [url];
+        }
+        for (const u of nextUrls) {
+            if (!u || seen.has(u)) continue;
+            seen.add(u);
+            out.push(typeof it === 'object' ? { ...it, url: u } : { url: u });
+        }
+    }
+    return out;
+}
+
+export function toStreamResult(items, serverLabel, defaultHeaders = {}) {
+    if (!Array.isArray(items) || !items.length) return null;
+    const mapped = items
+        .filter(it => it && typeof it.url === 'string' && it.url.startsWith('http'))
+        .map(it => {
+            const tags = Array.isArray(it.tags) ? it.tags : extractTags(it.name || '', it.url);
+            const quality = tags.find(t => /^(2160p|1080p|720p|540p|480p|400p|360p)$/i.test(t)) || 'Auto';
+            const lower = it.url.toLowerCase();
+            const type = lower.includes('.m3u8') ? 'hls' : (lower.includes('.mpd') ? 'dash' : 'mp4');
+            return {
+                url: it.url,
+                server: it.name ? `${serverLabel} - ${it.name}` : serverLabel,
+                label: it.name || serverLabel,
+                quality,
+                type,
+                headers: it.headers || defaultHeaders,
+            };
+        });
+    return formatStreamResult(mapped, defaultHeaders);
+}

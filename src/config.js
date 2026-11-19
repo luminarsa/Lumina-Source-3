@@ -578,6 +578,18 @@ export const SOURCES = [
     },
 
     {
+        key: 'mynimeku',
+        label: 'Mynimeku',
+        sourceFile: 'mynimeku',
+        proxyParam: 'mnk',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+    },
+
+    {
         key: 'net79',
         label: 'Net79',
         sourceFile: 'net79',
@@ -660,6 +672,18 @@ export const SOURCES = [
     },
 
     {
+        key: 'subsl',
+        label: 'SubSL',
+        sourceFile: 'subsl',
+        proxyParam: 'sbl',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+    },
+
+
+    {
         key: 'taroflix',
         label: 'TaroFlix',
         sourceFile: 'taroflix',
@@ -675,6 +699,18 @@ export const SOURCES = [
                 Origin: 'https://taroflix.net',
             },
         }],
+    },
+
+    {
+        key: 'tattooin',
+        label: 'Tattooin',
+        sourceFile: 'tattooin',
+        proxyParam: 'tt',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
     },
 
     {
@@ -711,6 +747,17 @@ export const SOURCES = [
                 Origin: 'https://thugtv.online',
             },
         }],
+    },
+
+    {
+        key: 'todaytvseries',
+        label: 'TodayTVSeries',
+        sourceFile: 'todaytvseries',
+        proxyParam: 'tts',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
     },
 
     {
