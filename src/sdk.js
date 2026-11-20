@@ -14,9 +14,11 @@ const SOURCE_MODULES = Object.fromEntries(
 export default class VylaSDK {
     tmdbApiKey = null;
     penguManifest = null;
-    constructor({ tmdbApiKey, penguManifest } = {}) {
+    febboxUiToken = null;
+    constructor({ tmdbApiKey, penguManifest, febboxUiToken } = {}) {
         this.tmdbApiKey = tmdbApiKey || null;
         this.penguManifest = penguManifest || null;
+        this.febboxUiToken = febboxUiToken || null;
     }
     getSources(excludeDisabled = false, dedicated = null) {
         let list = SOURCES;

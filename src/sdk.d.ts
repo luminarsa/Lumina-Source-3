@@ -60,10 +60,14 @@ export type ProbeAllResult = Record<string, ProbeResult>;
 
 export interface VylaSDKOptions {
     tmdbApiKey?: string;
+    febboxUiToken?: string;
+    penguManifest?: string;
 }
 
 export default class VylaSDK {
     tmdbApiKey?: string;
+    febboxUiToken?: string;
+    penguManifest?: string;
 
     constructor(options?: VylaSDKOptions);
 

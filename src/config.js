@@ -1167,6 +1167,16 @@ export const SOURCES = [
         multiUrl: true,
     },
 
+    {
+        key: 'showbox',
+        label: 'FEB', // while technically showbox.media, almost all providers call it feb
+        sourceFile: 'showbox',
+        proxyParam: 'sbx',
+        timeout: 30000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+    },
 ];
 
 export const HEALTH_PROBE_ID = '155';
