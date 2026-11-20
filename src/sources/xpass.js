@@ -145,7 +145,7 @@ export async function getStream(args) {
     const apiKey = resolveTmdbKey(args, sdk);
     const imdbId = await resolveImdbId(id, isTv, apiKey);
 
-    if (!sdk.flareSolverrUrl) return null;
+    if (USING_FLARE && !sdk.flareSolverrUrl) return null;
     const headers = {
         ...XPASS_HEADERS,
         referer: `${BASE}/e/${(isTv ? 'tv' : 'movie')}/${id}?autostart=true`
@@ -153,7 +153,7 @@ export async function getStream(args) {
 
     try {
         const sources = await fetchSources(sdk, isTv ? "tv" : "movie", id, s, e, headers, imdbId);
-        console.log(sources);
+        // console.log(sources);
 
         if (!sources || !sources.length) return null;
 
