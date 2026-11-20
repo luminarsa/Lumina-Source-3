@@ -1168,6 +1168,17 @@ export const SOURCES = [
     },
 
     {
+        key: 'xpass',
+        label: 'XPass',
+        sourceFile: 'xpass',
+        proxyParam: 'xpass',
+        timeout: 50000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+    },
+
+    {
         key: 'showbox',
         label: 'FEB', // while technically showbox.media, almost all providers call it feb
         sourceFile: 'showbox',

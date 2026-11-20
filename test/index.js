@@ -13,7 +13,7 @@ let CONFIG = {
     TV_ID: "37854",               // TV TMDB ID to test, for anime I recommend using a random ID like 37854
     TV_SEASON: "1",              // TV Season to test
     TV_EPISODE: "1",             // TV Episode to test
-    STREAM_SOURCE: "showbox",    // Source key to test
+    STREAM_SOURCE: "xpass",    // Source key to test
 
     TEST_SUBTITLE: false,
     TEST_DOWNLOAD: false,
@@ -38,6 +38,7 @@ let CONFIG = {
     EXTRA_SDK_PARAMS: {
         // from pengu.uk:
         // penguManifest: ""
+        // flareSolverrUrl: "",
     }
 };
 

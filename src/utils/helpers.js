@@ -186,6 +186,37 @@ export async function getTmdbMetadata(id, isTv, apiKey = null) {
     }
 }
 
+export async function fetchCloudflare(sdk, url, options = {}) {
+    const flareSolverrUrl = sdk?.flareSolverrUrl || null;
+    if (!flareSolverrUrl) return null;
+
+    try {
+        const body = {
+            cmd: 'request.' + ((options.method || 'get').toLowerCase()),
+            url,
+            maxTimeout: 10000,
+            headers: {
+                'User-Agent': getUA(),
+                ...(options.headers || {}),
+            },
+            ...(options.body ? { postData: options.body } : {}),
+        };
+        const res = await fetch(`${flareSolverrUrl}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(15000),
+        });
+        const data = await res.json();
+        return {
+            ...data,
+            response: data.solution.response || data.response || null,
+        };
+    } catch {
+        return null;
+    }
+}
+
 export async function resolveImdbId(id, isTv, tmdbApiKey = null) {
     if (typeof id === 'string' && id.startsWith('tt')) return id;
     const meta = await getTmdbMetadata(id, isTv, tmdbApiKey);

@@ -19,6 +19,7 @@ export interface SourceConfig {
     verifyHeaders?: boolean;
     disabled?: boolean;
     sourcesTimeout?: number;
+    requiresFlare?: boolean;
 }
 
 export interface ProbeResult {

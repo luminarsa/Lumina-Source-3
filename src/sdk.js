@@ -15,10 +15,12 @@ export default class VylaSDK {
     tmdbApiKey = null;
     penguManifest = null;
     febboxUiToken = null;
-    constructor({ tmdbApiKey, penguManifest, febboxUiToken } = {}) {
+    flareSolverrUrl = null;
+    constructor({ tmdbApiKey, penguManifest, febboxUiToken, flareSolverrUrl } = {}) {
         this.tmdbApiKey = tmdbApiKey || null;
         this.penguManifest = penguManifest || null;
         this.febboxUiToken = febboxUiToken || null;
+        this.flareSolverrUrl = flareSolverrUrl || null;
     }
     getSources(excludeDisabled = false, dedicated = null) {
         let list = SOURCES;
