@@ -37,11 +37,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vyla-entertainment/sdk.git"
+    "url": "git+https://gitlab.com/vyla-entertainment/sdk.git"
   },
-  "homepage": "https://github.com/vyla-entertainment/sdk#readme",
+  "homepage": "https://gitlab.com/vyla-entertainment/sdk#readme",
   "bugs": {
-    "url": "https://github.com/vyla-entertainment/sdk/issues"
+    "url": "https://gitlab.com/vyla-entertainment/sdk/issues"
   },
   "directories": {
     "test": "test"

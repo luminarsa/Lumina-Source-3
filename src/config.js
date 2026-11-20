@@ -255,6 +255,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'cinejoy',
+        label: 'Cinejoy',
+        sourceFile: 'cinejoy',
+        proxyParam: 'cj',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /cinejoy\.pk|wing\.st/i,
+            headers: {
+                Referer: 'https://cinejoy.pk/',
+                Origin: 'https://cinejoy.pk',
+            },
+        }],
+    },
+
+    {
         key: 'cinesrc',
         label: 'CineSrc',
         sourceFile: 'cinesrc',
@@ -1042,6 +1060,24 @@ export const SOURCES = [
             Referer: 'https://vixsrc.to/',
             Origin: 'https://vixsrc.to',
         },
+    },
+
+    {
+        key: 'vumeto',
+        label: 'Vumeto',
+        sourceFile: 'vumeto',
+        proxyParam: 'vm',
+        timeout: 35000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vumeto\.xyz|silvered\.lol/i,
+            headers: {
+                Referer: 'https://vumeto.xyz/',
+                Origin: 'https://vumeto.xyz',
+            },
+        }],
     },
 
     {
