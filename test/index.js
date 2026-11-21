@@ -1,10 +1,14 @@
-// usage: npm test
+// usage: npm test -- [sourceKey?] [multi?]
+// example: npm test -- all multi
+// example: npm test -- pengu
 // Configure the variables below to customize your testing environment
 
 import fs from "fs";
 import path from "path";
 import VylaSDK from "../src/sdk.js";
 import dotenv from "dotenv";
+
+let dfMultiSources = (process.argv[2] ? (process.argv[2] === "all" ? [] : [process.argv[2]]) : []);
 
 let CONFIG = {
     DEBUG: false,                 // Set to true to print outgoing requests, headers, formats, and responses
@@ -13,7 +17,7 @@ let CONFIG = {
     TV_ID: "37854",               // TV TMDB ID to test, for anime I recommend using a random ID like 37854
     TV_SEASON: "1",              // TV Season to test
     TV_EPISODE: "1",             // TV Episode to test
-    STREAM_SOURCE: "",    // Source key to test
+    STREAM_SOURCE: process.argv[2] || "",    // Source key to test
 
     TEST_SUBTITLE: false,
     TEST_DOWNLOAD: false,
@@ -21,8 +25,11 @@ let CONFIG = {
     TEST_TV: true,
 
     TEST_MULTI: {           // more advanced testing system that tests multiple at once
-        enabled: false,
-        sources: [],     // empty array (all) or array of source keys
+        enabled: false         || (process.argv[3]||"").includes("multi"),
+        sources: [
+            // empty array (all) or array of source keys
+            ...dfMultiSources
+        ],
         tv: [{
             id: "37854",
             season: "1",
@@ -37,7 +44,7 @@ let CONFIG = {
 
     EXTRA_SDK_PARAMS: {
         // from pengu.uk:
-        // penguManifest: ""
+        penguManifest: "https://pengu.uk/%7B%22auth_token%22%3A%22ez3o3OfAH1bl24mzPW2VJg3_vnszPTy0naKbBVlOrJ0%22%7D/manifest.json"
         // flareSolverrUrl: "",
     }
 };
