@@ -44,8 +44,8 @@ let CONFIG = {
 
     EXTRA_SDK_PARAMS: {
         // from pengu.uk:
-        penguManifest: "https://pengu.uk/%7B%22auth_token%22%3A%22ez3o3OfAH1bl24mzPW2VJg3_vnszPTy0naKbBVlOrJ0%22%7D/manifest.json"
-        // flareSolverrUrl: "",
+        // penguManifest: ""
+        flareSolverrUrl: "http://192.168.1.152:8191/v1",
     }
 };
 

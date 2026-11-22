@@ -200,6 +200,7 @@ export async function fetchCloudflare(sdk, url, options = {}) {
                 ...(options.headers || {}),
             },
             ...(options.body ? { postData: options.body } : {}),
+            ...(options.cookies ? { cookies: options.cookies } : {}),
         };
         const res = await fetch(`${flareSolverrUrl}`, {
             method: 'POST',
