@@ -328,6 +328,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'fli',
+        label: 'Fli',
+        sourceFile: 'fli',
+        proxyParam: 'fli',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /fli\.cx/i,
+            headers: {
+                Referer: 'https://fli.cx/',
+                Origin: 'https://fli.cx',
+            },
+        }],
+    },
+
+    {
         key: 'flaxmovies',
         label: 'FlaxMovies',
         sourceFile: 'flaxmovies',
@@ -676,6 +694,24 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         dedicated: true,
+    },
+
+    {
+        key: 'reeflix',
+        label: 'ReeFlix',
+        sourceFile: 'reeflix',
+        proxyParam: 'rf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /reeflix\.st/i,
+            headers: {
+                Referer: 'https://reeflix.st/',
+                Origin: 'https://reeflix.st',
+            },
+        }],
     },
 
     {
