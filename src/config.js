@@ -310,6 +310,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'driftly',
+        label: 'Driftly',
+        sourceFile: 'driftly',
+        proxyParam: 'df',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /shegu\.net|ultravioletnomad\.lol|hscow\.com|driftly\.live/i,
+            headers: {
+                Referer: 'https://driftly.live/',
+                Origin: 'https://driftly.live',
+            },
+        }],
+    },
+
+    {
         key: 'flaxmovies',
         label: 'FlaxMovies',
         sourceFile: 'flaxmovies',
@@ -355,7 +373,7 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         cdnHeaders: [{
-            pattern: /framextv\.cc|streamos\.top|workers\.dev|films365\.org/i,
+            pattern: /framextv\.cc|framextv\.tech|dragonballzfans\.xyz|streamos\.top|workers\.dev|films365\.org/i,
             headers: {
                 Referer: 'https://framextv.cc/',
                 Origin: 'https://framextv.cc',

@@ -11,7 +11,7 @@ import dotenv from "dotenv";
 let dfMultiSources = (process.argv[2] ? (process.argv[2] === "all" ? [] : [process.argv[2]]) : []);
 
 let CONFIG = {
-    DEBUG: false,                 // Set to true to print outgoing requests, headers, formats, and responses
+    DEBUG: true,                 // Set to true to print outgoing requests, headers, formats, and responses
 
     MOVIE_ID: "936075",             // Movie TMDB ID to test
     TV_ID: "37854",               // TV TMDB ID to test, for anime I recommend using a random ID like 37854
@@ -25,7 +25,7 @@ let CONFIG = {
     TEST_TV: true,
 
     TEST_MULTI: {           // more advanced testing system that tests multiple at once
-        enabled: false         || (process.argv[3]||"").includes("multi"),
+        enabled: false || (process.argv[3] || "").includes("multi"),
         sources: [
             // empty array (all) or array of source keys
             ...dfMultiSources
@@ -266,7 +266,7 @@ if (CONFIG.TEST_MULTI.enabled) {
     const hasStream = (res) => {
         if (!res) return false;
         if (Array.isArray(res.allUrls)) return res.allUrls.length > 0;
-        if(res.url) return true;
+        if (res.url) return true;
         return false;
     };
 

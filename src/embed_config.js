@@ -1,5 +1,12 @@
 export const EMBEDS = [
     {
+        key: 'driftly',
+        label: 'Driftly',
+        movie: 'https://driftly.live/watch/movie/{id}',
+        tv: 'https://driftly.live/watch/tv/{id}?s={s}&e={e}',
+        ads: false,
+    },
+    {
         key: 'cinezo',
         label: 'Cinezo',
         movie: 'https://player.cinezo.live/embed/movie/{id}',

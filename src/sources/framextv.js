@@ -1,4 +1,4 @@
-const FRAMEX_BASE = 'https://api.framextv.cc';
+const FRAMEX_BASE = 'https://api.framextv.tech';
 const STREAMOS_BASE = 'https://api.streamos.top';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
 
@@ -9,6 +9,18 @@ const FRAMEX_HEADERS = {
     Accept: 'application/json, text/plain, */*',
     'Accept-Language': 'en-US,en;q=0.9',
 };
+
+const FRAMEX_PROVIDERS = [
+    'royal_champion',
+    'dragon_rider',
+    'super_barbarian',
+    'barbarian_king',
+    'executioner',
+    'giant',
+    'bowler',
+    'velarium',
+    'skeleton_king',
+];
 
 const STREAMOS_HEADERS = {
     'User-Agent': UA,
@@ -43,14 +55,20 @@ export async function getStream(args) {
     const { id, s, e } = args || {};
     const isTv = s != null && e != null;
 
-    const framexQuery = isTv
-        ? `type=tv&id=${id}&season=${s}&episode=${e}&codecs=hevc`
-        : `type=movie&id=${id}&codecs=hevc`;
+    const queryVariations = isTv
+        ? [
+            `type=tv&id=${id}&season=${s}&episode=${e}&s=${s}&e=${e}&codecs=hevc`,
+            `type=tv&id=${id}&season=${s}&episode=${e}&s=${s}&e=${e}`,
+        ]
+        : [
+            `type=movie&id=${id}&codecs=hevc`,
+            `type=movie&id=${id}`,
+        ];
 
     const framexUrls = [
-        `${FRAMEX_BASE}/api/stream?${framexQuery}`,
-        `${FRAMEX_BASE}/api/stream?${framexQuery}&provider=sparky`,
-        `${FRAMEX_BASE}/api/stream?${framexQuery}&provider=titan`,
+        `${FRAMEX_BASE}/api/stream?${queryVariations[0]}`,
+        ...FRAMEX_PROVIDERS.map(p => `${FRAMEX_BASE}/api/stream?${queryVariations[0]}&provider=${p}`),
+        ...(isTv ? FRAMEX_PROVIDERS.slice(0, 4).map(p => `${FRAMEX_BASE}/api/stream?${queryVariations[1]}&provider=${p}`) : []),
     ];
 
     const streamOsBaseQuery = isTv
@@ -100,6 +118,7 @@ export async function getStream(args) {
                 server: `FrameX - ${src.server || data.provider || 'Direct'}`,
                 quality: src.quality || 'Auto',
                 type: src.type || (src.url.includes('.m3u8') ? 'hls' : 'mp4'),
+                ...(src.skipProxy !== undefined ? { skipProxy: src.skipProxy } : {}),
                 headers: {
                     'User-Agent': UA,
                     Referer: 'https://framextv.cc/',
