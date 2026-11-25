@@ -30,8 +30,8 @@ export const EMBEDS = [
     {
         key: 'vidbolt',
         label: 'VidBolt',
-        movie: 'https://vidbolt.xyz/embed/movie/{id}',
-        tv: 'https://vidbolt.xyz/embed/tv/{id}/{s}/{e}',
+        movie: 'https://vidbolt.xyz/movie/{id}',
+        tv: 'https://vidbolt.xyz/tv/{id}/{s}/{e}',
     },
     {
         key: 'vidfast',
@@ -88,12 +88,6 @@ export const EMBEDS = [
         tv: 'https://vidrock.net/tv/{id}/{s}/{e}',
     },
     {
-        key: 'vidbinge',
-        label: 'VidBinge',
-        movie: 'https://vidbinge.dev/embed/movie/{id}',
-        tv: 'https://vidbinge.dev/embed/tv/{id}/{s}/{e}',
-    },
-    {
         key: 'videm',
         label: 'Videm',
         movie: 'https://videm.cc/embed/movie/{id}',
@@ -112,18 +106,6 @@ export const EMBEDS = [
         tv: 'https://mapple.fun/watch/tv/{id}-{s}-{e}',
     },
     {
-        key: 'smashystream',
-        label: 'SmashyStream',
-        movie: 'https://player.smashy.stream/movie/{id}',
-        tv: 'https://player.smashy.stream/tv/{id}?s={s}&e={e}',
-    },
-    {
-        key: '111movies',
-        label: '111Movies',
-        movie: 'https://111movies.com/movie/{id}',
-        tv: 'https://111movies.com/tv/{id}/{s}/{e}',
-    },
-    {
         key: 'primesrc',
         label: 'PrimeSrc',
         movie: 'https://primesrc.me/embed/movie?tmdb={id}',
@@ -136,28 +118,10 @@ export const EMBEDS = [
         tv: 'https://multiembed.mov/?video_id={id}&tmdb=1&s={s}&e={e}',
     },
     {
-        key: 'superembed',
-        label: 'SuperEmbed',
-        movie: 'https://superembed.stream/movie?tmdb=1&id={id}',
-        tv: 'https://superembed.stream/tv?tmdb=1&id={id}&season={s}&episode={e}',
-    },
-    {
         key: 'autoembed_co',
         label: 'AutoEmbed CO',
         movie: 'https://autoembed.co/movie/tmdb/{id}',
         tv: 'https://autoembed.co/tv/tmdb/{id}-{s}-{e}',
-    },
-    {
-        key: 'embed_su',
-        label: 'Embed.su',
-        movie: 'https://embed.su/embed/movie/{id}',
-        tv: 'https://embed.su/embed/tv/{id}/{s}/{e}',
-    },
-    {
-        key: 'two_embed',
-        label: '2Embed',
-        movie: 'https://www.2embed.cc/embed/{id}',
-        tv: 'https://www.2embed.cc/embedtv/{id}&s={s}&e={e}',
     },
     {
         key: 'embedmaster',
@@ -190,42 +154,6 @@ export const EMBEDS = [
         tv: 'https://vidsrc.to/embed/tv/{id}/{s}/{e}',
     },
     {
-        key: 'vidsrc_embed',
-        label: 'VidSrc Embed',
-        movie: 'https://vidsrc-embed.ru/embed/movie/{id}',
-        tv: 'https://vidsrc-embed.ru/embed/tv/{id}-{s}-{e}',
-    },
-    {
-        key: 'vidsrc_pro',
-        label: 'VidSrc Pro',
-        movie: 'https://vidsrc.pro/embed/movie/{id}',
-        tv: 'https://vidsrc.pro/embed/tv/{id}/{s}/{e}',
-    },
-    {
-        key: 'vidsrc_rip',
-        label: 'VidSrc RIP',
-        movie: 'https://vidsrc.rip/embed/movie/{id}',
-        tv: 'https://vidsrc.rip/embed/tv/{id}/{s}/{e}',
-    },
-    {
-        key: 'vidsrc_net',
-        label: 'VidSrc Net',
-        movie: 'https://vidsrc.net/embed/movie/{id}',
-        tv: 'https://vidsrc.net/embed/tv/{id}/{s}/{e}',
-    },
-    {
-        key: 'vidsrc_pm',
-        label: 'VidSrc PM',
-        movie: 'https://vidsrc.pm/embed/movie/{id}',
-        tv: 'https://vidsrc.pm/embed/tv/{id}/{s}/{e}',
-    },
-    {
-        key: 'vidsrc_su',
-        label: 'VidSrc.su',
-        movie: 'https://vidsrc.su/movie/{id}',
-        tv: 'https://vidsrc.su/tv/{id}/{s}/{e}',
-    },
-    {
         key: 'nontongo',
         label: 'NontonGo',
         movie: 'https://www.nontongo.win/embed/movie/{id}',
@@ -248,12 +176,6 @@ export const EMBEDS = [
         label: 'VAPlayer',
         movie: 'https://vaplayer.ru/embed/movie/{id}',
         tv: 'https://vaplayer.ru/embed/tv/{id}/{s}/{e}',
-    },
-    {
-        key: 'vares',
-        label: 'Vares',
-        movie: 'https://vares.app/movie/{id}',
-        tv: 'https://vares.app/tv/{id}/{s}/{e}',
     },
     {
         key: 'xpass',
@@ -280,12 +202,6 @@ export const EMBEDS = [
         tv: 'https://cinemaos.tech/player/{id}/{s}/{e}',
     },
     {
-        key: 'screenscape',
-        label: 'Screenscape',
-        movie: 'https://screenscape.me/embed?tmdb={id}&type=movie',
-        tv: 'https://screenscape.me/embed?tmdb={id}&type=tv&s={s}&e={e}',
-    },
-    {
         key: 'stellar',
         label: 'Stellar',
         movie: 'https://stellar.rip/en/watch/embed/movie/{id}',
@@ -296,18 +212,6 @@ export const EMBEDS = [
         label: 'Youplex',
         movie: 'https://youplex.site/embed/movie/{id}#live-player',
         tv: 'https://youplex.site/embed/tv/{id}/{s}/{e}#live-player',
-    },
-    {
-        key: 'spencer',
-        label: 'Spencer',
-        movie: 'https://spencerdevs.xyz/movie/{id}',
-        tv: 'https://spencerdevs.xyz/tv/{id}/{s}/{e}',
-    },
-    {
-        key: 'peachify',
-        label: 'Peachify',
-        movie: 'https://peachify.top/embed/movie/{id}',
-        tv: 'https://peachify.top/embed/tv/{id}/{s}/{e}',
     },
 ];
 
