@@ -218,24 +218,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'cinebros',
-        label: 'CineBros',
-        sourceFile: 'cinebros',
-        proxyParam: 'cb',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /cinebros\.net|medialink\.[a-z0-9-]+\.workers\.dev/i,
-            headers: {
-                Referer: 'https://cinebros.net/',
-                Origin: 'https://cinebros.net',
-            },
-        }],
-    },
-
-    {
         key: 'cinecat',
         label: 'CineCat',
         sourceFile: 'cinecat',
@@ -250,42 +232,6 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://cinecat.eu/',
                 Origin: 'https://cinecat.eu',
-            },
-        }],
-    },
-
-    {
-        key: 'cinejoy',
-        label: 'Cinejoy',
-        sourceFile: 'cinejoy',
-        proxyParam: 'cj',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /cinejoy\.pk|wing\.st/i,
-            headers: {
-                Referer: 'https://cinejoy.pk/',
-                Origin: 'https://cinejoy.pk',
-            },
-        }],
-    },
-
-    {
-        key: 'cinesrc',
-        label: 'CineSrc',
-        sourceFile: 'cinesrc',
-        proxyParam: 'cs',
-        timeout: 35000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /cinesrc\.st/i,
-            headers: {
-                Referer: 'https://cinesrc.st/',
-                Origin: 'https://cinesrc.st',
             },
         }],
     },
@@ -602,6 +548,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'movielinkbd',
+        label: 'MovieLinkBD',
+        sourceFile: 'movielinkbd',
+        proxyParam: 'mlbd',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /fsl\.movielink\.tv|movielinkbd\.at/i,
+            headers: {
+                Referer: 'https://2y7gpg.movielinkbd.at/',
+                Origin: 'https://2y7gpg.movielinkbd.at',
+            },
+        }],
+    },
+
+    {
         key: 'movienerds',
         label: 'MovieNerds',
         sourceFile: 'movienerds',
@@ -899,62 +864,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'vidcore',
-        label: 'VidCore',
-        sourceFile: 'vidcore',
-        proxyParam: 'vc',
-        timeout: 35000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /vidcore\.io/i,
-            headers: {
-                Referer: 'https://vidcore.io/',
-                Origin: 'https://vidcore.io',
-            },
-        }],
-    },
-
-    {
-        key: 'vidfast',
-        label: 'VidFast',
-        sourceFile: 'vidfast',
-        proxyParam: 'vf',
-        timeout: 35000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /vidfast\.vc/i,
-            headers: {
-                Referer: 'https://vidfast.vc/',
-                Origin: 'https://vidfast.vc',
-            },
-        }],
-    },
-
-    {
-        key: 'vidflix',
-        label: 'VidFlix',
-        sourceFile: 'vidflix',
-        proxyParam: 'vfl',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /vidflix\.club|followguchimany\.workers\.dev|hakunaymatata\.com|claritybusinessacademy\.site|fcxmb\.com/i,
-            headers: {
-                Referer: 'https://player.vidflix.club/',
-                Origin: 'https://player.vidflix.club',
-            },
-        }],
-    },
-
-    {
         key: 'vidlink',
         label: 'Vidlink',
         sourceFile: 'vidlink',
@@ -1003,24 +912,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'vidora',
-        label: 'Vidora',
-        sourceFile: 'vidora',
-        proxyParam: 'vd',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /vidoraplayer\.duckdns\.org/i,
-            headers: {
-                Referer: 'https://vidoraplayer.duckdns.org/',
-                Origin: 'https://vidoraplayer.duckdns.org',
-            },
-        }],
-    },
-
-    {
         key: 'vidspark',
         label: 'VidSpark',
         sourceFile: 'vidspark',
@@ -1036,18 +927,6 @@ export const SOURCES = [
                 Origin: 'https://vidspark.to',
             },
         }],
-    },
-
-    {
-        key: 'vidup',
-        label: 'VidUp',
-        sourceFile: 'vidup',
-        proxyParam: 'vu',
-        timeout: 35000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-        dedicated: true,
     },
 
     {
@@ -1099,24 +978,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'vixsrc',
-        label: 'VixSrc',
-        sourceFile: 'vixsrc',
-        proxyParam: 'vx',
-        timeout: 35000,
-        jitter: 0,
-        retries: 2,
-        multiUrl: false,
-        dedicated: true,
-        verifyHeaders: {
-            Accept: 'application/json, text/javascript, /; q=0.01',
-            'Accept-Language': 'en-US,en;q=0.9',
-            Referer: 'https://vixsrc.to/',
-            Origin: 'https://vixsrc.to',
-        },
-    },
-
-    {
         key: 'vumeto',
         label: 'Vumeto',
         sourceFile: 'vumeto',
@@ -1164,42 +1025,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'xdownloader',
-        label: 'XDownloader',
-        sourceFile: 'xdownloader',
-        proxyParam: 'xd',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /films365\.org/i,
-            headers: {
-                Referer: 'https://www.films365.org/',
-                Origin: 'https://www.films365.org',
-            },
-        }],
-    },
-
-    {
-        key: 'yapgrid',
-        label: 'YapGrid',
-        sourceFile: 'yapgrid',
-        proxyParam: 'yap',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /yapgrid\.com|embedwave\.cc/i,
-            headers: {
-                Referer: 'https://yapgrid.com/',
-                Origin: 'https://yapgrid.com',
-            },
-        }],
-    },
-
-    {
         key: 'yastream',
         label: 'YaStream',
         sourceFile: 'yastream',
@@ -1207,17 +1032,6 @@ export const SOURCES = [
         timeout: 25000,
         jitter: 500,
         retries: 2,
-        multiUrl: true,
-    },
-
-    {
-        key: 'youplex',
-        label: 'YouPlex',
-        sourceFile: 'youplex',
-        proxyParam: 'ypx',
-        timeout: 30000,
-        jitter: 500,
-        retries: 1,
         multiUrl: true,
     },
 
