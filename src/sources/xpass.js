@@ -1,10 +1,8 @@
 import { getTmdbInfo, resolveImdbId, resolveTmdbKey } from "../utils/helpers.js"
 
-const USING_FLARE = false; // xpass swaps on/off between using CF and not for some reason
+const USING_FLARE = false;
 
-// this stubs out the FlareSolverr fetch for now, since xpass is not using it at the moment. If it swaps, just import fetchCloudflare from helpers.js
 function fetchCloudflare(sdk, url, options) {
-    // use regular fetch but return the same format
     return fetch(url, options)
         .then(res => res.text())
         .then(text => ({
@@ -44,14 +42,12 @@ const XPASS_HEADERS = {
 
 const BUILD_ID = "spv3-build-1787821613-50e5fc97c9dce367";
 
-// base64url -> bytes
 function b64urlToBytes(str) {
     const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
     const padded = b64.padEnd(Math.ceil(b64.length / 4) * 4, "=");
     return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
 }
 
-// Derive the 32-byte AES key from the URL path + token
 async function deriveKey(pathname, token) {
     const [, hash] = token.split(".");
     if (!pathname.startsWith("/data/") || !/^[0-9a-f]{64}$/.test(hash ?? "")) {
@@ -73,7 +69,7 @@ async function decryptResponse(dataUrl, response) {
 
     const key = await deriveKey(url.pathname, token);
     const iv = bytes.slice(0, 12);
-    const data = bytes.slice(12); // ciphertext + auth tag (WebCrypto expects them together)
+    const data = bytes.slice(12);
 
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
     return JSON.parse(new TextDecoder().decode(plain));
@@ -82,11 +78,9 @@ async function decryptResponse(dataUrl, response) {
 async function fetchSources(sdk, type, id, season, episode, headers, imdbId) {
     const url =
         type === "tv"
-            // ? `${BASE}/data/tv/${id}/${season}/${episode}?autostart=true`
             ? `${BASE}/e/tv/${id}/${season}/${episode}?autostart=true`
             : `${BASE}/e/movie/${id}?autostart=true`
 
-    // if (type === "movie") {
         const res = await fetchCloudflare(sdk, url, { headers })
         if (!res || !res.status === 'ok') {
             console.log(res);
@@ -98,7 +92,6 @@ async function fetchSources(sdk, type, id, season, episode, headers, imdbId) {
             console.log("Failed to find dataUrl in response: " + text)
             throw new Error("Failed to extract dataUrl")
         }
-        // console.log(dataUrlMatch);
         const dataUrl = dataUrlMatch[1];
         const response = await fetchCloudflare(sdk, BASE + dataUrl, { headers })
         if (!response || !response.status === 'ok') {
@@ -108,14 +101,6 @@ async function fetchSources(sdk, type, id, season, episode, headers, imdbId) {
         const decrypted = await decryptResponse(dataUrl, USING_FLARE ? response.solution.response.split(`<pre style="word-wrap: break-word; white-space: pre-wrap;">`)[1].split("</pre>")[0] : response.solution.response)
         const sources = decrypted || []
         return sources
-    // } else {
-    //     const res = await fetchCloudflare(sdk, url, { headers })
-    //     if (!res || !res.status === 'ok') {
-    //         console.log(res);
-    //         throw new Error(`Sources fetch failed`);
-    //     }
-    //     return JSON.parse(res.solution.response);
-    // }
 }
 
 async function resolveStream(sdk, sourceId, sources, headers) {
@@ -153,11 +138,9 @@ export async function getStream(args) {
 
     try {
         const sources = await fetchSources(sdk, isTv ? "tv" : "movie", id, s, e, headers, imdbId);
-        // console.log(sources);
 
         if (!sources || !sources.length) return null;
 
-        // go over all sources, then return the output as {allUrls: {url, headers, quality, type, server}[]}
         const allUrls = await Promise.all(sources.map(async (source) => {
             try {
                 const streamUrls = await resolveStream(sdk, source.id, sources, headers);

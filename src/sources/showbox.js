@@ -7,15 +7,11 @@ function extractMovies(html) {
 }
 
 function formatA2title(title) {
-    // Obsession -> obsession
-    // Life, Larry and the Pursuit of Unhappiness: An Almost History of America -> life-larry-and-the-pursuit-of-unhappiness-an-almost-history-of-america
-    // Tyler Perry's The Oval -> tyler-perry-s-the-oval
     return title.toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
 }
 
-// from movieslay's wrappers/febbox/api.ts
 export class FEB {
     constructor(ui) {
         this.ui = ui;
@@ -124,8 +120,6 @@ export async function getStream(args) {
 
     return (async () => {
         try {
-            // 1. search showbox.media for the title.
-            // theyre mapped by year, but sometimes year-1, so we check both
             const searchRes = await fetch("https://showbox.media/search/autocomplate2", {
                 headers: {
                     "accept": "*/*",
@@ -174,14 +168,10 @@ export async function getStream(args) {
                 }
             }
 
-            // console.log(`Found match: ${match.name} (ID: ${match.id})`);
-
-            // 2. Resolve the febbox share link from the showbox id
             const shareLinkRes = await fetch(`https://www.showbox.media/index/share_link?id=${match.id}&type=${type === "movie" ? 1 : 2}`);
             const shareLinkData = await shareLinkRes.json();
             const shareKey = shareLinkData.data.link.split("/").pop();
 
-            // 3. Use the FEB API from here on
             let files = await feb.fileShareList(shareKey);
             if (type === "tv") {
                 const seasonFolder = files.find((v) => {
