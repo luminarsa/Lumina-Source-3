@@ -1,6 +1,6 @@
 {
   "name": "@vyla-entertainment/sdk",
-  "version": "1.33.0",
+  "version": "1.34.0",
   "scripts": {
     "test": "node test/index.js",
     "test:all": "node test/index.js all"
