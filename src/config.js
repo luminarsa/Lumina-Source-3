@@ -691,6 +691,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'sceneflix',
+        label: 'Sceneflix',
+        sourceFile: 'sceneflix',
+        proxyParam: 'sfx',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /sceneflix\.org/i,
+            headers: {
+                Referer: 'https://sceneflix.org/',
+                Origin: 'https://sceneflix.org',
+            },
+        }],
+    },
+
+    {
         key: 'streamrip',
         label: 'Streamrip',
         sourceFile: 'streamrip',
