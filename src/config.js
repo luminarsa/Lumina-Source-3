@@ -20,6 +20,17 @@ export const SOURCES = [
     },
 
     {
+        key: '4khdhub',
+        label: '4KHDHub',
+        sourceFile: '4khdhub',
+        proxyParam: '4kh',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+    },
+
+    {
         key: '4movies',
         label: '4Movies',
         sourceFile: '4movies',
@@ -35,6 +46,17 @@ export const SOURCES = [
                 Origin: 'https://4movie.in',
             },
         }],
+    },
+
+    {
+        key: '7movies',
+        label: '7Movies',
+        sourceFile: '7movies',
+        proxyParam: '7m',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
     },
 
     {
@@ -112,6 +134,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'anikoto',
+        label: 'Anikoto',
+        sourceFile: 'anikoto',
+        proxyParam: 'ako',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /megaplay\.buzz|shiora\.top|nexabloom\.top/i,
+            headers: {
+                Referer: 'https://megaplay.buzz/',
+                Origin: 'https://megaplay.buzz',
+            },
+        }],
+    },
+
+    {
         key: 'anizone',
         label: 'AniZone',
         sourceFile: 'anizone',
@@ -126,6 +167,25 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://anizone.to/',
                 Origin: 'https://anizone.to',
+            },
+        }],
+    },
+
+    {
+        key: 'anilight',
+        label: 'AniLight',
+        sourceFile: 'anilight',
+        proxyParam: 'anl',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /anilight\.live/i,
+            headers: {
+                Referer: 'https://anilight.live/',
+                Origin: 'https://anilight.live',
             },
         }],
     },
@@ -232,6 +292,24 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://cinecat.eu/',
                 Origin: 'https://cinecat.eu',
+            },
+        }],
+    },
+
+    {
+        key: 'cinemaos',
+        label: 'CinemaOS',
+        sourceFile: 'cinemaos',
+        proxyParam: 'cos',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /cinemaos\.live/i,
+            headers: {
+                Referer: 'https://cinemaos.live/',
+                Origin: 'https://cinemaos.live',
             },
         }],
     },
@@ -548,25 +626,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'movielinkbd',
-        label: 'MovieLinkBD',
-        sourceFile: 'movielinkbd',
-        proxyParam: 'mlbd',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /fsl\.movielink\.tv|movielinkbd\.at/i,
-            headers: {
-                Referer: 'https://2y7gpg.movielinkbd.at/',
-                Origin: 'https://2y7gpg.movielinkbd.at',
-            },
-        }],
-    },
-
-    {
         key: 'movienerds',
         label: 'MovieNerds',
         sourceFile: 'movienerds',
@@ -620,6 +679,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'netmirror',
+        label: 'NetMirror',
+        sourceFile: 'netmirror',
+        proxyParam: 'nm',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /hakunaymatata\.com|mzfi\.me|netmirror\.gold/i,
+            headers: {
+                Referer: 'https://mzfi.me/',
+                Origin: 'https://mzfi.me',
+            },
+        }],
+    },
+
+    {
         key: 'netplayz',
         label: 'NetPlayz',
         sourceFile: 'netplayz',
@@ -659,6 +736,25 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         dedicated: true,
+    },
+
+    {
+        key: 'reanime',
+        label: 'ReAnime',
+        sourceFile: 'reanime',
+        proxyParam: 'rea',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /flixcloud\.cc/i,
+            headers: {
+                Referer: 'https://flixcloud.cc/',
+                Origin: 'https://flixcloud.cc',
+            },
+        }],
     },
 
     {
@@ -816,6 +912,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'toonix',
+        label: 'Toonix',
+        sourceFile: 'toonix',
+        proxyParam: 'tnx',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /toonix\.bond/i,
+            headers: {
+                Referer: 'https://toonix.bond/',
+                Origin: 'https://toonix.bond',
+            },
+        }],
+    },
+
+    {
         key: 'torrentio',
         label: 'Torrentio',
         sourceFile: 'torrentio',
@@ -848,6 +963,25 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://trendimovies.com/',
                 Origin: 'https://trendimovies.com',
+            },
+        }],
+    },
+
+    {
+        key: 'vegamovies',
+        label: 'Vegamovies',
+        sourceFile: 'vegamovies',
+        proxyParam: 'vmv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /vegamovies\.com|downloads\.googleusercontent\.com/i,
+            headers: {
+                Referer: 'https://vegamovies.com/',
+                Origin: 'https://vegamovies.com',
             },
         }],
     },

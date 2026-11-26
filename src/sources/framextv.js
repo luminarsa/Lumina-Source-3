@@ -10,6 +10,8 @@ const FRAMEX_HEADERS = {
     'Accept-Language': 'en-US,en;q=0.9',
 };
 
+const FRAMEX_FALLBACK_BASE = 'https://api.framextv.cc';
+
 const FRAMEX_PROVIDERS = [
     'royal_champion',
     'dragon_rider',
@@ -20,6 +22,7 @@ const FRAMEX_PROVIDERS = [
     'bowler',
     'velarium',
     'skeleton_king',
+    'battle_copter',
 ];
 
 const STREAMOS_HEADERS = {
@@ -51,6 +54,40 @@ const STREAMOS_SERVERS = [
     'delhi',
 ];
 
+function parseQualityHeight(quality) {
+    const m = /(\d{3,4})\s*p/i.exec(String(quality || ''));
+    if (m) return parseInt(m[1], 10);
+    if (/4k|uhd/i.test(String(quality || ''))) return 2160;
+    return 720;
+}
+
+function scoreCandidate(item) {
+    let decodedUrl = item.url;
+    try {
+        decodedUrl = decodeURIComponent(item.url.replace(/%(?![0-9a-f]{2})/gi, '%25'));
+    } catch { }
+    const text = `${item.server} ${item.quality}`;
+    let s = parseQualityHeight(item.quality);
+    if (/english/i.test(text)) s += 500;
+    if (/hindi|dubbed|\bdub\b/i.test(`${decodedUrl} ${text}`)) s -= 2000;
+    if (item.type !== 'hls') s -= 100;
+    if (/\bVPS\b|Server 2/i.test(item.server)) s -= 300;
+    if (/^StreamOS/i.test(item.server)) s += 50;
+    return s;
+}
+
+async function fetchJsonSafe(url, headers, timeoutMs = 8000) {
+    try {
+        const res = await fetch(url, {
+            headers,
+            signal: AbortSignal.timeout(timeoutMs),
+        });
+        return res.ok ? await res.json() : null;
+    } catch {
+        return null;
+    }
+}
+
 export async function getStream(args) {
     const { id, s, e } = args || {};
     const isTv = s != null && e != null;
@@ -67,23 +104,17 @@ export async function getStream(args) {
 
     const framexUrls = [
         `${FRAMEX_BASE}/api/stream?${queryVariations[0]}`,
+        `${FRAMEX_FALLBACK_BASE}/api/stream?${queryVariations[1]}`,
         ...FRAMEX_PROVIDERS.map(p => `${FRAMEX_BASE}/api/stream?${queryVariations[0]}&provider=${p}`),
-        ...(isTv ? FRAMEX_PROVIDERS.slice(0, 4).map(p => `${FRAMEX_BASE}/api/stream?${queryVariations[1]}&provider=${p}`) : []),
+        ...FRAMEX_PROVIDERS.slice(0, 4).map(p => `${FRAMEX_BASE}/api/stream?${queryVariations[1]}&provider=${p}`),
     ];
 
     const streamOsBaseQuery = isTv
         ? `id=${id}&season=${s}&episode=${e}&kind=tv`
         : `id=${id}&kind=movie`;
 
-    const allUrls = [];
-    const seen = new Set();
-
     const framexPromises = Promise.all(
-        framexUrls.map(url =>
-            fetch(url, { headers: FRAMEX_HEADERS })
-                .then(r => (r.ok ? r.json() : null))
-                .catch(() => null)
-        )
+        framexUrls.map(url => fetchJsonSafe(url, FRAMEX_HEADERS, 8000))
     );
 
     const streamOsChecks = Promise.all(
@@ -91,7 +122,11 @@ export async function getStream(args) {
             const serverParam = server === 'auto' ? '' : `&server=${server}`;
             const url = `${STREAMOS_BASE}/api/relay/hls?${streamOsBaseQuery}${serverParam}`;
             try {
-                const res = await fetch(url, { method: 'HEAD', headers: STREAMOS_HEADERS });
+                const res = await fetch(url, {
+                    method: 'HEAD',
+                    headers: STREAMOS_HEADERS,
+                    signal: AbortSignal.timeout(5000),
+                });
                 if (res.ok) {
                     return {
                         url,
@@ -108,8 +143,32 @@ export async function getStream(args) {
 
     const [framexResults, streamOsResults] = await Promise.all([framexPromises, streamOsChecks]);
 
+    const extraAlternates = [];
+    const queried = new Set(FRAMEX_PROVIDERS);
+    for (const data of framexResults) {
+        if (!Array.isArray(data?.alternates)) continue;
+        for (const alt of data.alternates) {
+            if (!alt || queried.has(alt) || /grand_warden/i.test(alt)) continue;
+            queried.add(alt);
+            extraAlternates.push(alt);
+        }
+    }
+
+    if (extraAlternates.length) {
+        const extraResults = await Promise.all(
+            extraAlternates
+                .slice(0, 5)
+                .map(p => fetchJsonSafe(`${FRAMEX_BASE}/api/stream?${queryVariations[1]}&provider=${encodeURIComponent(p)}`, FRAMEX_HEADERS, 6000))
+        );
+        framexResults.push(...extraResults);
+    }
+
+    const allUrls = [];
+    const seen = new Set();
+
     for (const data of framexResults) {
         if (!data?.success || !Array.isArray(data.sources)) continue;
+        if (/grand_warden/i.test(String(data.provider || ''))) continue;
         for (const src of data.sources) {
             if (!src?.url || seen.has(src.url)) continue;
             seen.add(src.url);
@@ -136,6 +195,8 @@ export async function getStream(args) {
     }
 
     if (!allUrls.length) return null;
+
+    allUrls.sort((a, b) => scoreCandidate(b) - scoreCandidate(a));
 
     return {
         url: allUrls[0].url,
