@@ -630,24 +630,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'mapple',
-        label: 'Mapple',
-        sourceFile: 'mapple',
-        proxyParam: 'mp',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /mapple\.fun/i,
-            headers: {
-                Referer: 'https://mapple.fun/',
-                Origin: 'https://mapple.fun',
-            },
-        }],
-    },
-
-    {
         key: 'meowtv',
         label: 'MeowTV',
         sourceFile: 'meowtv',
