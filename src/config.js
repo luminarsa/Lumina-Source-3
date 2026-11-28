@@ -116,19 +116,19 @@ export const SOURCES = [
     },
 
     {
-        key: 'allaboutmovies',
-        label: 'AllAboutMovies',
-        sourceFile: 'allaboutmovies',
-        proxyParam: 'aam',
-        timeout: 25000,
+        key: 'afterdusk',
+        label: 'Afterdusk',
+        sourceFile: 'afterdusk',
+        proxyParam: 'afd',
+        timeout: 30000,
         jitter: 500,
-        retries: 2,
+        retries: 1,
         multiUrl: true,
         cdnHeaders: [{
-            pattern: /lorenzo-rapattoni-pc\.workers\.dev/i,
+            pattern: /afterdusk\.app|jordanblackwell\.bid/i,
             headers: {
-                Referer: 'https://allaboutmovies.pages.dev/',
-                Origin: 'https://allaboutmovies.pages.dev',
+                Referer: 'https://afterdusk.app/',
+                Origin: 'https://afterdusk.app',
             },
         }],
     },
@@ -229,25 +229,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'bingebang',
-        label: 'BingeBang',
-        sourceFile: 'bingebang',
-        proxyParam: 'bb',
-        timeout: 30000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /bingebang\.st/i,
-            headers: {
-                Referer: 'https://bingebang.st/',
-                Origin: 'https://bingebang.st',
-            },
-        }],
-    },
-
-    {
         key: 'castle',
         label: 'Castle',
         sourceFile: 'castle',
@@ -257,6 +238,25 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         dedicated: true,
+    },
+
+    {
+        key: 'catflix',
+        label: 'Catflix',
+        sourceFile: 'catflix',
+        proxyParam: 'cfx',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /zcdn\d*\.[a-z0-9-]+\.workers\.dev/i,
+            headers: {
+                Referer: 'https://catflix.mov/',
+                Origin: 'https://catflix.mov',
+            },
+        }],
     },
 
     {
@@ -273,25 +273,6 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://www.chillflix.pw/',
                 Origin: 'https://www.chillflix.pw',
-            },
-        }],
-    },
-
-    {
-        key: 'cinecat',
-        label: 'CineCat',
-        sourceFile: 'cinecat',
-        proxyParam: 'cc',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: false,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /zcdn3\.c3204a347-edge\.workers\.dev/i,
-            headers: {
-                Referer: 'https://cinecat.eu/',
-                Origin: 'https://cinecat.eu',
             },
         }],
     },
@@ -325,10 +306,22 @@ export const SOURCES = [
         multiUrl: true,
         dedicated: true,
         cdnHeaders: [{
+            pattern: /beta\.cno\.to/i,
+            headers: {
+                Referer: 'https://beta.cno.to/',
+                Origin: 'https://beta.cno.to',
+            },
+        }, {
             pattern: /cno\.to/i,
             headers: {
                 Referer: 'https://cno.to/',
                 Origin: 'https://cno.to',
+            },
+        }, {
+            pattern: /dexter\.pw/i,
+            headers: {
+                Referer: 'https://dexter.pw/',
+                Origin: 'https://dexter.pw',
             },
         }],
     },
@@ -433,6 +426,43 @@ export const SOURCES = [
         jitter: 0,
         multiUrl: true,
         dedicated: true,
+    },
+
+    {
+        key: 'fusionmovies',
+        label: 'FusionMovies',
+        sourceFile: 'fusionmovies',
+        proxyParam: 'fmv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /loadshare\.org/i,
+            headers: {
+                Referer: 'https://www4.fusionmovies.to/',
+                Origin: 'https://www4.fusionmovies.to',
+            },
+        }],
+    },
+
+    {
+        key: 'greyboxtv',
+        label: 'GreyboxTV',
+        sourceFile: 'greyboxtv',
+        proxyParam: 'gbt',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /greyboxtv\.duckdns\.org/i,
+            headers: {
+                Referer: 'https://greyboxtv.duckdns.org/',
+                Origin: 'https://greyboxtv.duckdns.org',
+            },
+        }],
     },
 
     {
@@ -715,6 +745,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'nuuh',
+        label: 'NUUH',
+        sourceFile: 'nuuh',
+        proxyParam: 'nh',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /nuuh\.lat/i,
+            headers: {
+                Referer: 'https://nuuh.lat/',
+                Origin: 'https://nuuh.lat',
+            },
+        }],
+    },
+
+    {
         key: 'pengu',
         label: 'Pengu',
         sourceFile: 'pengu',
@@ -805,6 +853,35 @@ export const SOURCES = [
     },
 
     {
+        key: 'showbox',
+        label: 'FEB', // while technically showbox.media, almost all providers call it feb
+        sourceFile: 'showbox',
+        proxyParam: 'sbx',
+        timeout: 30000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+    },
+
+    {
+        key: 'shrooms',
+        label: 'Shrooms',
+        sourceFile: 'shrooms',
+        proxyParam: 'shr',
+        timeout: 30000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /shrooms\.llc/i,
+            headers: {
+                Referer: 'https://shrooms.llc/',
+                Origin: 'https://shrooms.llc',
+            },
+        }],
+    },
+
+    {
         key: 'streamrip',
         label: 'Streamrip',
         sourceFile: 'streamrip',
@@ -833,6 +910,23 @@ export const SOURCES = [
         multiUrl: true,
     },
 
+    {
+        key: 'subzero',
+        label: 'SubZero',
+        sourceFile: 'subzero',
+        proxyParam: 'sz',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /subzero\.pw|shegu\.net/i,
+            headers: {
+                Referer: 'https://subzero.pw/',
+                Origin: 'https://subzero.pw',
+            },
+        }],
+    },
 
     {
         key: 'taroflix',
@@ -944,25 +1038,6 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://stream.vidplay.to/',
                 Origin: 'https://stream.vidplay.to',
-            },
-        }],
-    },
-
-    {
-        key: 'trendimovies',
-        label: 'TrendiMovies',
-        sourceFile: 'trendimovies',
-        proxyParam: 'tm',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /trendimovies\.com|tgstream/i,
-            headers: {
-                Referer: 'https://trendimovies.com/',
-                Origin: 'https://trendimovies.com',
             },
         }],
     },
@@ -1082,18 +1157,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'vidvault',
-        label: 'VidVault',
-        sourceFile: 'vidvault',
-        proxyParam: 'vv',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        dedicated: true,
-    },
-
-    {
         key: 'vidy',
         label: 'Vidy',
         sourceFile: 'vidy',
@@ -1198,16 +1261,6 @@ export const SOURCES = [
         multiUrl: true,
     },
 
-    {
-        key: 'showbox',
-        label: 'FEB', // while technically showbox.media, almost all providers call it feb
-        sourceFile: 'showbox',
-        proxyParam: 'sbx',
-        timeout: 30000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-    },
 ];
 
 export const HEALTH_PROBE_ID = '155';

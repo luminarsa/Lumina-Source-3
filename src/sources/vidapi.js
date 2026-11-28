@@ -1,8 +1,10 @@
 import { USER_AGENT } from '../utils/helpers.js';
 
-const VA_EMBED_BASE = 'https://vaplayer.ru';
+const VA_EMBED_BASES = ['https://vaplayer.ru', 'https://streamimdb.ru'];
+const VA_EMBED_BASE = VA_EMBED_BASES[0];
 const DEFAULT_API_BASE = 'https://streamdata.vaplayer.ru/api.php';
 const EMBED_ORIGIN = 'https://nextgencloudfabric.com';
+const STATIC_PL_RE = /\/pl(?:c|i)?\/[A-Za-z0-9_-]{40,160}/i;
 
 export const VERIFY_HEADERS = {
     'User-Agent': USER_AGENT,
@@ -78,12 +80,12 @@ async function decryptStreamUrls(encB64, va, headers) {
     return txt.split('\n').map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
 }
 
-async function fetchEmbedSrc(embedPath) {
-    const vaSrcUrl = `${VA_EMBED_BASE}/embed/va_src.php?path=${encodeURIComponent(embedPath)}`;
+async function fetchEmbedSrcFromBase(embedBase, embedPath) {
+    const vaSrcUrl = `${embedBase}/embed/va_src.php?path=${encodeURIComponent(embedPath)}`;
     const baseHeaders = {
         'User-Agent': USER_AGENT,
         Accept: '*/*',
-        Referer: `${VA_EMBED_BASE}/`,
+        Referer: `${embedBase}/`,
     };
 
     try {
@@ -93,16 +95,16 @@ async function fetchEmbedSrc(embedPath) {
         });
         if (res.ok) {
             const data = await res.json().catch(() => null);
-            if (data?.src) return data.src;
+            if (data?.src) return { src: data.src, wrapperBase: embedBase };
         }
     } catch { }
 
     try {
-        const pageRes = await fetch(`${VA_EMBED_BASE}${embedPath}`, {
+        const pageRes = await fetch(`${embedBase}${embedPath}`, {
             headers: {
                 'User-Agent': USER_AGENT,
                 Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-                Referer: `${VA_EMBED_BASE}/`,
+                Referer: `${embedBase}/`,
             },
             signal: AbortSignal.timeout(8000),
         });
@@ -125,10 +127,18 @@ async function fetchEmbedSrc(embedPath) {
         });
         if (!res.ok) return null;
         const data = await res.json().catch(() => null);
-        return data?.src || null;
+        return data?.src ? { src: data.src, wrapperBase: embedBase } : null;
     } catch {
         return null;
     }
+}
+
+async function fetchEmbedSrc(embedPath) {
+    for (const embedBase of VA_EMBED_BASES) {
+        const result = await fetchEmbedSrcFromBase(embedBase, embedPath);
+        if (result?.src) return result;
+    }
+    return null;
 }
 
 export async function getStream(args) {
@@ -140,17 +150,18 @@ export async function getStream(args) {
     const embedPath = isTv ? `/embed/tv/${id}/${s}/${e}` : `/embed/movie/${id}`;
 
     try {
-        const rawSrc = await fetchEmbedSrc(embedPath);
-        if (!rawSrc) return null;
+        const resolvedEmbed = await fetchEmbedSrc(embedPath);
+        if (!resolvedEmbed?.src) return null;
 
-        const embedUrl = rawSrc.startsWith('http') ? rawSrc : `${VA_EMBED_BASE}${rawSrc}`;
+        const { src: rawSrc, wrapperBase } = resolvedEmbed;
+        const embedUrl = rawSrc.startsWith('http') ? rawSrc : `${wrapperBase || VA_EMBED_BASE}${rawSrc}`;
         const embedOrigin = new URL(embedUrl).origin;
 
         const embedRes = await fetch(embedUrl, {
             headers: {
                 'User-Agent': USER_AGENT,
                 Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-                Referer: `${VA_EMBED_BASE}/`,
+                Referer: `${wrapperBase || VA_EMBED_BASE}/`,
             },
             signal: AbortSignal.timeout(8000),
         });
@@ -240,7 +251,7 @@ export async function getStream(args) {
 
             let streamType = 'mp4';
             if (stampedUrl.includes('.mpd')) streamType = 'dash';
-            else if (stampedUrl.includes('.m3u8')) streamType = 'hls';
+            else if (stampedUrl.includes('.m3u8') || STATIC_PL_RE.test(stampedUrl)) streamType = 'hls';
 
             allUrls.push({
                 url: stampedUrl,
@@ -264,23 +275,66 @@ export async function getStream(args) {
     }
 }
 
+function propagatePlaylistToken(body, masterUrl) {
+    let parsed;
+    try {
+        parsed = new URL(masterUrl);
+    } catch {
+        return body;
+    }
+    const tokenName = parsed.searchParams.has('cast_token') ? 'cast_token' : (parsed.searchParams.has('token') ? 'token' : '');
+    const tokenVal = tokenName ? parsed.searchParams.get(tokenName) : '';
+    if (!tokenVal) return body;
+
+    const stamp = (rawRef) => {
+        try {
+            const resolved = new URL(rawRef, parsed);
+            if (resolved.origin !== parsed.origin || resolved.searchParams.has(tokenName)) return rawRef;
+            resolved.searchParams.set(tokenName, tokenVal);
+            return resolved.toString();
+        } catch {
+            return rawRef;
+        }
+    };
+
+    return body
+        .split(/\r?\n/)
+        .map((line) => {
+            const trimmed = line.trim();
+            if (!trimmed) return line;
+            if (trimmed.startsWith('#')) {
+                return line.replace(/URI="([^"]+)"/gi, (_, uri) => `URI="${stamp(uri)}"`);
+            }
+            return stamp(trimmed);
+        })
+        .join('\n');
+}
+
 export async function proxyStream({ url, res, proxyUtils: { fetchUpstream, rewriteM3u8 } }) {
     try {
         const upstream = await fetchUpstream(url, 0, VERIFY_HEADERS);
         if (!upstream) return res.end();
 
         const ct = (upstream.headers?.['content-type'] || '').toLowerCase();
-        const isM3u8 = ct.includes('mpegurl') || ct.includes('m3u8') || /\.m3u8?(\?|$)/i.test(url);
+        const maybeM3u8 = ct.includes('mpegurl') || ct.includes('m3u8') || ct.includes('text/plain') || /\.m3u8?(\?|$)/i.test(url) || STATIC_PL_RE.test(url);
 
-        if (isM3u8) {
+        if (maybeM3u8) {
             const chunks = [];
             for await (const c of upstream) chunks.push(c);
-            let body = Buffer.concat(chunks).toString('utf8');
+            const buf = Buffer.concat(chunks);
+            const text = buf.toString('utf8');
 
-            res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
+            if (text.trimStart().startsWith('#EXTM3U')) {
+                const stampedBody = propagatePlaylistToken(text, url);
+                res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
+                res.setHeader('Access-Control-Allow-Origin', '*');
+                return res.end(rewriteM3u8(stampedBody, url, '&va=1&tt=1'));
+            }
+
+            res.setHeader('Content-Type', ct || 'application/octet-stream');
             res.setHeader('Access-Control-Allow-Origin', '*');
-
-            return res.end(rewriteM3u8(body, url, '&va=1&tt=1'));
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+            return res.end(buf);
         }
 
         res.setHeader('Content-Type', ct || 'application/octet-stream');
