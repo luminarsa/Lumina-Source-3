@@ -296,6 +296,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'cinezo',
+        label: 'Cinezo',
+        sourceFile: 'cinezo',
+        proxyParam: 'cz',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /flikhub\.net|punkflix\.net|cinezo\.live/i,
+            headers: {
+                Referer: 'https://player.cinezo.live/',
+                Origin: 'https://player.cinezo.live',
+            },
+        }],
+    },
+
+    {
         key: 'cno',
         label: 'Cno',
         sourceFile: 'cno',
@@ -363,6 +381,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'flixheaven',
+        label: 'FlixHeaven',
+        sourceFile: 'flixheaven',
+        proxyParam: 'fh',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /flixheaven\.com|cdn\.flixheaven\.com/i,
+            headers: {
+                Referer: 'https://flixheaven.com/',
+                Origin: 'https://flixheaven.com',
+            },
+        }],
+    },
+
+    {
         key: 'flaxmovies',
         label: 'FlaxMovies',
         sourceFile: 'flaxmovies',
@@ -378,6 +414,17 @@ export const SOURCES = [
                 Origin: 'https://themoviebox.uk',
             },
         }],
+    },
+
+    {
+        key: 'fmov',
+        label: 'FMOV',
+        sourceFile: 'fmov',
+        proxyParam: 'fmov',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
     },
 
     {
@@ -1154,6 +1201,17 @@ export const SOURCES = [
                 Origin: 'https://vidspark.to',
             },
         }],
+    },
+
+    {
+        key: 'vidsrcmov',
+        label: 'VidSrc',
+        sourceFile: 'vidsrcmov',
+        proxyParam: 'vsm',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
     },
 
     {
