@@ -10,7 +10,7 @@ export const UA_LIST = [
 export const getUA = () => UA_LIST[Math.floor(Math.random() * UA_LIST.length)];
 export const USER_AGENT = UA_LIST[0];
 
-const DEFAULT_TMDB_KEY = '45dbdd5e714da212424bda0336167447';
+const DEFAULT_TMDB_KEY = '3f6703f3e2a0b2b40fe4fbb3e1546244';
 
 let sharedDcKey = null;
 

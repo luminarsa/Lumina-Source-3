@@ -1160,6 +1160,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'vivarium',
+        label: 'Vivarium',
+        sourceFile: 'vivarium',
+        proxyParam: 'vvrm',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vivarium\.st/i,
+            headers: {
+                Referer: 'https://vivarium.st/',
+                Origin: 'https://vivarium.st',
+            },
+        }],
+    },
+
+    {
         key: 'vumeto',
         label: 'Vumeto',
         sourceFile: 'vumeto',
