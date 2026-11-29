@@ -116,24 +116,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'afterdusk',
-        label: 'Afterdusk',
-        sourceFile: 'afterdusk',
-        proxyParam: 'afd',
-        timeout: 30000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /afterdusk\.app|jordanblackwell\.bid/i,
-            headers: {
-                Referer: 'https://afterdusk.app/',
-                Origin: 'https://afterdusk.app',
-            },
-        }],
-    },
-
-    {
         key: 'anikoto',
         label: 'Anikoto',
         sourceFile: 'anikoto',
@@ -830,24 +812,6 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://flixcloud.cc/',
                 Origin: 'https://flixcloud.cc',
-            },
-        }],
-    },
-
-    {
-        key: 'reeflix',
-        label: 'ReeFlix',
-        sourceFile: 'reeflix',
-        proxyParam: 'rf',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /reeflix\.st/i,
-            headers: {
-                Referer: 'https://reeflix.st/',
-                Origin: 'https://reeflix.st',
             },
         }],
     },
