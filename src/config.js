@@ -223,25 +223,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'catflix',
-        label: 'Catflix',
-        sourceFile: 'catflix',
-        proxyParam: 'cfx',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: false,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /zcdn\d*\.[a-z0-9-]+\.workers\.dev/i,
-            headers: {
-                Referer: 'https://catflix.mov/',
-                Origin: 'https://catflix.mov',
-            },
-        }],
-    },
-
-    {
         key: 'chillflix',
         label: 'ChillFlix',
         sourceFile: 'chillflix',
@@ -1093,24 +1074,6 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         dedicated: true,
-    },
-
-    {
-        key: 'vidlux',
-        label: 'VidLux',
-        sourceFile: 'vidlux',
-        proxyParam: 'vlx',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /vidlux\.xyz/i,
-            headers: {
-                Referer: 'https://vidlux.xyz/',
-                Origin: 'https://vidlux.xyz',
-            },
-        }],
     },
 
     {
