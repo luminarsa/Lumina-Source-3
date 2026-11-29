@@ -8,8 +8,8 @@ function extractMeta(html, name) {
     return html.match(re1)?.[1] || html.match(re2)?.[1] || '';
 }
 
-function computeBootProof(bootToken, pathname, salt = '') {
-    const input = `${String(salt || '')}|${String(bootToken || '')}|${String(pathname || '')}`;
+function computeBootProof(bootToken, target, salt = '') {
+    const input = `${String(salt || '')}|${String(bootToken || '')}|${String(target || '')}`;
     let r = 2166136261;
     let s = 2654435769;
     for (let i = 0; i < input.length; i++) {
@@ -30,9 +30,9 @@ function mergeCookies(existing, headers) {
             }
         }
     }
-    const rawCookies = typeof headers.getSetCookie === 'function'
+    const rawCookies = typeof headers?.getSetCookie === 'function'
         ? headers.getSetCookie()
-        : (headers.get('set-cookie') ? [headers.get('set-cookie')] : []);
+        : (headers?.get('set-cookie') ? [headers.get('set-cookie')] : []);
     for (const raw of rawCookies) {
         const pair = String(raw || '').split(';')[0];
         const idx = pair.indexOf('=');
@@ -45,7 +45,9 @@ function mergeCookies(existing, headers) {
 
 function parseLookupResponse(text, contentType) {
     if (!String(contentType || '').toLowerCase().includes('application/x-ndjson')) {
-        return JSON.parse(text);
+        try {
+            return JSON.parse(text);
+        } catch { }
     }
     let result = null;
     for (const line of text.split('\n')) {
@@ -66,12 +68,12 @@ export async function getStream(args) {
     if (!id) return null;
 
     const isTv = s != null && e != null;
-    const embedUrl = isTv
-        ? `${BASE_URL}/embed/tv/${encodeURIComponent(id)}/${encodeURIComponent(s)}/${encodeURIComponent(e)}`
-        : `${BASE_URL}/embed/movie/${encodeURIComponent(id)}`;
+    const watchUrl = isTv
+        ? `${BASE_URL}/tv/${encodeURIComponent(id)}`
+        : `${BASE_URL}/movie/${encodeURIComponent(id)}`;
 
     try {
-        const pageRes = await fetch(embedUrl, {
+        const pageRes = await fetch(watchUrl, {
             headers: {
                 'User-Agent': USER_AGENT,
                 Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -82,23 +84,32 @@ export async function getStream(args) {
         if (!pageRes.ok) return null;
 
         let cookieHeader = mergeCookies('', pageRes.headers);
-        const finalUrl = pageRes.url || embedUrl;
-        const pathname = new URL(finalUrl).pathname;
+        const finalUrl = pageRes.url || watchUrl;
         const html = await pageRes.text();
 
         const bootToken = extractMeta(html, 'c-boot');
         const salt = extractMeta(html, 'c-salt');
         if (!bootToken) return null;
 
-        const bootProof = computeBootProof(bootToken, pathname, salt);
+        const targetKind = isTv ? 'series' : 'movie';
+        const targetId = String(id).trim();
+        const seasonStr = isTv ? String(Math.max(1, Number(s) || 1)) : '';
+        const episodeStr = isTv ? String(Math.max(1, Number(e) || 1)) : '';
+        const timestamp = String(Date.now());
+        const randomStr = `${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 6)}`;
+        const playerTarget = `${targetKind}:${targetId}:${seasonStr}:${episodeStr}|${timestamp}|${randomStr}`;
+
+        const bootProof = computeBootProof(bootToken, playerTarget, salt);
 
         const lookupRes = await fetch(`${BASE_URL}/api/stream/lookup?stream=1`, {
+            method: 'GET',
             headers: {
                 'User-Agent': USER_AGENT,
                 Accept: 'application/x-ndjson, application/json',
                 Referer: finalUrl,
                 'X-Player-Token': bootToken,
                 'X-Player-Proof': bootProof,
+                'X-Player-Target': playerTarget,
                 ...(cookieHeader ? { Cookie: cookieHeader } : {}),
             },
             signal: AbortSignal.timeout(22000),

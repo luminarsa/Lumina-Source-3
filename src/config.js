@@ -2,6 +2,17 @@
 
 export const SOURCES = [
     {
+        key: '02movie',
+        label: '02Movie',
+        sourceFile: '02movie',
+        proxyParam: '02m',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+    },
+
+    {
         key: '3eyedraven',
         label: '3eyedraven',
         sourceFile: '3eyedraven',
@@ -46,17 +57,6 @@ export const SOURCES = [
                 Origin: 'https://4movie.in',
             },
         }],
-    },
-
-    {
-        key: '7movies',
-        label: '7Movies',
-        sourceFile: '7movies',
-        proxyParam: '7m',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: false,
     },
 
     {
@@ -339,24 +339,6 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://fli.cx/',
                 Origin: 'https://fli.cx',
-            },
-        }],
-    },
-
-    {
-        key: 'flixheaven',
-        label: 'FlixHeaven',
-        sourceFile: 'flixheaven',
-        proxyParam: 'fh',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /flixheaven\.com|cdn\.flixheaven\.com/i,
-            headers: {
-                Referer: 'https://flixheaven.com/',
-                Origin: 'https://flixheaven.com',
             },
         }],
     },
