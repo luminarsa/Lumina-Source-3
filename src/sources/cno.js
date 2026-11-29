@@ -1,26 +1,20 @@
+import vm from 'node:vm';
+import { fetchCloudflare, formatStreamResult, USER_AGENT } from '../utils/helpers.js';
 
-import { fetchText, formatStreamResult, USER_AGENT } from '../utils/helpers.js';
+const BASE_URL = 'https://cno.to';
+const GATE_RE = /^[0-9a-z]{6,8}\.[\w-]{12}\.[\w-]{16}$/;
+const S21_RE = /\/api\/s\/21\//;
 
-const PROVIDERS = [
-    {
-        name: 'Dexter',
-        baseUrl: 'https://dexter.pw',
-        priority: [21, ...Array.from({ length: 50 }, (_, i) => i + 1).filter(i => i !== 21)],
-        version: '?v=3',
-    },
-    {
-        name: 'Cno',
-        baseUrl: 'https://cno.to',
-        priority: Array.from({ length: 50 }, (_, i) => i + 1),
-        version: '',
-    },
-];
+let gateToken = '';
+let gateExpires = 0;
+let gatePromise = null;
 
-const BETA_URL = 'https://beta.cno.to';
+function parseGateExpiry(token) {
+    return parseInt(String(token).split('.')[0] || '', 36) || 0;
+}
 
 function getQualityWeight(quality) {
     const s = String(quality || '').toLowerCase();
-    if (s === 'auto' || s === 'master') return 5000;
     if (s.includes('2160') || s.includes('4k')) return 2160;
     if (s.includes('1440') || s.includes('2k')) return 1440;
     if (s.includes('1080') || s.includes('1920x1080')) return 1080;
@@ -28,69 +22,227 @@ function getQualityWeight(quality) {
     if (s.includes('480') || s.includes('854x480')) return 480;
     if (s.includes('360') || s.includes('640x360')) return 360;
     const m = s.match(/(\d+)x(\d+)/);
-    if (m) return parseInt(m[2], 10);
+    if (m) return Math.max(parseInt(m[2], 10), Math.round(parseInt(m[1], 10) * 9 / 16));
     const p = s.match(/(\d+)p/);
     if (p) return parseInt(p[1], 10);
     return 1;
 }
 
-function getHeaders(baseUrl) {
+function getHeaders(origin = BASE_URL) {
     return {
         Accept: 'application/json, text/plain, */*',
-        Referer: `${baseUrl}/`,
-        Origin: baseUrl,
+        Referer: `${origin}/`,
+        Origin: origin,
         'User-Agent': USER_AGENT,
     };
 }
 
-function parseStream(raw, provider, serverNum, baseUrl) {
+async function fetchWithFallback(url, headers, sdk, timeout = 8000) {
+    try {
+        const res = await fetch(url, {
+            headers,
+            signal: AbortSignal.timeout(timeout),
+        });
+        if (res.ok) {
+            return { ok: true, status: res.status, text: await res.text() };
+        }
+        if (res.status !== 403 && res.status !== 503) {
+            return { ok: false, status: res.status, text: '' };
+        }
+    } catch { }
+
+    if (sdk?.flareSolverrUrl) {
+        const cf = await fetchCloudflare(sdk, url, { headers });
+        if (cf?.solution?.status >= 200 && cf?.solution?.status < 300 && cf.response) {
+            let text = cf.response;
+            const preMatch = text.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
+            if (preMatch) text = preMatch[1];
+            return { ok: true, status: cf.solution.status, text };
+        }
+    }
+
+    return null;
+}
+
+function extractGateToken(scriptText, cb) {
+    let token = '';
+    const createEl = (tag) => {
+        const upper = String(tag || '').toUpperCase();
+        return {
+            nodeType: 1,
+            tagName: upper,
+            nodeName: upper,
+            childNodes: [],
+            children: [],
+            style: {},
+            canPlayType: () => '',
+            setAttribute: () => { },
+            getAttribute: () => null,
+        };
+    };
+
+    const sandbox = {
+        Math,
+        String,
+        Number,
+        Array,
+        Object,
+        Date,
+        RegExp,
+        Error,
+        TypeError,
+        parseInt,
+        parseFloat,
+        isNaN,
+        isFinite,
+        setTimeout: () => 0,
+        clearTimeout: () => { },
+        navigator: {
+            userAgent: USER_AGENT,
+            language: 'en-US',
+            languages: ['en-US', 'en'],
+            platform: 'Win32',
+        },
+        location: {
+            protocol: 'https:',
+            host: 'cno.to',
+            hostname: 'cno.to',
+            origin: BASE_URL,
+            href: `${BASE_URL}/`,
+        },
+        document: {
+            nodeType: 9,
+            nodeName: '#document',
+            documentElement: {
+                nodeType: 1,
+                nodeName: 'HTML',
+                tagName: 'HTML',
+            },
+            head: {
+                nodeType: 1,
+                nodeName: 'HEAD',
+                tagName: 'HEAD',
+            },
+            body: {
+                nodeType: 1,
+                nodeName: 'BODY',
+                tagName: 'BODY',
+            },
+            createElement: createEl,
+            createTextNode: () => ({ nodeType: 3, nodeName: '#text' }),
+        },
+        [cb]: (val) => {
+            if (typeof val === 'string') token = val;
+        },
+    };
+    sandbox.window = sandbox;
+    sandbox.self = sandbox;
+    sandbox.top = sandbox;
+    sandbox.parent = sandbox;
+    sandbox.globalThis = sandbox;
+
+    try {
+        vm.runInNewContext(scriptText, sandbox, { timeout: 500 });
+    } catch { }
+
+    if (GATE_RE.test(token)) return token;
+
+    const match = scriptText.match(/[0-9a-z]{6,8}\.[\w-]{12}\.[\w-]{16}/);
+    return match && GATE_RE.test(match[0]) ? match[0] : '';
+}
+
+async function getGateToken(sdk) {
+    const now = Date.now() / 1000;
+    if (gateToken && gateExpires - now > 3600) {
+        return gateToken;
+    }
+
+    if (gatePromise) return gatePromise;
+
+    gatePromise = (async () => {
+        const headers = getHeaders(BASE_URL);
+        for (const path of ['/api/s/21/pass.js', '/api/s/21/pass.txt']) {
+            const cb = `__p${Math.random().toString(36).slice(2, 12)}`;
+            const url = `${BASE_URL}${path}?c=${cb}&_=${Date.now().toString(36)}`;
+            const res = await fetchWithFallback(url, headers, sdk, 8000);
+            if (!res?.ok || !res.text) continue;
+            const token = extractGateToken(res.text, cb);
+            if (GATE_RE.test(token)) {
+                gateToken = token;
+                gateExpires = parseGateExpiry(token);
+                return token;
+            }
+        }
+        return '';
+    })();
+
+    try {
+        return await gatePromise;
+    } finally {
+        gatePromise = null;
+    }
+}
+
+function parseStream(raw, label, requestUrl, baseOrigin) {
     if (!raw || raw.includes('"error":')) return null;
 
     if (raw.includes('#EXTM3U')) {
         const lines = raw.split('\n');
-        let streamUrl = null;
-        let quality = 'Auto';
+        const hasSeparateAudio = lines.some(l => /^#EXT-X-MEDIA:[^\n]*TYPE=AUDIO/i.test(l.trim()));
+
+        let bestUrl = null;
+        let bestQuality = 'Auto';
+        let bestWeight = -1;
 
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
-
             if (line.startsWith('#EXT-X-STREAM-INF:')) {
                 const resMatch = line.match(/RESOLUTION=(\d+x\d+)/);
-                if (resMatch) quality = resMatch[1];
-
+                const quality = resMatch ? resMatch[1] : 'Auto';
+                const weight = getQualityWeight(quality);
                 const nextLine = lines[i + 1]?.trim();
 
-                if (nextLine && !nextLine.startsWith('#')) {
-                    streamUrl = nextLine;
-                    break;
+                if (nextLine && !nextLine.startsWith('#') && weight > bestWeight) {
+                    bestWeight = weight;
+                    bestQuality = quality;
+                    bestUrl = nextLine;
                 }
             }
         }
 
-        if (!streamUrl) {
-            for (const line of lines) {
-                const trimmed = line.trim();
-
-                if (trimmed && !trimmed.startsWith('#')) {
-                    streamUrl = trimmed;
-                    break;
-                }
-            }
-        }
-
-        if (streamUrl) {
-            if (streamUrl.startsWith('/')) {
-                streamUrl = `${baseUrl}${streamUrl}`;
-            }
-
+        if (hasSeparateAudio && bestWeight >= 0) {
             return {
-                url: streamUrl,
-                server: `${provider} - Server ${serverNum} (${quality})`,
-                quality,
+                url: requestUrl,
+                server: `Cno - ${label} (${bestQuality})`,
+                quality: bestQuality,
                 type: 'hls',
                 headers: {
-                    Referer: `${baseUrl}/`,
-                    Origin: baseUrl,
+                    Referer: `${baseOrigin}/`,
+                    Origin: baseOrigin,
+                },
+            };
+        }
+
+        if (!bestUrl) {
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (trimmed && !trimmed.startsWith('#')) {
+                    bestUrl = trimmed;
+                    break;
+                }
+            }
+        }
+
+        if (bestUrl) {
+            const resolvedUrl = new URL(bestUrl, requestUrl).href;
+            return {
+                url: resolvedUrl,
+                server: `Cno - ${label} (${bestQuality})`,
+                quality: bestQuality,
+                type: 'hls',
+                headers: {
+                    Referer: `${baseOrigin}/`,
+                    Origin: baseOrigin,
                 },
             };
         }
@@ -99,18 +251,16 @@ function parseStream(raw, provider, serverNum, baseUrl) {
     try {
         const json = JSON.parse(raw);
         const jsonUrl = json.url || json.file || json.stream;
-
         if (jsonUrl && typeof jsonUrl === 'string' && jsonUrl.startsWith('http')) {
             const quality = json.quality || 'Auto';
-
             return {
                 url: jsonUrl,
-                server: `${provider} - Server ${serverNum} (${quality})`,
+                server: `Cno - ${label} (${quality})`,
                 quality,
                 type: jsonUrl.includes('.m3u8') ? 'hls' : 'mp4',
                 headers: {
-                    Referer: `${baseUrl}/`,
-                    Origin: baseUrl,
+                    Referer: `${baseOrigin}/`,
+                    Origin: baseOrigin,
                 },
             };
         }
@@ -119,87 +269,53 @@ function parseStream(raw, provider, serverNum, baseUrl) {
     return null;
 }
 
-async function probeServer(provider, serverNum, id, isTv, s, e) {
-    const { baseUrl, version } = provider;
-
-    const url = isTv
-        ? `${baseUrl}/api/s/${serverNum}/tv/${id}/${s}/${e}${version}`
-        : `${baseUrl}/api/s/${serverNum}/movie/${id}${version}`;
-
-    try {
-        const raw = await fetchText(url, {
-            headers: getHeaders(baseUrl),
-            signal: AbortSignal.timeout(6000),
-        });
-
-        return parseStream(raw, provider.name, serverNum, baseUrl);
-    } catch {
-        return null;
-    }
-}
-
-async function probeBeta(id, isTv, s, e) {
-    const url = isTv
-        ? `${BETA_URL}/screen/master/tv/${id}/${s}/${e}`
-        : `${BETA_URL}/screen/master/movie/${id}`;
-
-    try {
-        const res = await fetch(url, {
-            headers: {
-                Accept: '*/*',
-                Referer: `${BETA_URL}/`,
-                Origin: BETA_URL,
-                'User-Agent': USER_AGENT,
-            },
-            signal: AbortSignal.timeout(6000),
-        });
-
-        if (!res.ok) return null;
-
-        const raw = await res.text();
-
-        if (!raw || !raw.includes('#EXTM3U')) return null;
-
-        return {
-            url,
-            server: 'Cno - Beta Master',
-            quality: 'Auto',
-            type: 'hls',
-            headers: {
-                Referer: `${BETA_URL}/`,
-                Origin: BETA_URL,
-            },
-        };
-    } catch {
-        return null;
-    }
-}
-
 export async function getStream(args) {
-    const { id, s, e } = args || {};
-
+    const { id, s, e, sdk } = args || {};
     if (!id) return null;
 
     const isTv = s != null && e != null;
+    const metaUrl = isTv
+        ? `${BASE_URL}/api/tv/${id}/episode/${s}/${e}`
+        : `${BASE_URL}/api/movie/${id}`;
 
-    const probes = PROVIDERS.flatMap(provider =>
-        provider.priority.map(serverNum =>
-            probeServer(provider, serverNum, id, isTv, s, e)
-        )
-    );
+    const headers = getHeaders(BASE_URL);
+    const metaRes = await fetchWithFallback(metaUrl, headers, sdk, 10000);
+    if (!metaRes?.ok || !metaRes.text) return null;
 
-    const betaProbe = probeBeta(id, isTv, s, e);
+    let meta;
+    try {
+        meta = JSON.parse(metaRes.text);
+    } catch {
+        return null;
+    }
 
-    const results = await Promise.all([...probes, betaProbe]);
+    const rawSources = Array.isArray(meta?.sources) ? meta.sources : [];
+    const candidates = rawSources.filter(item => item && item.url && item.kind !== 'embed' && !item.sealed);
+    if (!candidates.length) return null;
+
+    const needsGate = candidates.some(item => S21_RE.test(item.url));
+    const token = needsGate ? await getGateToken(sdk) : '';
+
+    const results = await Promise.all(candidates.map(async (item, i) => {
+        let targetUrl = new URL(item.url, BASE_URL).href;
+        const targetOrigin = new URL(targetUrl).origin;
+
+        if (S21_RE.test(targetUrl) && token) {
+            const u = new URL(targetUrl);
+            u.searchParams.set('g', token);
+            targetUrl = u.toString();
+        }
+
+        const res = await fetchWithFallback(targetUrl, getHeaders(targetOrigin), sdk, 8000);
+        if (!res?.ok || !res.text) return null;
+
+        return parseStream(res.text, item.label || `Server ${i + 1}`, targetUrl, targetOrigin);
+    }));
+
     const valid = results.filter(Boolean);
-
     if (!valid.length) return null;
 
     valid.sort((a, b) => getQualityWeight(b.quality) - getQualityWeight(a.quality));
 
-    return {
-        url: valid[0].url,
-        headers: valid[0].headers,
-        allUrls: valid,
-    };
+    return formatStreamResult(valid);
 }
