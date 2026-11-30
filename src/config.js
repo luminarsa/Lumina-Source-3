@@ -192,6 +192,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'bikiniflix',
+        label: 'BikiniFlix',
+        sourceFile: 'bikiniflix',
+        proxyParam: 'bkf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /bikiniflix\.xyz/i,
+            headers: {
+                Referer: 'https://bikiniflix.xyz/',
+                Origin: 'https://bikiniflix.xyz',
+            },
+        }],
+    },
+
+    {
         key: 'braflix',
         label: 'Braflix',
         sourceFile: 'braflix',
