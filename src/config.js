@@ -2,6 +2,24 @@
 
 export const SOURCES = [
     {
+        key: '1embed',
+        label: '1Embed',
+        sourceFile: '1embed',
+        proxyParam: '1e',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /1embed\.lol/i,
+            headers: {
+                Referer: 'https://1embed.lol/',
+                Origin: 'https://1embed.lol',
+            },
+        }],
+    },
+    
+    {
         key: '02movie',
         label: '02Movie',
         sourceFile: '02movie',
@@ -733,24 +751,6 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://netplayz.icu/',
                 Origin: 'https://netplayz.icu',
-            },
-        }],
-    },
-
-    {
-        key: 'nuuh',
-        label: 'NUUH',
-        sourceFile: 'nuuh',
-        proxyParam: 'nh',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /nuuh\.lat/i,
-            headers: {
-                Referer: 'https://nuuh.lat/',
-                Origin: 'https://nuuh.lat',
             },
         }],
     },
