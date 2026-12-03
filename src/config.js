@@ -839,24 +839,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'shrooms',
-        label: 'Shrooms',
-        sourceFile: 'shrooms',
-        proxyParam: 'shr',
-        timeout: 30000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /shrooms\.llc/i,
-            headers: {
-                Referer: 'https://shrooms.llc/',
-                Origin: 'https://shrooms.llc',
-            },
-        }],
-    },
-
-    {
         key: 'streamrip',
         label: 'Streamrip',
         sourceFile: 'streamrip',
@@ -1158,24 +1140,6 @@ export const SOURCES = [
             Referer: 'https://player.vidzee.wtf',
             Origin: 'https://player.vidzee.wtf',
         },
-    },
-
-    {
-        key: 'vivarium',
-        label: 'Vivarium',
-        sourceFile: 'vivarium',
-        proxyParam: 'vvrm',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /vivarium\.st/i,
-            headers: {
-                Referer: 'https://vivarium.st/',
-                Origin: 'https://vivarium.st',
-            },
-        }],
     },
 
     {
