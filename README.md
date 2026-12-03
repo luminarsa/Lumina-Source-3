@@ -73,9 +73,15 @@ console.log(`Found ${subtitles.length} subtitle tracks:`, subtitles.map(s => s.l
 | `sdk.getSources(onlyActive?)` | Returns the list of registered provider configs, including `.dedicated` flags. |
 | `sdk.probeSource(source, tmdbId, season?, episode?)` | Fast health-check query that measures latency and stream availability without full payload extraction. |
 | `sdk.getSubtitles(tmdbId, season?, episode?)` | Extracts multi-language `.vtt` and `.srt` subtitle tracks. |
-| `sdk.getDownloads(tmdbId, season?, episode?)` | Retrieves direct media download packages where supported. |
+| `sdk.getDownloadSources(onlyActive?)` | Returns the list of registered download-capable provider configs. |
+| `sdk.getDownload(source, tmdbId, season?, episode?, clientIP?)` | Retrieves direct media downloads from a single download source. |
+| `sdk.getDownloads(tmdbId, season?, episode?, options?)` | Retrieves direct media download links across configured download sources. |
+| `sdk.getEmbeds(options?)` | Returns embed player configs, optionally filtered by `{ ads: true \| false }`. |
+| `sdk.getEmbedUrl(key, tmdbId, season?, episode?)` | Builds a resolved embed player URL for a given embed key. |
+| `sdk.getEmbedUrls(tmdbId, season?, episode?, options?)` | Builds resolved embed player URLs for all matching embeds. |
 | `DEDICATED_SOURCES` | Exported array of single-host streaming providers. |
 | `AGGREGATOR_SOURCES` | Exported array of multi-host crawler aggregators. |
+| `DOWNLOADS` / `DOWNLOAD_MAP` | Exported download provider configs backed by `SOURCES`. |
 | `EMBEDS` / `EMBED_MAP` | Embed player URL templates pre-tagged with advertising indicators (`ads: false`). |
 
 ---

@@ -1,4 +1,5 @@
 import SOURCES, { AGGREGATOR_SOURCES, DEDICATED_SOURCES, SOURCE_MAP } from "./config.js";
+import DOWNLOADS, { DOWNLOAD_MAP } from "./download_config.js";
 import EMBEDS, { EMBED_MAP } from "./embed_config.js";
 import { fetchDownloads } from "./downloads/downloads.js";
 import { probeSource } from "./health.js";
@@ -34,9 +35,13 @@ export default class VylaSDK {
         }
         return list;
     }
-    getEmbeds({ ads = null } = {}) {
-        if (typeof ads === 'boolean') {
-            return EMBEDS.filter(cfg => cfg.ads === ads);
+    getEmbeds(options = {}) {
+        const ads = typeof options === 'boolean' ? options : (options?.ads ?? null);
+        if (ads === false) {
+            return EMBEDS.filter(cfg => cfg.ads === false);
+        }
+        if (ads === true) {
+            return EMBEDS.filter(cfg => cfg.ads !== false);
         }
         return EMBEDS;
     }
@@ -46,13 +51,24 @@ export default class VylaSDK {
         const isTv = s != null && e != null;
         const template = isTv ? cfg.tv : cfg.movie;
         if (!template || id == null) return null;
-        let url = template.replace('{id}', encodeURIComponent(String(id)));
+        let url = template.replaceAll('{id}', encodeURIComponent(String(id)));
         if (isTv) {
             url = url
-                .replace('{s}', encodeURIComponent(String(s)))
-                .replace('{e}', encodeURIComponent(String(e)));
+                .replaceAll('{s}', encodeURIComponent(String(s)))
+                .replaceAll('{e}', encodeURIComponent(String(e)));
         }
         return url;
+    }
+    getEmbedUrls(id, s = null, e = null, options = {}) {
+        if (id == null) return [];
+        return this.getEmbeds(options)
+            .map(cfg => ({
+                key: cfg.key,
+                label: cfg.label,
+                ads: cfg.ads !== false,
+                url: this.getEmbedUrl(cfg.key, id, s, e),
+            }))
+            .filter(item => Boolean(item.url));
     }
     async probeAllSources() {
         const active = SOURCES.filter(cfg => !cfg.disabled);
@@ -95,7 +111,18 @@ export default class VylaSDK {
             : await getSubPathsMovie(id);
         return await fetchSubtitles(paths);
     }
-    async getDownloads(id, s = null, e = null) {
-        return await fetchDownloads(this, id, s, e);
+    getDownloadSources(excludeDisabled = false) {
+        if (excludeDisabled) {
+            return DOWNLOADS.filter(cfg => !cfg.disabled);
+        }
+        return DOWNLOADS;
+    }
+    async getDownload(key, id, s = null, e = null, clientIP = null) {
+        const cfg = DOWNLOAD_MAP[key];
+        if (!cfg) throw new Error(`Download source with key "${key}" not found`);
+        return await fetchDownloads(this, id, s, e, { source: key, clientIP });
+    }
+    async getDownloads(id, s = null, e = null, options = {}) {
+        return await fetchDownloads(this, id, s, e, options);
     }
 }
