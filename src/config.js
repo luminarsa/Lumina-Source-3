@@ -153,6 +153,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'animeparadise',
+        label: 'AnimeParadise',
+        sourceFile: 'animeparadise',
+        proxyParam: 'ap',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /animeparadise\.moe/i,
+            headers: {
+                Referer: 'https://animeparadise.moe/',
+                Origin: 'https://animeparadise.moe',
+            },
+        }],
+    },
+
+    {
         key: 'anizone',
         label: 'AniZone',
         sourceFile: 'anizone',
