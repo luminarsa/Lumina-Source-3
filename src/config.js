@@ -1,7 +1,7 @@
 // some dedicated sources in the config may be wrong :shrug:
 
 export const SOURCES = [
-    
+
     {
         key: '02movie',
         label: '02Movie',
@@ -569,6 +569,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'lime',
+        label: 'Lime',
+        sourceFile: 'lime',
+        proxyParam: 'lm2',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /lime\.sarl|scrapethisalldaystillwontfixyourtrashysite\.lol/i,
+            headers: {
+                Referer: 'https://lime.sarl/',
+                Origin: 'https://lime.sarl',
+            },
+        }],
+    },
+
+    {
         key: 'lmscript',
         label: 'LMScript',
         sourceFile: 'lmscript',
@@ -877,6 +895,24 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://streamaggregator.in/',
                 Origin: 'https://streamaggregator.in',
+            },
+        }],
+    },
+
+    {
+        key: 'streamlyfun',
+        label: 'StreamlyFun',
+        sourceFile: 'streamlyfun',
+        proxyParam: 'sf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /streamlyfun\.in|streamly-.*\.b-cdn\.net/i,
+            headers: {
+                Referer: 'https://www.streamlyfun.in/',
+                Origin: 'https://www.streamlyfun.in',
             },
         }],
     },
