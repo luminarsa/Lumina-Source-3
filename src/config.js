@@ -1,23 +1,6 @@
 // some dedicated sources in the config may be wrong :shrug:
 
 export const SOURCES = [
-    {
-        key: '1embed',
-        label: '1Embed',
-        sourceFile: '1embed',
-        proxyParam: '1e',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /1embed\.lol/i,
-            headers: {
-                Referer: 'https://1embed.lol/',
-                Origin: 'https://1embed.lol',
-            },
-        }],
-    },
     
     {
         key: '02movie',
@@ -496,24 +479,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'greyboxtv',
-        label: 'GreyboxTV',
-        sourceFile: 'greyboxtv',
-        proxyParam: 'gbt',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /greyboxtv\.duckdns\.org/i,
-            headers: {
-                Referer: 'https://greyboxtv.duckdns.org/',
-                Origin: 'https://greyboxtv.duckdns.org',
-            },
-        }],
-    },
-
-    {
         key: 'hdhub',
         label: 'HDHub',
         sourceFile: 'hdhub',
@@ -668,24 +633,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'moviebox',
-        label: 'MovieBox',
-        sourceFile: 'moviebox',
-        proxyParam: 'mb',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /mzfi\.me|net79\.cc/i,
-            headers: {
-                Referer: 'https://mzfi.me/',
-            },
-        }],
-    },
-
-    {
         key: 'movienerds',
         label: 'MovieNerds',
         sourceFile: 'movienerds',
@@ -826,24 +773,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-    },
-
-    {
-        key: 'sceneflix',
-        label: 'Sceneflix',
-        sourceFile: 'sceneflix',
-        proxyParam: 'sfx',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /sceneflix\.org/i,
-            headers: {
-                Referer: 'https://sceneflix.org/',
-                Origin: 'https://sceneflix.org',
-            },
-        }],
     },
 
     {
@@ -1046,24 +975,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
-    },
-
-    {
-        key: 'vidbolt',
-        label: 'VidBolt',
-        sourceFile: 'vidbolt',
-        proxyParam: 'vb',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /rousav\.tech|vidbolt\.xyz/i,
-            headers: {
-                Referer: 'https://vidbolt.xyz/',
-                Origin: 'https://vidbolt.xyz',
-            },
-        }],
     },
 
     {
