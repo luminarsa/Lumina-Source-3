@@ -1,4 +1,4 @@
-// some dedicated sources in the config may be wrong :shrug:
+// we all need a shoulder to cry on
 
 export const SOURCES = [
 
@@ -280,6 +280,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'cinejoy',
+        label: 'Cinejoy',
+        sourceFile: 'cinejoy',
+        proxyParam: 'cj',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /cinejoy\.pk|wing\.st/i,
+            headers: {
+                Referer: 'https://cinejoy.pk/',
+                Origin: 'https://cinejoy.pk',
+            },
+        }],
+    },
+
+    {
         key: 'cinemaos',
         label: 'CinemaOS',
         sourceFile: 'cinemaos',
@@ -398,17 +416,6 @@ export const SOURCES = [
                 Origin: 'https://themoviebox.uk',
             },
         }],
-    },
-
-    {
-        key: 'fmov',
-        label: 'FMOV',
-        sourceFile: 'fmov',
-        proxyParam: 'fmov',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
     },
 
     {
@@ -693,17 +700,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'net79',
-        label: 'Net79',
-        sourceFile: 'net79',
-        proxyParam: 'n79',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-    },
-
-    {
         key: 'netmirror',
         label: 'NetMirror',
         sourceFile: 'netmirror',
@@ -749,7 +745,24 @@ export const SOURCES = [
         retries: 1,
         multiUrl: true,
         disabled: false,
+    },
 
+    {
+        key: 'play4u',
+        label: 'Play4u',
+        sourceFile: 'play4u',
+        proxyParam: 'p4u',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /play4u\.org/i,
+            headers: {
+                Referer: 'https://play4u.org/',
+                Origin: 'https://play4u.org',
+            },
+        }],
     },
 
     {
@@ -1039,24 +1052,6 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://vidly.pro/',
                 Origin: 'https://vidly.pro',
-            },
-        }],
-    },
-
-    {
-        key: 'vidspark',
-        label: 'VidSpark',
-        sourceFile: 'vidspark',
-        proxyParam: 'vsp',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /vidspark\.to|paretocdn\.site|netrocdn\.site/i,
-            headers: {
-                Referer: 'https://vidspark.to/',
-                Origin: 'https://vidspark.to',
             },
         }],
     },
