@@ -365,6 +365,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'cyneva',
+        label: 'Cyneva',
+        sourceFile: 'cyneva',
+        proxyParam: 'cyn',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /cyneva\.space|cursed\.st|daoban\.lol|bright67\.online|lightspeed\.st|planetaryodyssey\.xyz|phim1280\.tv|hakunaymatata\.com/i,
+            headers: {
+                Referer: 'https://cyneva.space/',
+                Origin: 'https://cyneva.space',
+            },
+        }],
+    },
+
+    {
         key: 'driftly',
         label: 'Driftly',
         sourceFile: 'driftly',
