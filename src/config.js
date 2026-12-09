@@ -895,24 +895,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'streamaggregator',
-        label: 'StreamAggregator',
-        sourceFile: 'streamaggregator',
-        proxyParam: 'sa',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /streamaggregator\.in/i,
-            headers: {
-                Referer: 'https://streamaggregator.in/',
-                Origin: 'https://streamaggregator.in',
-            },
-        }],
-    },
-
-    {
         key: 'streamlyfun',
         label: 'StreamlyFun',
         sourceFile: 'streamlyfun',
