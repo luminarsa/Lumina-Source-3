@@ -174,6 +174,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'anthra',
+        label: 'Anthra',
+        sourceFile: 'anthra',
+        proxyParam: 'ant',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /anthra\.to|shegu\.net|streamflix\.one/i,
+            headers: {
+                Referer: 'https://player.anthra.to/',
+                Origin: 'https://player.anthra.to',
+            },
+        }],
+    },
+
+    {
         key: 'anilight',
         label: 'AniLight',
         sourceFile: 'anilight',
