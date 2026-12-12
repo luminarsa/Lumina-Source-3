@@ -230,6 +230,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'bmovies',
+        label: 'bMovies',
+        sourceFile: 'bmovies',
+        proxyParam: 'bmv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /movies\.banime\.top|hakunaymatata\.com/i,
+            headers: {
+                Referer: 'https://movies.banime.top/',
+                Origin: 'https://movies.banime.top',
+            },
+        }],
+    },
+
+    {
         key: 'braflix',
         label: 'Braflix',
         sourceFile: 'braflix',
@@ -554,6 +572,24 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         dedicated: true,
+    },
+
+    {
+        key: 'lemovie',
+        label: 'LEMovie',
+        sourceFile: 'lemovie',
+        proxyParam: 'lem',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /lemovie\.site/i,
+            headers: {
+                Referer: 'https://embed.lemovie.site/',
+                Origin: 'https://embed.lemovie.site',
+            },
+        }],
     },
 
     {
