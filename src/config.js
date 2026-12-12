@@ -61,25 +61,6 @@ export const SOURCES = [
     },
 
     {
-        key: '123anime',
-        label: '123Anime',
-        sourceFile: '123anime',
-        proxyParam: 'a1',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: false,
-        dedicated: true,
-        cdnHeaders: [{
-            pattern: /hlsx\d+cdn\.|burntburst\d+\.store|echovideo\.ru/i,
-            headers: {
-                Referer: 'https://play2.echovideo.ru/',
-                Origin: 'https://play2.echovideo.ru',
-            },
-        }],
-    },
-
-    {
         key: '111477',
         label: '111477',
         sourceFile: '111477',
@@ -396,24 +377,6 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://cyneva.space/',
                 Origin: 'https://cyneva.space',
-            },
-        }],
-    },
-
-    {
-        key: 'driftly',
-        label: 'Driftly',
-        sourceFile: 'driftly',
-        proxyParam: 'df',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /shegu\.net|ultravioletnomad\.lol|hscow\.com|driftly\.live/i,
-            headers: {
-                Referer: 'https://driftly.live/',
-                Origin: 'https://driftly.live',
             },
         }],
     },
@@ -1130,24 +1093,6 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-    },
-
-    {
-        key: 'willow',
-        label: 'Willow',
-        sourceFile: 'willow',
-        proxyParam: 'wl',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /hscow\.com|downloadwella\.com|willowmovies\.com/i,
-            headers: {
-                Referer: 'https://willowmovies.com/',
-                Origin: 'https://willowmovies.com',
-            },
-        }],
     },
 
     {
