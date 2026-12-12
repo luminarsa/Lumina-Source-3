@@ -1122,24 +1122,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'vumeto',
-        label: 'Vumeto',
-        sourceFile: 'vumeto',
-        proxyParam: 'vmt',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /vumeto\.live|youcantkillme-bowmanfromcodbo1\.world|mlcoxn\.com/i,
-            headers: {
-                Referer: 'https://player.vumeto.live/',
-                Origin: 'https://player.vumeto.live',
-            },
-        }],
-    },
-
-    {
         key: 'watchout',
         label: 'Watchout',
         sourceFile: 'watchout',
