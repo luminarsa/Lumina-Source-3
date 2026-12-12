@@ -7,9 +7,8 @@ import {
 } from '../utils/helpers.js';
 
 const SEEDS = [
-    'https://vegamovies.latino',
-    'https://new1.vegamovies.lease',
-    'https://new2.vegamovies.futbol',
+    'https://vegamoviez.cv/',
+    'https://1vegamovies.fit/',
     'https://vegamovies.im',
 ];
 
