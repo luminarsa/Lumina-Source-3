@@ -419,24 +419,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'fli',
-        label: 'Fli',
-        sourceFile: 'fli',
-        proxyParam: 'fli',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /fli\.cx/i,
-            headers: {
-                Referer: 'https://fli.cx/',
-                Origin: 'https://fli.cx',
-            },
-        }],
-    },
-
-    {
         key: 'flaxmovies',
         label: 'FlaxMovies',
         sourceFile: 'flaxmovies',
@@ -854,6 +836,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'stardusty',
+        label: 'Stardusty',
+        sourceFile: 'stardusty',
+        proxyParam: 'std',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /stardusty\.net|hscow\.com|fcxmb\.com|planetaryodyssey\.xyz/i,
+            headers: {
+                Referer: 'https://stardusty.net/',
+                Origin: 'https://stardusty.net',
+            },
+        }],
+    },
+
+    {
         key: 'streamrip',
         label: 'Streamrip',
         sourceFile: 'streamrip',
@@ -1125,16 +1125,16 @@ export const SOURCES = [
         key: 'vumeto',
         label: 'Vumeto',
         sourceFile: 'vumeto',
-        proxyParam: 'vm',
-        timeout: 35000,
+        proxyParam: 'vmt',
+        timeout: 25000,
         jitter: 500,
         retries: 2,
         multiUrl: true,
         cdnHeaders: [{
-            pattern: /vumeto\.xyz|silvered\.lol/i,
+            pattern: /vumeto\.live|youcantkillme-bowmanfromcodbo1\.world|mlcoxn\.com/i,
             headers: {
-                Referer: 'https://vumeto.xyz/',
-                Origin: 'https://vumeto.xyz',
+                Referer: 'https://player.vumeto.live/',
+                Origin: 'https://player.vumeto.live',
             },
         }],
     },
