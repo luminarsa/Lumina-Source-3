@@ -3,7 +3,8 @@ import { SOURCE_MAP } from './config.js';
 export const DOWNLOAD_KEYS = [
     '02movie',
     '111477',
-    'streamrip'
+    'streamrip',
+    'vegamovies'
 ];
 
 export const DOWNLOADS = DOWNLOAD_KEYS
