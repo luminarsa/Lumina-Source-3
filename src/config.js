@@ -680,6 +680,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'levidia',
+        label: 'LeVidia',
+        sourceFile: 'levidia',
+        proxyParam: 'lv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /wootly\.ch|nebula\.to|jabroni\.mov|levidia\.ch/i,
+            headers: {
+                Referer: 'https://web.wootly.ch/',
+                Origin: 'https://web.wootly.ch',
+            },
+        }],
+    },
+
+    {
         key: 'lime',
         label: 'Lime',
         sourceFile: 'lime',
@@ -1384,6 +1403,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'xpass',
+        label: 'XPass',
+        sourceFile: 'xpass',
+        proxyParam: 'xpass',
+        timeout: 50000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /xpass\.top|1x2\.space|shegu\.net|p1m\.workers\.dev|p6l\.workers\.dev/i,
+            headers: {
+                Referer: 'https://play.xpass.top/',
+                Origin: 'https://play.xpass.top',
+            },
+        }],
+    },
+
+    {
         key: 'yastream',
         label: 'YaStream',
         sourceFile: 'yastream',
@@ -1402,21 +1439,30 @@ export const SOURCES = [
     },
 
     {
-        key: 'xpass',
-        label: 'XPass',
-        sourceFile: 'xpass',
-        proxyParam: 'xpass',
-        timeout: 50000,
+        key: 'yesmovies',
+        label: 'YesMovies',
+        sourceFile: 'yesmovies',
+        proxyParam: 'ym',
+        timeout: 25000,
         jitter: 500,
-        retries: 1,
+        retries: 2,
         multiUrl: true,
-        cdnHeaders: [{
-            pattern: /xpass\.top|1x2\.space|shegu\.net|p1m\.workers\.dev|p6l\.workers\.dev/i,
-            headers: {
-                Referer: 'https://play.xpass.top/',
-                Origin: 'https://play.xpass.top',
+        cdnHeaders: [
+            {
+                pattern: /ployan\.me/i,
+                headers: {
+                    Referer: 'https://ployan.me/',
+                    Origin: 'https://ployan.me',
+                },
             },
-        }],
+            {
+                pattern: /giobeqw\.com|s1q2105\.com/i,
+                headers: {
+                    Referer: 'https://giobeqw.com/',
+                    Origin: 'https://giobeqw.com',
+                },
+            },
+        ],
     },
 
 ];
