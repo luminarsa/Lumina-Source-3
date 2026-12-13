@@ -11,23 +11,22 @@ import dotenv from "dotenv";
 let dfMultiSources = (process.argv[2] ? (process.argv[2] === "all" ? [] : [process.argv[2]]) : []);
 
 let CONFIG = {
-    DEBUG: true,                 // Set to true to print outgoing requests, headers, formats, and responses
+    DEBUG: true,
 
-    MOVIE_ID: "936075",             // Movie TMDB ID to test
-    TV_ID: "37854",               // TV TMDB ID to test, for anime I recommend using a random ID like 37854
-    TV_SEASON: "1",              // TV Season to test
-    TV_EPISODE: "1",             // TV Episode to test
-    STREAM_SOURCE: process.argv[2] || "",    // Source key to test
+    MOVIE_ID: "936075",
+    TV_ID: "37854",
+    TV_SEASON: "1",
+    TV_EPISODE: "1",
+    STREAM_SOURCE: process.argv[2] || "",
 
     TEST_SUBTITLE: false,
     TEST_DOWNLOAD: false,
     TEST_MOVIE: true,
     TEST_TV: true,
 
-    TEST_MULTI: {           // more advanced testing system that tests multiple at once
+    TEST_MULTI: {
         enabled: false || (process.argv[3] || "").includes("multi"),
         sources: [
-            // empty array (all) or array of source keys
             ...dfMultiSources
         ],
         tv: [{
@@ -53,7 +52,6 @@ dotenv.config({
     debug: CONFIG.DEBUG
 });
 
-// debug
 if (CONFIG.DEBUG && !process.argv.includes("all")) {
     const originalFetch = globalThis.fetch;
 

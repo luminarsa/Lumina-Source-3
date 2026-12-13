@@ -1,19 +1,81 @@
-import { fetchJson, getTmdbMetadata, resolveTmdbKey, USER_AGENT } from '../utils/helpers.js';
+import { fetchJson, formatStreamResult, getTmdbMetadata, resolveTmdbKey } from '../utils/helpers.js';
 
-const BASE_URL = 'https://www.streamlyfun.in';
+const BASE_URL = 'https://streamlyfun.nl';
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
 
 const HEADERS = {
-    'User-Agent': USER_AGENT,
+    'User-Agent': UA,
     Accept: '*/*',
     Referer: `${BASE_URL}/`,
-    Origin: BASE_URL,
 };
 
 const PLAYBACK_HEADERS = {
-    'User-Agent': USER_AGENT,
+    'User-Agent': UA,
     Referer: `${BASE_URL}/`,
     Origin: BASE_URL,
 };
+
+let cachedToken = null;
+let tokenPromise = null;
+
+async function getStreamToken(forceRefresh = false) {
+    const now = Date.now();
+    if (!forceRefresh && cachedToken && cachedToken.expiresAt - 60000 > now) {
+        return cachedToken.token;
+    }
+    if (!forceRefresh && tokenPromise) return tokenPromise;
+
+    tokenPromise = (async () => {
+        try {
+            const res = await fetch(`${BASE_URL}/api/stream/token`, {
+                headers: HEADERS,
+                signal: AbortSignal.timeout(8000),
+            });
+            if (!res.ok) return null;
+            const data = await res.json().catch(() => null);
+            if (!data?.token) return null;
+            const expiresIn = Number(data.expiresIn) || 600;
+            cachedToken = {
+                token: data.token,
+                expiresAt: Date.now() + expiresIn * 1000,
+            };
+            return cachedToken.token;
+        } catch {
+            return null;
+        } finally {
+            tokenPromise = null;
+        }
+    })();
+
+    return tokenPromise;
+}
+
+async function fetchResolveWithToken(basePath, timeoutMs = 12000) {
+    const buildUrl = tok => {
+        if (!tok) return `${BASE_URL}${basePath}`;
+        const sep = basePath.includes('?') ? '&' : '?';
+        return `${BASE_URL}${basePath}${sep}t=${encodeURIComponent(tok)}`;
+    };
+
+    const tok1 = await getStreamToken(false);
+    let res = await fetch(buildUrl(tok1), {
+        headers: HEADERS,
+        signal: AbortSignal.timeout(timeoutMs),
+    });
+
+    if (res.status === 401) {
+        const tok2 = await getStreamToken(true);
+        if (tok2 && tok2 !== tok1) {
+            res = await fetch(buildUrl(tok2), {
+                headers: HEADERS,
+                signal: AbortSignal.timeout(timeoutMs),
+            });
+        }
+    }
+
+    if (!res.ok) return null;
+    return await res.json().catch(() => null);
+}
 
 function resolveAbsoluteUrl(url) {
     if (!url || typeof url !== 'string') return '';
@@ -39,10 +101,13 @@ export async function getStream(args) {
     const audioPref = audio || 'sub';
 
     try {
-        const serversData = await fetchJson(`${BASE_URL}/api/stream/servers`, {
-            headers: HEADERS,
-            signal: AbortSignal.timeout(8000),
-        });
+        const [serversData] = await Promise.all([
+            fetchJson(`${BASE_URL}/api/stream/servers`, {
+                headers: HEADERS,
+                signal: AbortSignal.timeout(8000),
+            }),
+            getStreamToken(false),
+        ]);
 
         if (!serversData?.success) return null;
 
@@ -81,10 +146,7 @@ export async function getStream(args) {
                     server: serverId,
                     ...baseParams,
                 });
-                const data = await fetchJson(`${BASE_URL}/api/stream/resolve?${params.toString()}`, {
-                    headers: HEADERS,
-                    signal: AbortSignal.timeout(12000),
-                });
+                const data = await fetchResolveWithToken(`/api/stream/resolve?${params.toString()}`, 12000);
                 return { serverId, data };
             })
         );
@@ -132,11 +194,7 @@ export async function getStream(args) {
 
         if (!allUrls.length) return null;
 
-        return {
-            url: allUrls[0].url,
-            headers: allUrls[0].headers,
-            allUrls,
-        };
+        return formatStreamResult(allUrls);
     } catch {
         return null;
     }

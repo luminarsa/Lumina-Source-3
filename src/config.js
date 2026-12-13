@@ -1069,10 +1069,10 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         cdnHeaders: [{
-            pattern: /streamlyfun\.in|streamly-.*\.b-cdn\.net/i,
+            pattern: /streamlyfun\.nl|streamlyfun\.in|streamly-.*\.b-cdn\.net/i,
             headers: {
-                Referer: 'https://www.streamlyfun.in/',
-                Origin: 'https://www.streamlyfun.in',
+                Referer: 'https://streamlyfun.nl/',
+                Origin: 'https://streamlyfun.nl',
             },
         }],
     },
