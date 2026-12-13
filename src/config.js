@@ -1251,6 +1251,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'vidnext',
+        label: 'VidNext',
+        sourceFile: 'vidnext',
+        proxyParam: 'vn',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidnext\.pro|whoareyoucdn\.lol|layoutofnon\.lol/i,
+            headers: {
+                Referer: 'https://vidnext.pro/',
+                Origin: 'https://vidnext.pro',
+            },
+        }],
+    },
+
+    {
         key: 'vidrift',
         label: 'ViDrift',
         sourceFile: 'vidrift',
