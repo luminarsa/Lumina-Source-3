@@ -532,6 +532,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'hdplay4u',
+        label: 'HDPlay4u',
+        sourceFile: 'hdplay4u',
+        proxyParam: 'hp4u',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /hdplay4u\.tv|furiosamedia\.vip/i,
+            headers: {
+                Referer: 'https://hdplay4u.tv/',
+                Origin: 'https://hdplay4u.tv',
+            },
+        }],
+    },
+
+    {
         key: 'hicine',
         label: 'Hicine',
         sourceFile: 'hicine',
@@ -1208,6 +1226,24 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://vidly.pro/',
                 Origin: 'https://vidly.pro',
+            },
+        }],
+    },
+
+    {
+        key: 'vidrift',
+        label: 'ViDrift',
+        sourceFile: 'vidrift',
+        proxyParam: 'vdr',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidrift\.in|vidrift\.net/i,
+            headers: {
+                Referer: 'https://embed.vidrift.in/',
+                Origin: 'https://embed.vidrift.in',
             },
         }],
     },
