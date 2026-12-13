@@ -225,6 +225,26 @@ export const SOURCES = [
     },
 
     {
+        key: 'arc018',
+        label: 'Arc018',
+        sourceFile: 'arc018',
+        proxyParam: 'arc',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        dedicated: true,
+        skipProxy: true,
+        cdnHeaders: [{
+            pattern: /vmptp\.online|vmpx\.online|kaembed\.net|vidmoly\.me|arc018\.stream/i,
+            headers: {
+                Referer: 'https://kaembed.net/',
+                Origin: 'https://kaembed.net',
+            },
+        }],
+    },
+
+    {
         key: 'bikiniflix',
         label: 'BikiniFlix',
         sourceFile: 'bikiniflix',
