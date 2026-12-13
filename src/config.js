@@ -11,6 +11,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /02movie\.com/i,
+            headers: {
+                Referer: 'https://02movie.com/',
+                Origin: 'https://02movie.com',
+            },
+        }],
     },
 
     {
@@ -40,6 +47,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /4khdhub\.click|hubcloud\.mov|hubcloud\.cx/i,
+            headers: {
+                Referer: 'https://4khdhub.click/',
+                Origin: 'https://4khdhub.click',
+            },
+        }],
     },
 
     {
@@ -276,6 +290,13 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         dedicated: true,
+        cdnHeaders: [{
+            pattern: /hlowb\.com|hscow\.com/i,
+            headers: {
+                Referer: 'https://api.hlowb.com/',
+                Origin: 'https://api.hlowb.com',
+            },
+        }],
     },
 
     {
@@ -463,6 +484,13 @@ export const SOURCES = [
         jitter: 0,
         multiUrl: true,
         dedicated: true,
+        cdnHeaders: [{
+            pattern: /vmpx\.online|fsonline\.app/i,
+            headers: {
+                Referer: 'https://player.fsonline.app/',
+                Origin: 'https://player.fsonline.app',
+            },
+        }],
     },
 
     {
@@ -494,6 +522,13 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         dedicated: true,
+        cdnHeaders: [{
+            pattern: /hdhub\.thevolecitor\.qzz\.io/i,
+            headers: {
+                Referer: 'https://hdhub.thevolecitor.qzz.io/',
+                Origin: 'https://hdhub.thevolecitor.qzz.io',
+            },
+        }],
     },
 
     {
@@ -506,6 +541,13 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         dedicated: true,
+        cdnHeaders: [{
+            pattern: /hicine\.sbs|grekot\.workers\.dev|yolku\.workers\.dev|vcloud\.beer/i,
+            headers: {
+                Referer: 'https://api.hicine.sbs/',
+                Origin: 'https://api.hicine.sbs',
+            },
+        }],
     },
 
     {
@@ -572,6 +614,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         dedicated: true,
+        cdnHeaders: [{
+            pattern: /cdnvideo11\.shop|kisskh\.do/i,
+            headers: {
+                Referer: 'https://kisskh.do/',
+                Origin: 'https://kisskh.do',
+            },
+        }],
     },
 
     {
@@ -620,6 +669,13 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         dedicated: true,
+        cdnHeaders: [{
+            pattern: /cavagathens\.shop|lmscript\.xyz/i,
+            headers: {
+                Referer: 'https://lookmovie2.to/',
+                Origin: 'https://lookmovie2.to',
+            },
+        }],
     },
 
     {
@@ -635,6 +691,13 @@ export const SOURCES = [
         verifyHeaders: {
             'Accept-Language': 'en-US,en;q=0.9',
         },
+        cdnHeaders: [{
+            pattern: /cavagathens\.shop|lookmovie2\.to|lookmovie\.foundation/i,
+            headers: {
+                Referer: 'https://www.lookmovie2.to/',
+                Origin: 'https://www.lookmovie2.to',
+            },
+        }],
     },
 
     {
@@ -683,6 +746,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /movienerds\.online|planetaryodyssey\.xyz|fcxmb\.com/i,
+            headers: {
+                Referer: 'https://vidrock.net/',
+                Origin: 'https://vidrock.net',
+            },
+        }],
     },
 
     {
@@ -714,6 +784,13 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         dedicated: true,
+        cdnHeaders: [{
+            pattern: /mydriveku\.my\.id|mynimeku\.com/i,
+            headers: {
+                Referer: 'https://www.mynimeku.com/',
+                Origin: 'https://www.mynimeku.com',
+            },
+        }],
     },
 
     {
@@ -791,6 +868,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         dedicated: true,
+        cdnHeaders: [{
+            pattern: /purstream\.ad|finepulfe\.xyz/i,
+            headers: {
+                Referer: 'https://purstream.ad/',
+                Origin: 'https://purstream.ad',
+            },
+        }],
     },
 
     {
@@ -821,17 +905,31 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /rivestream\.app|corsflix\.net|hakunaymatata\.com|rousav\.tech/i,
+            headers: {
+                Referer: 'https://www.rivestream.app/',
+                Origin: 'https://www.rivestream.app',
+            },
+        }],
     },
 
     {
         key: 'showbox',
-        label: 'FEB', // while technically showbox.media, almost all providers call it feb
+        label: 'FEB',
         sourceFile: 'showbox',
         proxyParam: 'sbx',
         timeout: 30000,
         jitter: 500,
         retries: 1,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /febbox\.com|showbox\.media|shegu\.net/i,
+            headers: {
+                Referer: 'https://www.febbox.com/',
+                Origin: 'https://www.febbox.com',
+            },
+        }],
     },
 
     {
@@ -879,6 +977,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /subsl\.top|fbcdn\.net|trycloudflare\.com/i,
+            headers: {
+                Referer: 'https://subsl.top/',
+                Origin: 'https://subsl.top',
+            },
+        }],
     },
 
     {
@@ -927,6 +1032,13 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         dedicated: true,
+        cdnHeaders: [{
+            pattern: /tattooin\.ru/i,
+            headers: {
+                Referer: 'https://tattooin.ru/',
+                Origin: 'https://tattooin.ru',
+            },
+        }],
     },
 
     {
@@ -957,6 +1069,12 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         cdnHeaders: [{
+            pattern: /thugtv\.st/i,
+            headers: {
+                Referer: 'https://thugtv.st/',
+                Origin: 'https://thugtv.st',
+            },
+        }, {
             pattern: /thugtv\.online|fcxmb\.com|hscow\.com/i,
             headers: {
                 Referer: 'https://thugtv.online/',
@@ -974,6 +1092,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /todaytvseries1\.com/i,
+            headers: {
+                Referer: 'https://www.todaytvseries1.com/',
+                Origin: 'https://www.todaytvseries1.com',
+            },
+        }],
     },
 
     {
@@ -1041,6 +1166,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vaplayer\.ru|streamimdb\.ru|nextgencloudfabric\.com|stellarconductornexus\.com|naturalwoodfinishes\.space|marshlandbirds\.space/i,
+            headers: {
+                Referer: 'https://stellarconductornexus.com/',
+                Origin: 'https://stellarconductornexus.com',
+            },
+        }],
     },
 
     {
@@ -1053,6 +1185,13 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         dedicated: true,
+        cdnHeaders: [{
+            pattern: /vidlink\.pro|hakunaymatata\.com|fzmovies\.cms/i,
+            headers: {
+                Referer: 'https://vidlink.pro/',
+                Origin: 'https://vidlink.pro',
+            },
+        }],
     },
 
     {
@@ -1082,6 +1221,31 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vidsrc\.mov|vidsrc\.sh|stellarconductornexus\.com|naturalwoodfinishes\.space|marshlandbirds\.space|simplewaysimproveindoorairquality\.space/i,
+            headers: {
+                Referer: 'https://stellarconductornexus.com/',
+                Origin: 'https://stellarconductornexus.com',
+            },
+        }],
+    },
+
+    {
+        key: 'vidup',
+        label: 'VidUp',
+        sourceFile: 'vidup',
+        proxyParam: 'vu',
+        timeout: 35000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /goldenkite\.top|vidup\.to/i,
+            headers: {
+                Referer: 'https://vidup.to/',
+                Origin: 'https://vidup.to',
+            },
+        }],
     },
 
     {
@@ -1118,6 +1282,13 @@ export const SOURCES = [
             Referer: 'https://player.vidzee.wtf',
             Origin: 'https://player.vidzee.wtf',
         },
+        cdnHeaders: [{
+            pattern: /vidzee\.wtf/i,
+            headers: {
+                Referer: 'https://player.vidzee.wtf/',
+                Origin: 'https://player.vidzee.wtf',
+            },
+        }],
     },
 
     {
@@ -1129,6 +1300,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /mountainviewfinance\.cfd|vidout\.pages\.dev/i,
+            headers: {
+                Referer: 'https://vidout.pages.dev/',
+                Origin: 'https://vidout.pages.dev',
+            },
+        }],
     },
 
     {
@@ -1140,6 +1318,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /tamthai\.de|cdnvideo11\.shop/i,
+            headers: {
+                Referer: 'https://yastream.tamthai.de/',
+                Origin: 'https://yastream.tamthai.de',
+            },
+        }],
     },
 
     {
@@ -1151,6 +1336,13 @@ export const SOURCES = [
         jitter: 500,
         retries: 1,
         multiUrl: true,
+        cdnHeaders: [{
+            pattern: /xpass\.top|1x2\.space|shegu\.net|p1m\.workers\.dev|p6l\.workers\.dev/i,
+            headers: {
+                Referer: 'https://play.xpass.top/',
+                Origin: 'https://play.xpass.top',
+            },
+        }],
     },
 
 ];

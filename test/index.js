@@ -17,12 +17,12 @@ let CONFIG = {
     TV_ID: "37854",               // TV TMDB ID to test, for anime I recommend using a random ID like 37854
     TV_SEASON: "1",              // TV Season to test
     TV_EPISODE: "1",             // TV Episode to test
-    STREAM_SOURCE: process.argv[2] || "",    // Source key to test
+    STREAM_SOURCE: process.argv[2] || "xpass",    // Source key to test
 
     TEST_SUBTITLE: false,
     TEST_DOWNLOAD: false,
     TEST_MOVIE: true,
-    TEST_TV: true,
+    TEST_TV: false,
 
     TEST_MULTI: {           // more advanced testing system that tests multiple at once
         enabled: false || (process.argv[3] || "").includes("multi"),
