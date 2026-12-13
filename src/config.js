@@ -1447,6 +1447,7 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
+        dedicated: true,
         cdnHeaders: [
             {
                 pattern: /ployan\.me/i,
