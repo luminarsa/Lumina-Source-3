@@ -1044,24 +1044,6 @@ export const SOURCES = [
     },
 
     {
-        key: 'subzero',
-        label: 'SubZero',
-        sourceFile: 'subzero',
-        proxyParam: 'sz',
-        timeout: 25000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /subzero\.pw|shegu\.net/i,
-            headers: {
-                Referer: 'https://subzero.pw/',
-                Origin: 'https://subzero.pw',
-            },
-        }],
-    },
-
-    {
         key: 'taroflix',
         label: 'TaroFlix',
         sourceFile: 'taroflix',
@@ -1355,24 +1337,6 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://stellarconductornexus.com/',
                 Origin: 'https://stellarconductornexus.com',
-            },
-        }],
-    },
-
-    {
-        key: 'vidup',
-        label: 'VidUp',
-        sourceFile: 'vidup',
-        proxyParam: 'vu',
-        timeout: 35000,
-        jitter: 500,
-        retries: 1,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /goldenkite\.top|vidup\.to/i,
-            headers: {
-                Referer: 'https://vidup.to/',
-                Origin: 'https://vidup.to',
             },
         }],
     },
