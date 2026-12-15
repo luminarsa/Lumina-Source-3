@@ -1196,6 +1196,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'tungtube',
+        label: 'TungTube',
+        sourceFile: 'tungtube',
+        proxyParam: 'tng',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /tung\.download/i,
+            headers: {
+                Referer: 'https://media.tung.download/',
+                Origin: 'https://media.tung.download',
+            },
+        }],
+    },
+
+    {
         key: 'vegamovies',
         label: 'Vegamovies',
         sourceFile: 'vegamovies',
@@ -1210,6 +1228,24 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://vegamovies.com/',
                 Origin: 'https://vegamovies.com',
+            },
+        }],
+    },
+
+    {
+        key: 'vegaplay',
+        label: 'VegaPlay',
+        sourceFile: 'vegaplay',
+        proxyParam: 'vgp',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /vegaplay\.im/i,
+            headers: {
+                Referer: 'https://vegaplay.im/',
+                Origin: 'https://vegaplay.im',
             },
         }],
     },
