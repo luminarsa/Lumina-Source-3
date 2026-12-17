@@ -615,12 +615,11 @@ export const SOURCES = [
         jitter: 500,
         retries: 2,
         multiUrl: true,
-        dedicated: true,
         cdnHeaders: [{
-            pattern: /krussdomi\.com/i,
+            pattern: /blogger\.com|googlevideo\.com|kickassanime\.com\.es/i,
             headers: {
-                Referer: 'https://kaa.lt/',
-                Origin: 'https://kaa.lt',
+                Referer: 'https://www.blogger.com/',
+                Origin: 'https://www.blogger.com',
             },
         }],
     },
@@ -949,24 +948,6 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://flixcloud.cc/',
                 Origin: 'https://flixcloud.cc',
-            },
-        }],
-    },
-
-    {
-        key: 'rivestream',
-        label: 'RiveStream',
-        sourceFile: 'rivestream',
-        proxyParam: 'rs',
-        timeout: 30000,
-        jitter: 500,
-        retries: 2,
-        multiUrl: true,
-        cdnHeaders: [{
-            pattern: /rivestream\.app|corsflix\.net|hakunaymatata\.com|rousav\.tech/i,
-            headers: {
-                Referer: 'https://www.rivestream.app/',
-                Origin: 'https://www.rivestream.app',
             },
         }],
     },

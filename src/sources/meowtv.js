@@ -11,11 +11,10 @@ const HEADERS = {
 };
 
 const SERVERS = [
-    { id: 'acme', label: 'Acme' },
+    { id: 'peak', label: 'Peak' },
     { id: 'dcloud', label: 'Dcloud' },
+    { id: 'acme', label: 'Acme' },
     { id: 'tik', label: 'TCloud' },
-    { id: 'ipcloud', label: 'IPcloud' },
-    { id: 'turkce', label: 'Türkçe', movieOnly: true },
     { id: 'hindi', label: 'Hindi' },
     { id: 'english', label: 'English' },
 ];
