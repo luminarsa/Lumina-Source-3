@@ -374,6 +374,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'cinevu',
+        label: 'Cinevu',
+        sourceFile: 'cinevu',
+        proxyParam: 'cv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /cinevu\.icu|weathered-hat-07f9\.workers\.dev|movisu\.app/i,
+            headers: {
+                Referer: 'https://movisu.app/',
+                Origin: 'https://movisu.app',
+            },
+        }],
+    },
+
+    {
         key: 'cinezo',
         label: 'Cinezo',
         sourceFile: 'cinezo',
