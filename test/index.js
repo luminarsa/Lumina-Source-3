@@ -1,8 +1,3 @@
-// usage: npm test -- [sourceKey?] [multi?]
-// example: npm test -- all multi
-// example: npm test -- pengu
-// Configure the variables below to customize your testing environment
-
 import fs from "fs";
 import path from "path";
 import VylaSDK from "../src/sdk.js";
@@ -42,8 +37,8 @@ let CONFIG = {
     },
 
     EXTRA_SDK_PARAMS: {
-        // from pengu.uk:
-        // penguManifest: ""
+        fromPenguUK: false,
+        penguManifest: "",
         flareSolverrUrl: "http://192.168.1.152:8191/v1",
     }
 };
@@ -260,7 +255,6 @@ if (CONFIG.TEST_MULTI.enabled) {
     console.log(`Movies: ${CONFIG.TEST_MULTI.movies.length > 0 ? CONFIG.TEST_MULTI.movies.join(", ") : "None"}`);
     console.log(`TV Shows: ${CONFIG.TEST_MULTI.tv.length > 0 ? CONFIG.TEST_MULTI.tv.map(tv => `${tv.id} (S${tv.season}E${tv.episode})`).join(", ") : "None"}`);
 
-    // decide whether a getStream result counts as "working"
     const hasStream = (res) => {
         if (!res) return false;
         if (Array.isArray(res.allUrls)) return res.allUrls.length > 0;
@@ -272,7 +266,6 @@ if (CONFIG.TEST_MULTI.enabled) {
         ? CONFIG.TEST_MULTI.sources
         : sdk.getSources(true).map(s => s.key);
 
-    // build the ordered list of things to try - movies first then TV episodes
     const targets = [
         ...CONFIG.TEST_MULTI.movies.map(id => ({
             type: "movie",
@@ -312,7 +305,7 @@ if (CONFIG.TEST_MULTI.enabled) {
                             attempts
                         };
                         console.log(`[PASS] ${sourceKey} via ${target.label} (${Date.now() - start}ms)`);
-                        break; // stop testing remaining movies/episodes for this source
+                        break;
                     }
                 } catch (err) {
                     attempts.push({ target: target.label, ok: false, ms: Date.now() - t0, error: err.message });

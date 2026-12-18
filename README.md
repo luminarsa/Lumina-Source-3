@@ -35,14 +35,12 @@ yarn add @vyla-entertainment/sdk
 import 'dotenv/config';
 import VylaSDK from '@vyla-entertainment/sdk';
 
-// Initialize the SDK with an optional TMDB API key
 const sdk = new VylaSDK({
   tmdbApiKey: process.env.TMDB_API_KEY
 });
 
-// 1. Resolve a movie stream
 try {
-  const movieStream = await sdk.getStream('vidlink', 155); // The Dark Knight (TMDB 155)
+  const movieStream = await sdk.getStream('vidlink', 155);
   console.log('Stream Candidate URL:', movieStream.url);
   console.log('All candidate streams:', movieStream.allUrls);
   console.log('Required request headers:', movieStream.headers);
@@ -50,15 +48,13 @@ try {
   console.error('Movie stream resolution failed:', err.message);
 }
 
-// 2. Resolve a TV show episode
 try {
-  const tvStream = await sdk.getStream('vixsrc', 1396, 1, 1); // Breaking Bad S01E01
+  const tvStream = await sdk.getStream('vixsrc', 1396, 1, 1);
   console.log('TV Episode stream URL:', tvStream.url);
 } catch (err) {
   console.error('TV stream resolution failed:', err.message);
 }
 
-// 3. Fetch subtitle tracks
 const subtitles = await sdk.getSubtitles(155);
 console.log(`Found ${subtitles.length} subtitle tracks:`, subtitles.map(s => s.language));
 ```
@@ -94,7 +90,6 @@ We welcome community contributions for new streaming providers! To author a scra
 2. Create a new provider module in `src/sources/mysource.js` implementing:
    ```javascript
    export default async function mysource(tmdbId, season, episode) {
-     // Fetch and parse upstream stream candidates
      return {
        url: 'https://...',
        allUrls: ['https://...'],

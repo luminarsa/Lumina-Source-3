@@ -1,5 +1,3 @@
-// we all need a shoulder to cry on
-
 export const SOURCES = [
 
     {
@@ -917,6 +915,24 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://netplayz.icu/',
                 Origin: 'https://netplayz.icu',
+            },
+        }],
+    },
+
+    {
+        key: 'nflixtv',
+        label: 'NFlix',
+        sourceFile: 'nflixtv',
+        proxyParam: 'nf',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /nflixtv\.cc|gcdn\.(?:jsdzf|vkwzd)\.ltd|hakunaymatata\.com|herewego24\.com|urbanmesa\.top/i,
+            headers: {
+                Referer: 'https://nflixtv.cc/',
+                Origin: 'https://nflixtv.cc',
             },
         }],
     },
