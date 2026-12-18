@@ -643,6 +643,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'kidekhbohd',
+        label: 'KiDekhboHD',
+        sourceFile: 'kidekhbohd',
+        proxyParam: 'kd',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /kidekhbohd\.me/i,
+            headers: {
+                Referer: 'https://kidekhbohd.me/',
+                Origin: 'https://kidekhbohd.me',
+            },
+        }],
+    },
+
+    {
         key: 'hyper',
         label: 'Hyper',
         sourceFile: 'hyper',
