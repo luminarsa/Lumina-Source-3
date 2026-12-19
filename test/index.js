@@ -17,7 +17,7 @@ let CONFIG = {
     TEST_SUBTITLE: false,
     TEST_DOWNLOAD: false,
     TEST_MOVIE: true,
-    TEST_TV: false,
+    TEST_TV: true,
 
     TEST_MULTI: {
         enabled: false || (process.argv[3] || "").includes("multi"),
