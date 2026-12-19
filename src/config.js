@@ -248,12 +248,11 @@ export const SOURCES = [
         key: 'bikiniflix',
         label: 'BikiniFlix',
         sourceFile: 'bikiniflix',
-        proxyParam: 'bkf',
+        proxyParam: 'bfx',
         timeout: 25000,
         jitter: 500,
         retries: 2,
-        multiUrl: false,
-        dedicated: true,
+        multiUrl: true,
         cdnHeaders: [{
             pattern: /bikiniflix\.xyz/i,
             headers: {
