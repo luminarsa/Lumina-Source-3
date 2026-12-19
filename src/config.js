@@ -532,6 +532,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'fsplus',
+        label: 'FSPlus',
+        sourceFile: 'fsplus',
+        proxyParam: 'fs',
+        timeout: 30000,
+        jitter: 500,
+        retries: 1,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /fs\.plus\.net\.bd/i,
+            headers: {
+                Referer: 'https://fs.plus.net.bd/',
+                Origin: 'https://fs.plus.net.bd',
+            },
+        }],
+    },
+
+    {
         key: 'fusionmovies',
         label: 'FusionMovies',
         sourceFile: 'fusionmovies',
