@@ -1450,6 +1450,23 @@ export const SOURCES = [
     },
 
     {
+        key: 'watchly',
+        label: 'Watchly',
+        sourceFile: 'watchly',
+        proxyParam: 'wt',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /bittersweet\.st|watchly\.bz/i,
+            headers: {
+                Referer: 'https://watchly.bz/',
+            },
+        }],
+    },
+
+    {
         key: 'watchout',
         label: 'Watchout',
         sourceFile: 'watchout',
