@@ -150,6 +150,25 @@ export const SOURCES = [
     },
 
     {
+        key: 'anixo',
+        label: 'Anixo',
+        sourceFile: 'anixo',
+        proxyParam: 'anx',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /anixo\.buzz/i,
+            headers: {
+                Referer: 'https://anixo.buzz/',
+                Origin: 'https://anixo.buzz',
+            },
+        }],
+    },
+
+    {
         key: 'anizone',
         label: 'AniZone',
         sourceFile: 'anizone',
@@ -1310,6 +1329,25 @@ export const SOURCES = [
             headers: {
                 Referer: 'https://stellarconductornexus.com/',
                 Origin: 'https://stellarconductornexus.com',
+            },
+        }],
+    },
+
+    {
+        key: 'vidcloud',
+        label: 'VidCloud',
+        sourceFile: 'vidcloud',
+        proxyParam: 'vcl',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: false,
+        dedicated: true,
+        cdnHeaders: [{
+            pattern: /vidcloud\.sbs/i,
+            headers: {
+                Referer: 'https://vidcloud.sbs/',
+                Origin: 'https://vidcloud.sbs',
             },
         }],
     },
