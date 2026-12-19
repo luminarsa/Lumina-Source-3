@@ -1,3 +1,5 @@
+// jolene :(
+
 export const SOURCES = [
 
     {
@@ -605,6 +607,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'hingetv',
+        label: 'HingeTV',
+        sourceFile: 'hingetv',
+        proxyParam: 'htv',
+        timeout: 25000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /hingetv\.fun|yapgrid\.com|embedwave\.cc/i,
+            headers: {
+                Referer: 'https://hingetv.fun/',
+                Origin: 'https://hingetv.fun',
+            },
+        }],
+    },
+
+    {
         key: 'hexa',
         label: 'Hexa',
         sourceFile: 'hexa',
@@ -1141,16 +1161,10 @@ export const SOURCES = [
         retries: 2,
         multiUrl: true,
         cdnHeaders: [{
-            pattern: /thugtv\.st/i,
+            pattern: /thugtv\.st|thugtv\.online|thugtvrelay\.icu|thugworker\.workers\.dev|hscow\.com|fcxmb\.com/i,
             headers: {
                 Referer: 'https://thugtv.st/',
                 Origin: 'https://thugtv.st',
-            },
-        }, {
-            pattern: /thugtv\.online|fcxmb\.com|hscow\.com/i,
-            headers: {
-                Referer: 'https://thugtv.online/',
-                Origin: 'https://thugtv.online',
             },
         }],
     },
