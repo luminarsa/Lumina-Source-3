@@ -33,12 +33,12 @@ function sendJson(res, status, payload) {
 
 function authorized(req) {
     if (!API_KEY) return true; // Set API_KEY in Render before exposing this service.
-    const bearer = req.headers.authorization?.replace(/^Bearer\\s+/i, '');
+    const bearer = req.headers.authorization?.replace(/^Bearer\s+/i, '');
     return bearer === API_KEY || req.headers['x-api-key'] === API_KEY;
 }
 
 function positiveInteger(value, name) {
-    if (!/^\\d+$/.test(String(value || ''))) {
+    if (!/^\d+$/.test(String(value || ''))) {
         const error = new Error(`${name} must be a positive integer`);
         error.status = 400;
         throw error;
@@ -52,7 +52,7 @@ function positiveInteger(value, name) {
     return parsed;
 }
 
-function withTimeout(promise, timeoutMs, sourceKey) {
+function withTimeout(promise, timeoutMs) {
     let timer;
     const timeout = new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error(`Source timed out after ${timeoutMs}ms`)), timeoutMs);
@@ -73,7 +73,6 @@ async function resolveBulkSource(source, tmdbId, season, episode, clientIP) {
         const stream = await withTimeout(
             sdk.getStream(source.key, tmdbId, season, episode, clientIP),
             BULK_TIMEOUT_MS,
-            source.key
         );
         const streams = toStreamList(stream);
         if (!streams.length) {
@@ -136,7 +135,7 @@ async function resolveBulk(sources, tmdbId, season, episode, clientIP) {
 
 async function handle(req, res) {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-    const pathname = url.pathname.replace(/\\/+$/, '') || '/';
+    const pathname = url.pathname.replace(/\/+$/, '') || '/';
 
     if (req.method === 'GET' && (pathname === '/health' || pathname === '/')) {
         return sendJson(res, 200, {
@@ -165,10 +164,10 @@ async function handle(req, res) {
         return sendJson(res, 200, { count: sources.length, sources });
     }
 
-    const movieMatch = pathname.match(/^\\/api\\/v1\\/stream\\/movie\\/(\\d+)$/);
-    const tvMatch = pathname.match(/^\\/api\\/v1\\/stream\\/tv\\/(\\d+)\\/(\\d+)\\/(\\d+)$/);
-    const bulkMovieMatch = pathname.match(/^\\/api\\/v1\\/streams\\/movie\\/(\\d+)$/);
-    const bulkTvMatch = pathname.match(/^\\/api\\/v1\\/streams\\/tv\\/(\\d+)\\/(\\d+)\\/(\\d+)$/);
+    const movieMatch = pathname.match(/^\/api\/v1\/stream\/movie\/(\d+)$/);
+    const tvMatch = pathname.match(/^\/api\/v1\/stream\/tv\/(\d+)\/(\d+)\/(\d+)$/);
+    const bulkMovieMatch = pathname.match(/^\/api\/v1\/streams\/movie\/(\d+)$/);
+    const bulkTvMatch = pathname.match(/^\/api\/v1\/streams\/tv\/(\d+)\/(\d+)\/(\d+)$/);
 
     if (!movieMatch && !tvMatch && !bulkMovieMatch && !bulkTvMatch) {
         return sendJson(res, 404, {
