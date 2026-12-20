@@ -171,7 +171,7 @@ Event sequence:
 - `complete`: final resolver success/failure totals and unique candidate URL count.
 - `stream_error`: request-level streaming error.
 
-The `resolver_result payload's `result` field` object uses the same per-resolver fields as the existing bulk response's `results[]` entries. Results arrive in completion order, not configured-source order. The final legacy bulk JSON response remains in its original configured-source order.
+The `The `resolver_result` event payload's `result` field uses the same per-resolver fields as the existing bulk response's `results[]` entries. Results arrive in completion order, not configured-source order. The final legacy bulk JSON response remains in its original configured-source order.
 
 Authentication is unchanged. When `API_KEY` is configured, use `Authorization: Bearer <API_KEY>` or `x-api-key`. Browser clients should use `fetch()` with a streaming response reader when they need to attach an authorization header; the native `EventSource` API does not support custom request headers.
 
@@ -196,7 +196,7 @@ while (true) {
   if (done) break;
   buffer += decoder.decode(value, { stream: true });
 
-  const frames = buffer.split('\\n\\n');
+  const frames = buffer.split('\n\n');
   buffer = frames.pop() || '';
 
   for (const frame of frames) {
