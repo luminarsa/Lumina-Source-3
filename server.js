@@ -1,5 +1,7 @@
 import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
 import VylaSDK from './src/sdk.js';
+import { runConcurrent } from './src/concurrent.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.API_KEY || '';
@@ -104,26 +106,21 @@ async function resolveBulkSource(source, tmdbId, season, episode, clientIP) {
     }
 }
 
-async function resolveBulk(sources, tmdbId, season, episode, clientIP) {
-    const results = new Array(sources.length);
-    let nextIndex = 0;
+async function resolveBulk(sources, tmdbId, season, episode, clientIP, options = {}) {
+    const { results } = await runConcurrent(
+        sources,
+        source => resolveBulkSource(source, tmdbId, season, episode, clientIP),
+        {
+            concurrency: BULK_CONCURRENCY,
+            onResult: options.onResult,
+            shouldContinue: options.shouldContinue,
+        },
+    );
 
-    async function worker() {
-        while (true) {
-            const index = nextIndex++;
-            if (index >= sources.length) return;
-            results[index] = await resolveBulkSource(
-                sources[index], tmdbId, season, episode, clientIP
-            );
-        }
-    }
-
-    const workerCount = Math.min(BULK_CONCURRENCY, sources.length);
-    await Promise.all(Array.from({ length: workerCount }, () => worker()));
-
-    const successfulSources = results.filter(item => item.success).length;
+    const completedResults = results.filter(Boolean);
+    const successfulSources = completedResults.filter(item => item.success).length;
     const uniqueStreamUrls = new Set(
-        results.flatMap(item => item.streams.map(candidate => candidate?.url).filter(Boolean))
+        completedResults.flatMap(item => item.streams.map(candidate => candidate?.url).filter(Boolean))
     );
     return {
         success: successfulSources > 0,
@@ -133,8 +130,124 @@ async function resolveBulk(sources, tmdbId, season, episode, clientIP) {
         successfulSources,
         failedSources: results.length - successfulSources,
         uniqueStreamCount: uniqueStreamUrls.size,
-        results,
+        results: completedResults,
     };
+}
+
+async function writeSseEvent(res, event, payload) {
+    if (res.destroyed || res.writableEnded) return false;
+    const frame = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
+    if (res.write(frame)) return true;
+
+    await new Promise(resolve => {
+        const cleanup = () => {
+            res.off('drain', onDrain);
+            res.off('close', onClose);
+            res.off('error', onClose);
+        };
+        const onDrain = () => {
+            cleanup();
+            resolve();
+        };
+        const onClose = () => {
+            cleanup();
+            resolve();
+        };
+        res.once('drain', onDrain);
+        res.once('close', onClose);
+        res.once('error', onClose);
+    });
+
+    return !res.destroyed && !res.writableEnded;
+}
+
+async function streamBulk(req, res, sources, tmdbId, season, episode, clientIP) {
+    const requestId = randomUUID();
+    let clientConnected = true;
+    res.once('close', () => {
+        clientConnected = false;
+    });
+
+    res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-store, no-transform',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no',
+    });
+    res.flushHeaders?.();
+
+    const heartbeat = setInterval(() => {
+        if (clientConnected && !res.destroyed && !res.writableEnded) {
+            res.write(': keep-alive\n\n');
+        }
+    }, 15000);
+    heartbeat.unref?.();
+
+    try {
+        const started = await writeSseEvent(res, 'request_started', {
+            requestId,
+            provider: 'vyla-sdk',
+            tmdbId,
+            ...(season !== null ? { season, episode } : {}),
+            totalResolvers: sources.length,
+            concurrency: BULK_CONCURRENCY,
+        });
+        if (!started) {
+            clientConnected = false;
+            return;
+        }
+
+        const payload = await resolveBulk(
+            sources,
+            tmdbId,
+            season,
+            episode,
+            clientIP,
+            {
+                shouldContinue: () => clientConnected,
+                onResult: async (result, progress) => {
+                    const event = await writeSseEvent(res, 'resolver_result', {
+                        requestId,
+                        provider: 'vyla-sdk',
+                        resolverId: result.source,
+                        sequence: progress.completed,
+                        completedResolvers: progress.completed,
+                        totalResolvers: progress.total,
+                        result,
+                    });
+                    if (!event) clientConnected = false;
+                },
+            },
+        );
+
+        if (!clientConnected || res.destroyed || res.writableEnded) return;
+
+        await writeSseEvent(res, 'complete', {
+            requestId,
+            provider: 'vyla-sdk',
+            tmdbId,
+            ...(season !== null ? { season, episode } : {}),
+            totalResolvers: payload.totalSources,
+            completedResolvers: payload.results.length,
+            successfulResolvers: payload.successfulSources,
+            failedResolvers: payload.failedSources,
+            uniqueStreamCount: payload.uniqueStreamCount,
+            success: payload.success,
+        });
+        if (clientConnected && !res.destroyed && !res.writableEnded) res.end();
+    } catch (error) {
+        console.error('[stream-error]', error);
+        if (clientConnected && !res.destroyed && !res.writableEnded) {
+            await writeSseEvent(res, 'stream_error', {
+                requestId,
+                provider: 'vyla-sdk',
+                error: error.message || 'Incremental source resolution failed',
+            });
+            res.end();
+        }
+    } finally {
+        clearInterval(heartbeat);
+    }
 }
 
 async function handle(req, res) {
@@ -172,8 +285,10 @@ async function handle(req, res) {
     const tvMatch = pathname.match(/^\/api\/v1\/stream\/tv\/(\d+)\/(\d+)\/(\d+)$/);
     const bulkMovieMatch = pathname.match(/^\/api\/v1\/streams\/movie\/(\d+)$/);
     const bulkTvMatch = pathname.match(/^\/api\/v1\/streams\/tv\/(\d+)\/(\d+)\/(\d+)$/);
+    const streamMovieMatch = pathname.match(/^\/api\/v1\/streams\/movie\/(\d+)\/events$/);
+    const streamTvMatch = pathname.match(/^\/api\/v1\/streams\/tv\/(\d+)\/(\d+)\/(\d+)\/events$/);
 
-    if (!movieMatch && !tvMatch && !bulkMovieMatch && !bulkTvMatch) {
+    if (!movieMatch && !tvMatch && !bulkMovieMatch && !bulkTvMatch && !streamMovieMatch && !streamTvMatch) {
         return sendJson(res, 404, {
             error: 'Route not found',
             routes: [
@@ -183,17 +298,20 @@ async function handle(req, res) {
                 'GET /api/v1/stream/tv/:tmdbId/:season/:episode?source=:sourceKey',
                 'GET /api/v1/streams/movie/:tmdbId',
                 'GET /api/v1/streams/tv/:tmdbId/:season/:episode',
+                'GET /api/v1/streams/movie/:tmdbId/events (incremental SSE)',
+                'GET /api/v1/streams/tv/:tmdbId/:season/:episode/events (incremental SSE)',
             ],
         });
     }
 
-    const match = movieMatch || tvMatch || bulkMovieMatch || bulkTvMatch;
+    const match = movieMatch || tvMatch || bulkMovieMatch || bulkTvMatch || streamMovieMatch || streamTvMatch;
     const tmdbId = positiveInteger(match[1], 'tmdbId');
-    const season = (tvMatch || bulkTvMatch) ? positiveInteger(match[2], 'season') : null;
-    const episode = (tvMatch || bulkTvMatch) ? positiveInteger(match[3], 'episode') : null;
+    const isTvRequest = Boolean(tvMatch || bulkTvMatch || streamTvMatch);
+    const season = isTvRequest ? positiveInteger(match[2], 'season') : null;
+    const episode = isTvRequest ? positiveInteger(match[3], 'episode') : null;
     const clientIP = req.socket.remoteAddress || null;
 
-    if (bulkMovieMatch || bulkTvMatch) {
+    if (bulkMovieMatch || bulkTvMatch || streamMovieMatch || streamTvMatch) {
         // The SDK's enabled-source list is the complete bulk source pool.
         // With no "sources" query parameter, resolve every enabled source.
         // If specific keys are requested, they must exist and be enabled in the SDK.
@@ -222,6 +340,10 @@ async function handle(req, res) {
             return sendJson(res, 400, {
                 error: 'The SDK has no enabled sources available for bulk resolution',
             });
+        }
+
+        if (streamMovieMatch || streamTvMatch) {
+            return streamBulk(req, res, sources, tmdbId, season, episode, clientIP);
         }
 
         const payload = await resolveBulk(sources, tmdbId, season, episode, clientIP);
