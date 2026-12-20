@@ -3,14 +3,8 @@ import VylaSDK from './src/sdk.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.API_KEY || '';
-// Only put providers here when you have permission to test/use them.
-// Default is Cinezo; add other authorized source keys as a comma-separated list.
-const BULK_ALLOWED_SOURCES = new Set(
-    (process.env.BULK_ALLOWED_SOURCES || 'cinezo')
-        .split(',')
-        .map(value => value.trim().toLowerCase())
-        .filter(Boolean)
-);
+// Bulk resolution automatically includes every enabled source exposed by the SDK.
+// Disabled sources remain excluded. No BULK_ALLOWED_SOURCES environment variable is needed.
 function boundedInteger(value, fallback, min, max) {
     const parsed = Number(value);
     if (!Number.isFinite(parsed)) return fallback;
@@ -169,7 +163,7 @@ async function handle(req, res) {
             label: source.label,
             disabled: Boolean(source.disabled),
             dedicated: Boolean(source.dedicated),
-            bulkAllowed: BULK_ALLOWED_SOURCES.has(source.key.toLowerCase()),
+            bulkAllowed: !Boolean(source.disabled),
         }));
         return sendJson(res, 200, { count: sources.length, sources });
     }
@@ -200,29 +194,33 @@ async function handle(req, res) {
     const clientIP = req.socket.remoteAddress || null;
 
     if (bulkMovieMatch || bulkTvMatch) {
-        const requested = url.searchParams.get('sources');
-        const requestedKeys = requested
-            ? requested.split(',').map(value => value.trim().toLowerCase()).filter(Boolean)
-            : [...BULK_ALLOWED_SOURCES];
-
-        const notAllowed = requestedKeys.filter(key => !BULK_ALLOWED_SOURCES.has(key));
-        if (notAllowed.length) {
-            return sendJson(res, 403, {
-                error: 'One or more requested sources are not enabled for bulk resolution',
-                notAllowed,
-                hint: 'Add authorized provider keys to BULK_ALLOWED_SOURCES in the Render environment.',
-            });
-        }
-
-        const uniqueKeys = [...new Set(requestedKeys)];
+        // The SDK's enabled-source list is the complete bulk source pool.
+        // With no "sources" query parameter, resolve every enabled source.
+        // If specific keys are requested, they must exist and be enabled in the SDK.
         const availableSources = sdk.getSources(true);
         const sourceMap = new Map(availableSources.map(source => [source.key.toLowerCase(), source]));
-        const sources = uniqueKeys.map(key => sourceMap.get(key)).filter(Boolean);
+        const requested = url.searchParams.get('sources');
+        const uniqueKeys = requested
+            ? [...new Set(requested.split(',').map(value => value.trim().toLowerCase()).filter(Boolean))]
+            : null;
+
+        if (uniqueKeys) {
+            const unavailable = uniqueKeys.filter(key => !sourceMap.has(key));
+            if (unavailable.length) {
+                return sendJson(res, 400, {
+                    error: 'One or more requested sources do not exist or are disabled',
+                    unavailable,
+                });
+            }
+        }
+
+        const sources = uniqueKeys
+            ? uniqueKeys.map(key => sourceMap.get(key))
+            : availableSources;
 
         if (!sources.length) {
             return sendJson(res, 400, {
-                error: 'No enabled, authorized sources selected for bulk resolution',
-                allowedSources: [...BULK_ALLOWED_SOURCES],
+                error: 'The SDK has no enabled sources available for bulk resolution',
             });
         }
 
