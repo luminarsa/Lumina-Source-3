@@ -153,3 +153,61 @@ The SDK normalizes candidate arrays returned as `allUrls`, `streams`, or `source
 ## License
 
 Licensed under the **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)** license.
+
+
+## Incremental Bulk Resolution (SSE)
+
+The self-hosted Lumina Source server keeps its existing JSON endpoints unchanged and also exposes incremental Server-Sent Events (SSE) endpoints:
+
+- `GET /api/v1/streams/movie/:tmdbId/events`
+- `GET /api/v1/streams/tv/:tmdbId/:season/:episode/events`
+
+These endpoints resolve the same enabled source pool as the existing bulk endpoints, using the same `BULK_CONCURRENCY` and `BULK_TIMEOUT_MS` settings. Each resolver result is emitted as soon as that resolver finishes; the stream does not wait for every resolver before delivering the first result.
+
+Event sequence:
+
+- `request_started`: request ID, title/episode identifiers, resolver count and concurrency.
+- `resolver_result`: one resolver's existing result object, including its success/error state and stream candidates, plus progress counters.
+- `complete`: final resolver success/failure totals and unique candidate URL count.
+- `stream_error`: request-level streaming error.
+
+The `resolver_result.data.result` object uses the same per-resolver fields as the existing bulk response's `results[]` entries. Results arrive in completion order, not configured-source order. The final legacy bulk JSON response remains in its original configured-source order.
+
+Authentication is unchanged. When `API_KEY` is configured, use `Authorization: Bearer <API_KEY>` or `x-api-key`. Browser clients should use `fetch()` with a streaming response reader when they need to attach an authorization header; the native `EventSource` API does not support custom request headers.
+
+Example:
+
+```javascript
+const response = await fetch(
+  'https://YOUR-VYLA-SERVICE/api/v1/streams/movie/155/events',
+  { headers: { Authorization: `Bearer ${API_KEY}` } }
+);
+
+if (!response.ok || !response.body) {
+  throw new Error(`Vyla streaming request failed: ${response.status}`);
+}
+
+const reader = response.body.getReader();
+const decoder = new TextDecoder();
+let buffer = '';
+
+while (true) {
+  const { value, done } = await reader.read();
+  if (done) break;
+  buffer += decoder.decode(value, { stream: true });
+
+  const frames = buffer.split('\\n\\n');
+  buffer = frames.pop() || '';
+
+  for (const frame of frames) {
+    const event = frame.match(/^event: (.+)$/m)?.[1];
+    const data = frame.match(/^data: (.+)$/m)?.[1];
+    if (!event || !data) continue;
+    const payload = JSON.parse(data);
+    // Handle request_started, resolver_result, complete or stream_error.
+    console.log(event, payload);
+  }
+}
+```
+
+Disconnecting the client stops Vyla from scheduling additional resolver work. Resolver calls already in progress are allowed to finish because the current provider SDK methods do not accept a shared AbortSignal; provider-level cancellation can be added separately if the SDK supports it safely.
