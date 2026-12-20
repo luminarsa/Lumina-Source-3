@@ -477,7 +477,7 @@ export function formatStreamResult(streams, defaultHeaders = {}, extra = {}) {
         if (typeof itemUrl !== 'string' || !itemUrl.trim()) return null;
         const url = itemUrl.trim();
         const lowerUrl = url.toLowerCase();
-        const type = item.type || (/\\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : undefined));
+        const type = item.type || (/\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : undefined));
         const explicitLanguage = item.audioLanguage ?? item.audio_language ?? item.language ?? item.lang;
         const metadata = {};
         for (const key of ['audioLanguage','audioLanguages','languages','audioTracks','languageSource','subtitleLanguages','codec','bitrate','size','direct','skipProxy','audio','label','subtitles','subtitleTracks']) {
@@ -756,7 +756,7 @@ export function toStreamResult(items, serverLabel, defaultHeaders = {}) {
         const tags = Array.isArray(it.tags) ? [...new Set([...it.tags, ...labelTags])] : extractTags(it.name || '', it.title || '', it.url);
         const quality = it.quality || tags.find(t => /^(2160p|1080p|720p|540p|480p|400p|360p)$/i.test(t)) || 'Auto';
         const lower = it.url.toLowerCase();
-        const type = it.type || (/\\.m3u8(?:[?#]|$)/i.test(lower) ? 'hls' : (/\\.mpd(?:[?#]|$)/i.test(lower) ? 'dash' : undefined));
+        const type = it.type || (/\.m3u8(?:[?#]|$)/i.test(lower) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lower) ? 'dash' : undefined));
         const explicitLanguage = it.audioLanguage ?? it.audio_language ?? it.language ?? it.lang;
         const inferredLanguage = labelTags.find(tag => ['English','Hindi','Indonesian','Tamil','Telugu','Malayalam','Kannada','Bengali','Japanese','Korean','Chinese','Spanish','French','German','Portuguese','Arabic','Russian','Thai','Vietnamese','Urdu','Turkish','Filipino'].includes(tag));
         const language = explicitLanguage || inferredLanguage;
