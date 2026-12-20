@@ -471,20 +471,20 @@ export async function createStreamArgs(source, sdk, id, s, e, clientIP = null) {
 // Extract metadata exposed by provider objects, server labels, and release/file names.
 // Label-derived values are explicitly marked as such; they are not verified media tracks.
 const STREAM_LANGUAGES = [
-    ['English', /\\b(?:english|eng)\\b/i], ['Hindi', /\\b(?:hindi|hin)\\b/i],
-    ['Tamil', /\\b(?:tamil|tam)\\b/i], ['Telugu', /\\b(?:telugu|tel)\\b/i],
-    ['Malayalam', /\\b(?:malayalam|mal)\\b/i], ['Kannada', /\\b(?:kannada|kan)\\b/i],
-    ['Bengali', /\\b(?:bengali|bangla|ben)\\b/i], ['Indonesian', /\\b(?:indonesian|indo)\\b/i],
-    ['Japanese', /\\b(?:japanese|jpn)\\b/i], ['Korean', /\\b(?:korean|kor)\\b/i],
-    ['Chinese', /\\b(?:chinese|mandarin)\\b/i], ['Spanish', /\\b(?:spanish|spa)\\b/i],
-    ['French', /\\b(?:french|fre)\\b/i], ['German', /\\b(?:german|ger)\\b/i],
-    ['Portuguese', /\\b(?:portuguese|por)\\b/i], ['Arabic', /\\barabic\\b/i],
-    ['Russian', /\\brussian\\b/i], ['Thai', /\\bthai\\b/i], ['Vietnamese', /\\bvietnamese\\b/i],
-    ['Urdu', /\\burdu\\b/i], ['Turkish', /\\bturkish\\b/i],
-    ['Filipino', /\\b(?:filipino|tagalog)\\b/i], ['Polish', /\\bpolish\\b/i],
-    ['Dutch', /\\bdutch\\b/i], ['Swedish', /\\bswedish\\b/i],
-    ['Norwegian', /\\bnorwegian\\b/i], ['Danish', /\\bdanish\\b/i],
-    ['Greek', /\\bgreek\\b/i], ['Hebrew', /\\bhebrew\\b/i],
+    ['English', /\b(?:english|eng)\b/i], ['Hindi', /\b(?:hindi|hin)\b/i],
+    ['Tamil', /\b(?:tamil|tam)\b/i], ['Telugu', /\b(?:telugu|tel)\b/i],
+    ['Malayalam', /\b(?:malayalam|mal)\b/i], ['Kannada', /\b(?:kannada|kan)\b/i],
+    ['Bengali', /\b(?:bengali|bangla|ben)\b/i], ['Indonesian', /\b(?:indonesian|indo)\b/i],
+    ['Japanese', /\b(?:japanese|jpn)\b/i], ['Korean', /\b(?:korean|kor)\b/i],
+    ['Chinese', /\b(?:chinese|mandarin)\b/i], ['Spanish', /\b(?:spanish|spa)\b/i],
+    ['French', /\b(?:french|fre)\b/i], ['German', /\b(?:german|ger)\b/i],
+    ['Portuguese', /\b(?:portuguese|por)\b/i], ['Arabic', /\barabic\b/i],
+    ['Russian', /\brussian\b/i], ['Thai', /\bthai\b/i], ['Vietnamese', /\bvietnamese\b/i],
+    ['Urdu', /\burdu\b/i], ['Turkish', /\bturkish\b/i],
+    ['Filipino', /\b(?:filipino|tagalog)\b/i], ['Polish', /\bpolish\b/i],
+    ['Dutch', /\bdutch\b/i], ['Swedish', /\bswedish\b/i],
+    ['Norwegian', /\bnorwegian\b/i], ['Danish', /\bdanish\b/i],
+    ['Greek', /\bgreek\b/i], ['Hebrew', /\bhebrew\b/i],
 ];
 export function extractStreamMetadata(candidate = {}, ...extraParts) {
     const item = candidate && typeof candidate === 'object' ? candidate : {};
@@ -497,9 +497,9 @@ export function extractStreamMetadata(candidate = {}, ...extraParts) {
     const explicitSubtitleLanguages = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages : [];
     const subtitleNames = subtitleTracks.map(t => typeof t === 'string' ? t : (t?.language || t?.lang || t?.label || t?.name)).filter(Boolean);
     const subtitleFound = STREAM_LANGUAGES.filter(([, pattern]) => pattern.test(subtitleNames.join(' '))).map(([name]) => name);
-    const subtitleHint = /\\b(?:e.?sub|eng(?:lish)?\\s*subs?|english\\s*subtitles?)\\b/i.test(text) ? ['English'] : [];
+    const subtitleHint = /\b(?:e.?sub|eng(?:lish)?\s*subs?|english\s*subtitles?)\b/i.test(text) ? ['English'] : [];
     const subtitleLanguages = [...new Set([...explicitSubtitleLanguages, ...subtitleFound, ...subtitleHint])];
-    const audioContext = /multi[\\s-]?audio|dual[\\s-]?audio|multi.?lang|audio|\\[[^\\]]+\\s*\\+\\s*[^\\]]+\\]/i.test(text);
+    const audioContext = /multi[\s-]?audio|dual[\s-]?audio|multi.?lang|audio|\[[^\]]+\s*\+\s*[^\]]+\]/i.test(text);
     const audioLanguages = Array.isArray(explicitAudioList) ? [...new Set(explicitAudioList)] : (audioContext ? found : []);
     const language = explicitAudio || (audioLanguages.length ? audioLanguages[0] : (found.length ? found[0] : null));
     const result = {};
@@ -540,7 +540,7 @@ export function formatStreamResult(streams, defaultHeaders = {}, extra = {}) {
     if (!allUrls.length) return null;
     const primary = allUrls[0];
     const result = { url: primary.url, headers: primary.headers, server: primary.server, quality: primary.quality, ...(primary.type ? { type: primary.type } : {}), allUrls, ...extra };
-    for (const key of ['language','languageSource','audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitles','subtitleTracks','codec','bitrate','size','direct','skipProxy']) {
+    for (const key of ['language','languageSource','audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitleSource','subtitles','subtitleTracks','codec','bitrate','size','direct','skipProxy']) {
         if (primary[key] !== undefined && result[key] === undefined) result[key] = primary[key];
     }
     return result;
