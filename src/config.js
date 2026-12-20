@@ -1408,6 +1408,24 @@ export const SOURCES = [
     },
 
     {
+        key: 'vidora',
+        label: 'Vidora',
+        sourceFile: 'vidora',
+        proxyParam: 'vd',
+        timeout: 30000,
+        jitter: 500,
+        retries: 2,
+        multiUrl: true,
+        cdnHeaders: [{
+            pattern: /hls\.lol|vidora\.ac|hakunaymatata\.com|totallyacdn\.fun/i,
+            headers: {
+                Referer: 'https://vidora.ac/',
+                Origin: 'https://vidora.ac',
+            },
+        }],
+    },
+
+    {
         key: 'vidrift',
         label: 'ViDrift',
         sourceFile: 'vidrift',
