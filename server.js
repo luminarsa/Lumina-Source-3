@@ -210,6 +210,7 @@ async function streamBulk(req, res, sources, tmdbId, season, episode, clientIP) 
                         requestId,
                         provider: 'vyla-sdk',
                         resolverId: result.source,
+                        sequence: progress.completed,
                         completedResolvers: progress.completed,
                         totalResolvers: progress.total,
                         result,
