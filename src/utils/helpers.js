@@ -787,8 +787,10 @@ export function toStreamResult(items, serverLabel, defaultHeaders = {}) {
     const mapped = items
         .filter(it => it && typeof it.url === 'string' && it.url.startsWith('http'))
         .map(it => {
-            const tags = Array.isArray(it.tags) ? it.tags : extractTags(it.name || '', it.title || '', it.url);
-            const labelTags = Array.isArray(it.tags) ? it.tags : extractTags(it.name || '', it.title || '', it.label || '');
+            const labelTags = extractTags(it.name || '', it.title || '', it.label || '');
+            const tags = Array.isArray(it.tags)
+                ? [...new Set([...it.tags, ...labelTags])]
+                : extractTags(it.name || '', it.title || '', it.url);
             const quality = tags.find(t => /^(2160p|1080p|720p|540p|480p|400p|360p)$/i.test(t)) || 'Auto';
             const lower = it.url.toLowerCase();
             const type = lower.includes('.m3u8') ? 'hls' : (lower.includes('.mpd') ? 'dash' : 'mp4');
