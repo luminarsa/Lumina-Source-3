@@ -787,12 +787,13 @@ export function toStreamResult(items, serverLabel, defaultHeaders = {}) {
     const mapped = items
         .filter(it => it && typeof it.url === 'string' && it.url.startsWith('http'))
         .map(it => {
-            const tags = Array.isArray(it.tags) ? it.tags : extractTags(it.name || '', it.url);
+            const tags = Array.isArray(it.tags) ? it.tags : extractTags(it.name || '', it.title || '', it.url);
+            const labelTags = Array.isArray(it.tags) ? it.tags : extractTags(it.name || '', it.title || '', it.label || '');
             const quality = tags.find(t => /^(2160p|1080p|720p|540p|480p|400p|360p)$/i.test(t)) || 'Auto';
             const lower = it.url.toLowerCase();
             const type = lower.includes('.m3u8') ? 'hls' : (lower.includes('.mpd') ? 'dash' : 'mp4');
             const explicitLanguage = it.audioLanguage ?? it.audio_language ?? it.language ?? it.lang;
-            const language = explicitLanguage ?? tags.find(tag => [
+            const language = explicitLanguage ?? labelTags.find(tag => [
                 'English', 'Hindi', 'Indonesian', 'Tamil', 'Telugu', 'Malayalam',
                 'Kannada', 'Bengali', 'Japanese', 'Korean', 'Chinese', 'Spanish',
                 'French', 'German', 'Portuguese', 'Arabic', 'Russian', 'Thai',
