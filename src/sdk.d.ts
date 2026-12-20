@@ -49,6 +49,7 @@ export interface StreamCandidate {
     type?: "mp4" | "hls" | "dash" | "mkv" | string;
     language?: string;
     languageSource?: 'provider' | 'label';
+    subtitleSource?: 'provider' | 'label';
     audioLanguage?: string;
     audioLanguages?: string[];
     languages?: string[];
