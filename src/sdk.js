@@ -32,7 +32,7 @@ function normalizeStreamResult(result) {
     if (!candidates.length) return result;
     const primary = candidates.find(item => item.url === result.url) || candidates[0];
     const normalized = { ...result, url: result.url || primary.url, headers: result.headers || primary.headers || {}, server: result.server || primary.server, quality: result.quality || primary.quality || 'Auto', ...(result.type || primary.type ? { type: result.type || primary.type } : {}), allUrls: candidates };
-    for (const key of ['language','languageSource','audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitles','codec','bitrate','size','direct','skipProxy']) {
+    for (const key of ['language','languageSource','audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitleSource','subtitles','codec','bitrate','size','direct','skipProxy']) {
         if (normalized[key] === undefined && primary[key] !== undefined) normalized[key] = primary[key];
     }
     return normalized;
