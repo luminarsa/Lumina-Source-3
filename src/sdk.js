@@ -26,7 +26,7 @@ function normalizeStreamCandidate(candidate) {
 
 function normalizeStreamResult(result) {
     if (!result || typeof result !== 'object') return result;
-    const rawCandidates = Array.isArray(result.allUrls) ? result.allUrls : (Array.isArray(result.streams) ? result.streams : (Array.isArray(result.sources) ? result.sources : [result]));
+    const rawCandidates = Array.isArray(result.allUrls) && result.allUrls.length ? result.allUrls : (Array.isArray(result.streams) && result.streams.length ? result.streams : (Array.isArray(result.sources) && result.sources.length ? result.sources : [result]));
     const candidates = rawCandidates.map(normalizeStreamCandidate).filter(Boolean);
     if (!candidates.length) return result;
     const primary = candidates.find(item => item.url === result.url) || candidates[0];
