@@ -4,7 +4,7 @@ import EMBEDS, { EMBED_MAP } from "./embed_config.js";
 import { fetchDownloads } from "./downloads/downloads.js";
 import { probeSource } from "./health.js";
 import { fetchSubtitles, getSubPathsMovie, getSubPathsTv } from "./subtitles.js";
-import { createStreamArgs } from "./utils/helpers.js";
+import { createStreamArgs, extractStreamMetadata } from "./utils/helpers.js";
 
 function normalizeStreamCandidate(candidate) {
     if (!candidate) return null;
@@ -19,8 +19,9 @@ function normalizeStreamCandidate(candidate) {
     const subtitles = Array.isArray(item.subtitles) ? item.subtitles : undefined;
     const subtitleLanguages = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages : (subtitles ? [...new Set(subtitles.map(track => track?.language || track?.lang || track?.label).filter(Boolean))] : undefined);
     const audioLanguages = Array.isArray(item.audioLanguages) ? item.audioLanguages : (Array.isArray(item.languages) ? item.languages : undefined);
-    return { ...item, url, quality: item.quality || 'Auto', ...(type ? { type } : {}), headers: item.headers && typeof item.headers === 'object' ? item.headers : {},
-        ...(explicitLanguage ? { language: item.language || explicitLanguage, audioLanguage: item.audioLanguage || explicitLanguage } : {}),
+    const extracted = extractStreamMetadata(item);
+    return { ...item, ...extracted, url, quality: item.quality || 'Auto', ...(type ? { type } : {}), headers: item.headers && typeof item.headers === 'object' ? item.headers : {},
+        ...(explicitLanguage ? { language: item.language || explicitLanguage, audioLanguage: item.audioLanguage || explicitLanguage, languageSource: item.languageSource || 'provider' } : {}),
         ...(audioLanguages ? { audioLanguages } : {}), ...(subtitleLanguages?.length ? { subtitleLanguages } : {}) };
 }
 
@@ -31,7 +32,7 @@ function normalizeStreamResult(result) {
     if (!candidates.length) return result;
     const primary = candidates.find(item => item.url === result.url) || candidates[0];
     const normalized = { ...result, url: result.url || primary.url, headers: result.headers || primary.headers || {}, server: result.server || primary.server, quality: result.quality || primary.quality || 'Auto', ...(result.type || primary.type ? { type: result.type || primary.type } : {}), allUrls: candidates };
-    for (const key of ['language','languageSource','audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitles','codec','bitrate','size','direct','skipProxy']) {
+    for (const key of ['language','languageSource','audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitleSource','subtitles','codec','bitrate','size','direct','skipProxy']) {
         if (normalized[key] === undefined && primary[key] !== undefined) normalized[key] = primary[key];
     }
     return normalized;

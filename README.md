@@ -120,6 +120,17 @@ If you are a content owner or provider operator and wish to have a source remove
 
 ---
 
+## Stream Metadata Extraction
+
+The SDK preserves provider-supplied audio and subtitle metadata and also extracts clearly labelled hints from stream labels, release names, and URL filenames when providers expose no structured fields.
+
+- Explicit provider fields remain marked with `languageSource: "provider"`.
+- Values inferred from a server label or filename are marked with `languageSource: "label"`; they are hints, not verified media-track inspection.
+- Recognised multi-audio labels and release-name language lists populate `audioLanguages`.
+- Subtitle track objects and provider-supplied `subtitleLanguages` are preserved. Common release markers such as `ESub` can add a label-derived `subtitleLanguages` value and `subtitleSource: "label"`.
+- A language hint does not create a subtitle URL or subtitle track. `subtitles` / `subtitleTracks` remain populated only when the provider actually supplies track data.
+- Missing metadata remains missing. The SDK does not claim that a stream has embedded audio or subtitles based solely on an ambiguous label.
+
 ## Stream Result Contract
 
 `sdk.getStream(source, tmdbId, season?, episode?)` returns the upstream URL candidates supplied by the selected provider. The SDK does not itself relay media segments through a streaming proxy.

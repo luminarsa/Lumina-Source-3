@@ -467,6 +467,56 @@ export async function createStreamArgs(source, sdk, id, s, e, clientIP = null) {
     };
 }
 
+
+// Extract metadata exposed by provider objects, server labels, and release/file names.
+// Label-derived values are explicitly marked as such; they are not verified media tracks.
+const STREAM_LANGUAGES = [
+    ['English', /\b(?:english|eng)\b/i], ['Hindi', /\b(?:hindi|hin)\b/i],
+    ['Tamil', /\b(?:tamil|tam)\b/i], ['Telugu', /\b(?:telugu|tel)\b/i],
+    ['Malayalam', /\b(?:malayalam|mal)\b/i], ['Kannada', /\b(?:kannada|kan)\b/i],
+    ['Bengali', /\b(?:bengali|bangla|ben)\b/i], ['Indonesian', /\b(?:indonesian|indo)\b/i],
+    ['Japanese', /\b(?:japanese|jpn)\b/i], ['Korean', /\b(?:korean|kor)\b/i],
+    ['Chinese', /\b(?:chinese|mandarin)\b/i], ['Spanish', /\b(?:spanish|spa)\b/i],
+    ['French', /\b(?:french|fre)\b/i], ['German', /\b(?:german|ger)\b/i],
+    ['Portuguese', /\b(?:portuguese|por)\b/i], ['Arabic', /\barabic\b/i],
+    ['Russian', /\brussian\b/i], ['Thai', /\bthai\b/i], ['Vietnamese', /\bvietnamese\b/i],
+    ['Urdu', /\burdu\b/i], ['Turkish', /\bturkish\b/i],
+    ['Filipino', /\b(?:filipino|tagalog)\b/i], ['Polish', /\bpolish\b/i],
+    ['Dutch', /\bdutch\b/i], ['Swedish', /\bswedish\b/i],
+    ['Norwegian', /\bnorwegian\b/i], ['Danish', /\bdanish\b/i],
+    ['Greek', /\bgreek\b/i], ['Hebrew', /\bhebrew\b/i],
+];
+export function extractStreamMetadata(candidate = {}, ...extraParts) {
+    const item = candidate && typeof candidate === 'object' ? candidate : {};
+    const text = [item.server, item.label, item.name, item.title, item.filename, item.fileName, item.url, ...extraParts].filter(v => typeof v === 'string').join(' ');
+    const explicitAudio = item.audioLanguage ?? item.audio_language ?? item.language ?? item.lang;
+    const explicitAudioList = item.audioLanguages ?? item.languages;
+    const explicitTracks = item.audioTracks;
+    const found = STREAM_LANGUAGES.filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
+    const subtitleTracks = Array.isArray(item.subtitles) ? item.subtitles : (Array.isArray(item.subtitleTracks) ? item.subtitleTracks : []);
+    const explicitSubtitleLanguages = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages : [];
+    const subtitleNames = subtitleTracks.map(t => typeof t === 'string' ? t : (t?.language || t?.lang || t?.label || t?.name)).filter(Boolean);
+    const subtitleFound = STREAM_LANGUAGES.filter(([, pattern]) => pattern.test(subtitleNames.join(' '))).map(([name]) => name);
+    const subtitleHint = /\b(?:e.?sub|eng(?:lish)?\s*subs?|english\s*subtitles?)\b/i.test(text) ? ['English'] : [];
+    const subtitleLanguages = [...new Set([...explicitSubtitleLanguages, ...subtitleFound, ...subtitleHint])];
+    const audioContext = /multi[\s-]?audio|dual[\s-]?audio|multi.?lang|audio|\[[^\]]+\s*\+\s*[^\]]+\]/i.test(text);
+    const audioLanguages = Array.isArray(explicitAudioList) ? [...new Set(explicitAudioList)] : (audioContext ? found : []);
+    const language = explicitAudio || (audioLanguages.length ? audioLanguages[0] : (found.length ? found[0] : null));
+    const result = {};
+    if (language) {
+        result.language = item.language || language;
+        result.audioLanguage = item.audioLanguage || explicitAudio || language;
+        result.languageSource = explicitAudio ? (item.languageSource || 'provider') : 'label';
+    }
+    if (audioLanguages.length) result.audioLanguages = audioLanguages;
+    if (Array.isArray(explicitTracks)) result.audioTracks = explicitTracks;
+    if (subtitleLanguages.length) {
+        result.subtitleLanguages = subtitleLanguages;
+        if (!item.subtitleSource && subtitleHint.length && !subtitleTracks.length && !explicitSubtitleLanguages.length) result.subtitleSource = 'label';
+    }
+    return result;
+}
+
 export function formatStreamResult(streams, defaultHeaders = {}, extra = {}) {
     if (!streams) return null;
     const list = Array.isArray(streams) ? streams.filter(Boolean) : [streams];
@@ -480,20 +530,17 @@ export function formatStreamResult(streams, defaultHeaders = {}, extra = {}) {
         const type = item.type || (/\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : undefined));
         const explicitLanguage = item.audioLanguage ?? item.audio_language ?? item.language ?? item.lang;
         const metadata = {};
-        for (const key of ['audioLanguage','audioLanguages','languages','audioTracks','languageSource','subtitleLanguages','codec','bitrate','size','direct','skipProxy','audio','label','subtitles','subtitleTracks']) {
+        for (const key of ['audioLanguage','audioLanguages','languages','audioTracks','languageSource','subtitleLanguages','subtitleSource','codec','bitrate','size','direct','skipProxy','audio','label','subtitles','subtitleTracks']) {
             if (item[key] !== undefined && item[key] !== null) metadata[key] = item[key];
         }
-        const subtitles = Array.isArray(item.subtitles) ? item.subtitles : undefined;
-        const subtitleLanguages = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages : (subtitles ? [...new Set(subtitles.map(track => track?.language || track?.lang || track?.label).filter(Boolean))] : undefined);
-        return { ...metadata, url, server: item.server || item.label || item.name || 'Server', quality: item.quality || 'Auto', ...(type ? { type } : {}),
-            headers: item.headers && typeof item.headers === 'object' ? item.headers : defaultHeaders,
-            ...(explicitLanguage ? { language: item.language || explicitLanguage, audioLanguage: item.audioLanguage || explicitLanguage } : {}),
-            ...(subtitleLanguages?.length ? { subtitleLanguages } : {}) };
+        const extracted = extractStreamMetadata(item);
+        return { ...metadata, ...extracted, url, server: item.server || item.label || item.name || 'Server', quality: item.quality || 'Auto', ...(type ? { type } : {}),
+            headers: item.headers && typeof item.headers === 'object' ? item.headers : defaultHeaders };
     }).filter(Boolean);
     if (!allUrls.length) return null;
     const primary = allUrls[0];
     const result = { url: primary.url, headers: primary.headers, server: primary.server, quality: primary.quality, ...(primary.type ? { type: primary.type } : {}), allUrls, ...extra };
-    for (const key of ['language','languageSource','audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitles','subtitleTracks','codec','bitrate','size','direct','skipProxy']) {
+    for (const key of ['language','languageSource','audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitleSource','subtitles','subtitleTracks','codec','bitrate','size','direct','skipProxy']) {
         if (primary[key] !== undefined && result[key] === undefined) result[key] = primary[key];
     }
     return result;
@@ -757,18 +804,8 @@ export function toStreamResult(items, serverLabel, defaultHeaders = {}) {
         const quality = it.quality || tags.find(t => /^(2160p|1080p|720p|540p|480p|400p|360p)$/i.test(t)) || 'Auto';
         const lower = it.url.toLowerCase();
         const type = it.type || (/\.m3u8(?:[?#]|$)/i.test(lower) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lower) ? 'dash' : undefined));
-        const explicitLanguage = it.audioLanguage ?? it.audio_language ?? it.language ?? it.lang;
-        const inferredLanguage = labelTags.find(tag => ['English','Hindi','Indonesian','Tamil','Telugu','Malayalam','Kannada','Bengali','Japanese','Korean','Chinese','Spanish','French','German','Portuguese','Arabic','Russian','Thai','Vietnamese','Urdu','Turkish','Filipino'].includes(tag));
-        const language = explicitLanguage || inferredLanguage;
         const candidate = { ...it, url: it.url, server: it.server || (it.name ? `${serverLabel} - ${it.name}` : serverLabel), label: it.label || it.name || serverLabel, quality, ...(type ? { type } : {}), headers: it.headers && typeof it.headers === 'object' ? it.headers : defaultHeaders };
-        if (language) candidate.language = it.language || language;
-        if (explicitLanguage) { candidate.audioLanguage = it.audioLanguage || explicitLanguage; candidate.languageSource = 'provider'; }
-        else if (language && !it.languageSource) candidate.languageSource = 'label';
-        for (const key of ['audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitles','subtitleTracks','codec','bitrate','size','direct','skipProxy','audio']) {
-            if (it[key] !== undefined && it[key] !== null) candidate[key] = it[key];
-        }
-        if (!candidate.subtitleLanguages && Array.isArray(candidate.subtitles)) candidate.subtitleLanguages = [...new Set(candidate.subtitles.map(track => track?.language || track?.lang || track?.label).filter(Boolean))];
-        return candidate;
+        return { ...candidate, ...extractStreamMetadata(candidate) };
     });
     return formatStreamResult(mapped, defaultHeaders);
 }
