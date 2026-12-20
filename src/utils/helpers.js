@@ -488,6 +488,7 @@ export function formatStreamResult(streams, defaultHeaders = {}, extra = {}) {
             'audioLanguages',
             'languages',
             'audioTracks',
+            'languageSource',
             'subtitleLanguages',
             'codec',
             'bitrate',
