@@ -136,7 +136,7 @@ async function resolveBulk(sources, tmdbId, season, episode, clientIP, options =
 
 async function writeSseEvent(res, event, payload) {
     if (res.destroyed || res.writableEnded) return false;
-    const frame = `event: ${event}\\ndata: ${JSON.stringify(payload)}\\n\\n`;
+    const frame = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
     if (res.write(frame)) return true;
 
     await new Promise(resolve => {
@@ -178,7 +178,7 @@ async function streamBulk(req, res, sources, tmdbId, season, episode, clientIP) 
 
     const heartbeat = setInterval(() => {
         if (clientConnected && !res.destroyed && !res.writableEnded) {
-            res.write(': keep-alive\\n\\n');
+            res.write(': keep-alive\n\n');
         }
     }, 15000);
     heartbeat.unref?.();
@@ -284,6 +284,8 @@ async function handle(req, res) {
     const tvMatch = pathname.match(/^\/api\/v1\/stream\/tv\/(\d+)\/(\d+)\/(\d+)$/);
     const bulkMovieMatch = pathname.match(/^\/api\/v1\/streams\/movie\/(\d+)$/);
     const bulkTvMatch = pathname.match(/^\/api\/v1\/streams\/tv\/(\d+)\/(\d+)\/(\d+)$/);
+    const streamMovieMatch = pathname.match(/^\/api\/v1\/streams\/movie\/(\d+)\/events$/);
+    const streamTvMatch = pathname.match(/^\/api\/v1\/streams\/tv\/(\d+)\/(\d+)\/(\d+)\/events$/);
 
     if (!movieMatch && !tvMatch && !bulkMovieMatch && !bulkTvMatch && !streamMovieMatch && !streamTvMatch) {
         return sendJson(res, 404, {
@@ -295,14 +297,17 @@ async function handle(req, res) {
                 'GET /api/v1/stream/tv/:tmdbId/:season/:episode?source=:sourceKey',
                 'GET /api/v1/streams/movie/:tmdbId',
                 'GET /api/v1/streams/tv/:tmdbId/:season/:episode',
+                'GET /api/v1/streams/movie/:tmdbId/events (incremental SSE)',
+                'GET /api/v1/streams/tv/:tmdbId/:season/:episode/events (incremental SSE)',
             ],
         });
     }
 
-    const match = movieMatch || tvMatch || bulkMovieMatch || bulkTvMatch;
+    const match = movieMatch || tvMatch || bulkMovieMatch || bulkTvMatch || streamMovieMatch || streamTvMatch;
     const tmdbId = positiveInteger(match[1], 'tmdbId');
-    const season = (tvMatch || bulkTvMatch) ? positiveInteger(match[2], 'season') : null;
-    const episode = (tvMatch || bulkTvMatch) ? positiveInteger(match[3], 'episode') : null;
+    const isTvRequest = Boolean(tvMatch || bulkTvMatch || streamTvMatch);
+    const season = isTvRequest ? positiveInteger(match[2], 'season') : null;
+    const episode = isTvRequest ? positiveInteger(match[3], 'episode') : null;
     const clientIP = req.socket.remoteAddress || null;
 
     if (bulkMovieMatch || bulkTvMatch || streamMovieMatch || streamTvMatch) {
@@ -334,6 +339,10 @@ async function handle(req, res) {
             return sendJson(res, 400, {
                 error: 'The SDK has no enabled sources available for bulk resolution',
             });
+        }
+
+        if (streamMovieMatch || streamTvMatch) {
+            return streamBulk(req, res, sources, tmdbId, season, episode, clientIP);
         }
 
         const payload = await resolveBulk(sources, tmdbId, season, episode, clientIP);
