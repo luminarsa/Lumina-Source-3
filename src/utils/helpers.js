@@ -471,66 +471,33 @@ export function formatStreamResult(streams, defaultHeaders = {}, extra = {}) {
     if (!streams) return null;
     const list = Array.isArray(streams) ? streams.filter(Boolean) : [streams];
     if (!list.length) return null;
-
     const allUrls = list.map(item => {
+        if (!item || typeof item !== 'object') return null;
         const itemUrl = item.url || item.file || item.stream || item.src;
-        if (!itemUrl) return null;
-
-        const type = item.type || (
-            String(itemUrl).toLowerCase().includes('.m3u8') ? 'hls' :
-            (String(itemUrl).toLowerCase().includes('.mpd') ? 'dash' : 'mp4')
-        );
-        const language = item.language ?? item.audioLanguage ?? item.audio_language ?? item.lang;
+        if (typeof itemUrl !== 'string' || !itemUrl.trim()) return null;
+        const url = itemUrl.trim();
+        const lowerUrl = url.toLowerCase();
+        const type = item.type || (/\\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : undefined));
+        const explicitLanguage = item.audioLanguage ?? item.audio_language ?? item.language ?? item.lang;
         const metadata = {};
-
-        for (const key of [
-            'audioLanguage',
-            'audioLanguages',
-            'languages',
-            'audioTracks',
-            'languageSource',
-            'subtitleLanguages',
-            'codec',
-            'bitrate',
-            'size',
-            'direct',
-            'skipProxy',
-            'audio',
-            'label',
-            'subtitles',
-        ]) {
-            if (item[key] !== undefined && item[key] !== null) {
-                metadata[key] = item[key];
-            }
+        for (const key of ['audioLanguage','audioLanguages','languages','audioTracks','languageSource','subtitleLanguages','codec','bitrate','size','direct','skipProxy','audio','label','subtitles','subtitleTracks']) {
+            if (item[key] !== undefined && item[key] !== null) metadata[key] = item[key];
         }
-
-        return {
-            ...metadata,
-            url: itemUrl,
-            server: item.server || item.label || item.name || 'Server',
-            quality: item.quality || 'Auto',
-            type,
-            headers: item.headers || defaultHeaders,
-            ...(language !== undefined && language !== null && language !== '' ? { language } : {}),
-        };
+        const subtitles = Array.isArray(item.subtitles) ? item.subtitles : undefined;
+        const subtitleLanguages = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages : (subtitles ? [...new Set(subtitles.map(track => track?.language || track?.lang || track?.label).filter(Boolean))] : undefined);
+        return { ...metadata, url, server: item.server || item.label || item.name || 'Server', quality: item.quality || 'Auto', ...(type ? { type } : {}),
+            headers: item.headers && typeof item.headers === 'object' ? item.headers : defaultHeaders,
+            ...(explicitLanguage ? { language: item.language || explicitLanguage, audioLanguage: item.audioLanguage || explicitLanguage } : {}),
+            ...(subtitleLanguages?.length ? { subtitleLanguages } : {}) };
     }).filter(Boolean);
-
     if (!allUrls.length) return null;
-
-    return {
-        url: allUrls[0].url,
-        headers: allUrls[0].headers,
-        server: allUrls[0].server,
-        quality: allUrls[0].quality,
-        type: allUrls[0].type,
-        ...(allUrls[0].language !== undefined ? { language: allUrls[0].language } : {}),
-        ...(allUrls[0].audioLanguage !== undefined ? { audioLanguage: allUrls[0].audioLanguage } : {}),
-        ...(allUrls[0].subtitles !== undefined ? { subtitles: allUrls[0].subtitles } : {}),
-        allUrls,
-        ...extra,
-    };
+    const primary = allUrls[0];
+    const result = { url: primary.url, headers: primary.headers, server: primary.server, quality: primary.quality, ...(primary.type ? { type: primary.type } : {}), allUrls, ...extra };
+    for (const key of ['language','languageSource','audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitles','subtitleTracks','codec','bitrate','size','direct','skipProxy']) {
+        if (primary[key] !== undefined && result[key] === undefined) result[key] = primary[key];
+    }
+    return result;
 }
-
 export function normText(s) {
     return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
