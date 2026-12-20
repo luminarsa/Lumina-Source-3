@@ -11,8 +11,14 @@ const BULK_ALLOWED_SOURCES = new Set(
         .map(value => value.trim().toLowerCase())
         .filter(Boolean)
 );
-const BULK_CONCURRENCY = Math.min(5, Math.max(1, Number(process.env.BULK_CONCURRENCY || 3)));
-const BULK_TIMEOUT_MS = Math.min(60000, Math.max(1000, Number(process.env.BULK_TIMEOUT_MS || 20000)));
+function boundedInteger(value, fallback, min, max) {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return fallback;
+    return Math.min(max, Math.max(min, Math.trunc(parsed)));
+}
+
+const BULK_CONCURRENCY = boundedInteger(process.env.BULK_CONCURRENCY, 3, 1, 5);
+const BULK_TIMEOUT_MS = boundedInteger(process.env.BULK_TIMEOUT_MS, 20000, 1000, 60000);
 
 const sdk = new VylaSDK({
     tmdbApiKey: process.env.TMDB_API_KEY,
@@ -62,8 +68,8 @@ function withTimeout(promise, timeoutMs) {
 
 function toStreamList(stream) {
     if (!stream) return [];
-    if (Array.isArray(stream.allUrls)) return stream.allUrls;
-    if (Array.isArray(stream.streams)) return stream.streams;
+    if (Array.isArray(stream.allUrls) && stream.allUrls.length) return stream.allUrls;
+    if (Array.isArray(stream.streams) && stream.streams.length) return stream.streams;
     return stream.url ? [stream] : [];
 }
 
@@ -122,6 +128,9 @@ async function resolveBulk(sources, tmdbId, season, episode, clientIP) {
     await Promise.all(Array.from({ length: workerCount }, () => worker()));
 
     const successfulSources = results.filter(item => item.success).length;
+    const uniqueStreamUrls = new Set(
+        results.flatMap(item => item.streams.map(candidate => candidate?.url).filter(Boolean))
+    );
     return {
         success: successfulSources > 0,
         tmdbId,
@@ -129,6 +138,7 @@ async function resolveBulk(sources, tmdbId, season, episode, clientIP) {
         totalSources: results.length,
         successfulSources,
         failedSources: results.length - successfulSources,
+        uniqueStreamCount: uniqueStreamUrls.size,
         results,
     };
 }
