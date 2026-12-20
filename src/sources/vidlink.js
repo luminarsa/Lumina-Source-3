@@ -44,7 +44,7 @@ export async function getStream(args) {
                         ? { audioLanguages: playbackMetadata.audioLanguages || stream.audioLanguages } : {}),
                     ...(playbackMetadata.audioTracks || stream.audioTracks
                         ? { audioTracks: playbackMetadata.audioTracks || stream.audioTracks } : {}),
-                });;
+                });
             }
 
             if (stream.qualities && typeof stream.qualities === 'object') {
