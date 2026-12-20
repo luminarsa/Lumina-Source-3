@@ -127,15 +127,15 @@ If you are a content owner or provider operator and wish to have a source remove
 Each candidate can include:
 
 - `url`: provider-returned playback candidate URL.
-- `quality`: reported quality such as `1080p`, `720p`, or `Auto`.
-- `type`: `mp4`, `hls`, or `dash`.
-- `headers`: request headers the player may need.
-- `language`: language reported by provider metadata or inferred from a source label.
-- `languageSource`: `provider` or `label`, indicating where the language value came from.
-- `audioLanguage`, `audioLanguages`, `audioTracks`: optional explicit audio metadata.
-- `subtitles`: subtitle tracks returned alongside the candidate, when available.
+- `server` and `label`: source/server labels when supplied.
+- `quality` and `type`: reported quality and media type. HLS and DASH are inferred from recognizable URL extensions; other URLs are not automatically assumed to be MP4.
+- `headers`: candidate-specific request headers, preserved independently for each URL.
+- `language` and `languageSource`: language value and whether it came from provider metadata or a source label.
+- `audioLanguage`, `audioLanguages`, `languages`, `audioTracks`: optional audio metadata.
+- `subtitleLanguages`, `subtitles`, `subtitleTracks`: optional subtitle language and track metadata.
+- `codec`, `bitrate`, `size`, `direct`, `skipProxy`: optional technical/playback hints, preserved only when supplied.
 
-Unknown language information is left unset rather than guessed. A provider's `sub` or `dub` selection mode is not treated as a spoken-language value.
+The SDK normalizes candidate arrays returned as `allUrls`, `streams`, or `sources` into `allUrls` while retaining the existing top-level result shape. Unknown language and media-type information is left unset rather than guessed. A provider's `sub` or `dub` selection mode is not treated as a spoken-language value.
 
 **Playback caveat:** a provider-returned URL is not automatically guaranteed to be a directly playable media URL. Some providers return a media playlist or file, while others may return an intermediate link that needs provider-specific resolution. The consuming MSA/player should validate candidates and pass through the supplied headers where required.
 
