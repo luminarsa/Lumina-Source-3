@@ -6,6 +6,68 @@ import { probeSource } from "./health.js";
 import { fetchSubtitles, getSubPathsMovie, getSubPathsTv } from "./subtitles.js";
 import { createStreamArgs } from "./utils/helpers.js";
 
+function normalizeStreamCandidate(candidate) {
+    if (!candidate) return null;
+    const item = typeof candidate === 'string' ? { url: candidate } : candidate;
+    if (typeof item !== 'object') return null;
+
+    const url = item.url || item.file || item.stream || item.src;
+    if (typeof url !== 'string' || !url) return null;
+
+    const lowerUrl = url.toLowerCase();
+    const type = item.type || (
+        lowerUrl.includes('.m3u8') ? 'hls' :
+        (lowerUrl.includes('.mpd') ? 'dash' : 'mp4')
+    );
+    const language = item.language ?? item.audioLanguage ?? item.audio_language ?? item.lang;
+
+    return {
+        ...item,
+        url,
+        quality: item.quality || 'Auto',
+        type,
+        headers: item.headers || {},
+        ...(language !== undefined && language !== null && language !== '' ? { language } : {}),
+    };
+}
+
+function normalizeStreamResult(result) {
+    if (!result || typeof result !== 'object') return result;
+
+    const candidates = Array.isArray(result.allUrls)
+        ? result.allUrls.map(normalizeStreamCandidate).filter(Boolean)
+        : [normalizeStreamCandidate(result)].filter(Boolean);
+
+    if (!candidates.length) return result;
+
+    const primary = candidates.find(item => item.url === result.url) || candidates[0];
+    const normalized = {
+        ...result,
+        url: result.url || primary.url,
+        headers: result.headers || primary.headers || {},
+        server: result.server || primary.server,
+        quality: result.quality || primary.quality || 'Auto',
+        type: result.type || primary.type,
+        allUrls: candidates,
+    };
+
+    for (const key of [
+        'language',
+        'audioLanguage',
+        'audioLanguages',
+        'languages',
+        'audioTracks',
+        'subtitleLanguages',
+        'subtitles',
+    ]) {
+        if (normalized[key] === undefined && primary[key] !== undefined) {
+            normalized[key] = primary[key];
+        }
+    }
+
+    return normalized;
+}
+
 const ACTIVE_SOURCES = SOURCES.filter(cfg => !cfg.disabled);
 
 const SOURCE_MODULES = Object.fromEntries(
@@ -100,10 +162,7 @@ export default class VylaSDK {
         if (!mod) throw new Error(`Source module for key "${key}" not found`);
         const streamArgs = await createStreamArgs(cfg, this, id, s, e, clientIP);
         const result = await mod.getStream(streamArgs);
-        if (result && typeof result === 'object') {
-            delete result.subtitles;
-        }
-        return result;
+        return normalizeStreamResult(result);
     }
     async getSubtitles(id, s = null, e = null) {
         const paths = s != null && e != null
