@@ -475,16 +475,42 @@ export function formatStreamResult(streams, defaultHeaders = {}, extra = {}) {
     const allUrls = list.map(item => {
         const itemUrl = item.url || item.file || item.stream || item.src;
         if (!itemUrl) return null;
+
+        const type = item.type || (
+            String(itemUrl).toLowerCase().includes('.m3u8') ? 'hls' :
+            (String(itemUrl).toLowerCase().includes('.mpd') ? 'dash' : 'mp4')
+        );
+        const language = item.language ?? item.audioLanguage ?? item.audio_language ?? item.lang;
+        const metadata = {};
+
+        for (const key of [
+            'audioLanguage',
+            'audioLanguages',
+            'languages',
+            'audioTracks',
+            'subtitleLanguages',
+            'codec',
+            'bitrate',
+            'size',
+            'direct',
+            'skipProxy',
+            'audio',
+            'label',
+            'subtitles',
+        ]) {
+            if (item[key] !== undefined && item[key] !== null) {
+                metadata[key] = item[key];
+            }
+        }
+
         return {
+            ...metadata,
             url: itemUrl,
             server: item.server || item.label || item.name || 'Server',
             quality: item.quality || 'Auto',
-            type: item.type || (itemUrl.includes('.m3u8') ? 'hls' : (itemUrl.includes('.mpd') ? 'dash' : 'mp4')),
+            type,
             headers: item.headers || defaultHeaders,
-            ...(item.subtitles ? { subtitles: item.subtitles } : {}),
-            ...(item.skipProxy !== undefined ? { skipProxy: item.skipProxy } : {}),
-            ...(item.audio ? { audio: item.audio } : {}),
-            ...(item.label ? { label: item.label } : {}),
+            ...(language !== undefined && language !== null && language !== '' ? { language } : {}),
         };
     }).filter(Boolean);
 
@@ -496,6 +522,9 @@ export function formatStreamResult(streams, defaultHeaders = {}, extra = {}) {
         server: allUrls[0].server,
         quality: allUrls[0].quality,
         type: allUrls[0].type,
+        ...(allUrls[0].language !== undefined ? { language: allUrls[0].language } : {}),
+        ...(allUrls[0].audioLanguage !== undefined ? { audioLanguage: allUrls[0].audioLanguage } : {}),
+        ...(allUrls[0].subtitles !== undefined ? { subtitles: allUrls[0].subtitles } : {}),
         allUrls,
         ...extra,
     };
