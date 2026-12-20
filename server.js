@@ -3,6 +3,17 @@ import VylaSDK from './src/sdk.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.API_KEY || '';
+// Only put providers here when you have permission to test/use them.
+// Default is Cinezo; add other authorized source keys as a comma-separated list.
+const BULK_ALLOWED_SOURCES = new Set(
+    (process.env.BULK_ALLOWED_SOURCES || 'cinezo')
+        .split(',')
+        .map(value => value.trim().toLowerCase())
+        .filter(Boolean)
+);
+const BULK_CONCURRENCY = Math.min(5, Math.max(1, Number(process.env.BULK_CONCURRENCY || 3)));
+const BULK_TIMEOUT_MS = Math.min(60000, Math.max(1000, Number(process.env.BULK_TIMEOUT_MS || 20000)));
+
 const sdk = new VylaSDK({
     tmdbApiKey: process.env.TMDB_API_KEY,
     febboxUiToken: process.env.FEBBOX_UI_TOKEN,
@@ -22,12 +33,12 @@ function sendJson(res, status, payload) {
 
 function authorized(req) {
     if (!API_KEY) return true; // Set API_KEY in Render before exposing this service.
-    const bearer = req.headers.authorization?.replace(/^Bearer\s+/i, '');
+    const bearer = req.headers.authorization?.replace(/^Bearer\\s+/i, '');
     return bearer === API_KEY || req.headers['x-api-key'] === API_KEY;
 }
 
 function positiveInteger(value, name) {
-    if (!/^\d+$/.test(String(value || ''))) {
+    if (!/^\\d+$/.test(String(value || ''))) {
         const error = new Error(`${name} must be a positive integer`);
         error.status = 400;
         throw error;
@@ -41,9 +52,91 @@ function positiveInteger(value, name) {
     return parsed;
 }
 
+function withTimeout(promise, timeoutMs, sourceKey) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`Source timed out after ${timeoutMs}ms`)), timeoutMs);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+function toStreamList(stream) {
+    if (!stream) return [];
+    if (Array.isArray(stream.allUrls)) return stream.allUrls;
+    if (Array.isArray(stream.streams)) return stream.streams;
+    return stream.url ? [stream] : [];
+}
+
+async function resolveBulkSource(source, tmdbId, season, episode, clientIP) {
+    const startedAt = Date.now();
+    try {
+        const stream = await withTimeout(
+            sdk.getStream(source.key, tmdbId, season, episode, clientIP),
+            BULK_TIMEOUT_MS,
+            source.key
+        );
+        const streams = toStreamList(stream);
+        if (!streams.length) {
+            return {
+                source: source.key,
+                label: source.label,
+                success: false,
+                durationMs: Date.now() - startedAt,
+                streams: [],
+                error: 'No stream candidates returned',
+            };
+        }
+        return {
+            source: source.key,
+            label: source.label,
+            success: true,
+            durationMs: Date.now() - startedAt,
+            streams,
+        };
+    } catch (error) {
+        return {
+            source: source.key,
+            label: source.label,
+            success: false,
+            durationMs: Date.now() - startedAt,
+            streams: [],
+            error: error.message || 'Source resolution failed',
+        };
+    }
+}
+
+async function resolveBulk(sources, tmdbId, season, episode, clientIP) {
+    const results = new Array(sources.length);
+    let nextIndex = 0;
+
+    async function worker() {
+        while (true) {
+            const index = nextIndex++;
+            if (index >= sources.length) return;
+            results[index] = await resolveBulkSource(
+                sources[index], tmdbId, season, episode, clientIP
+            );
+        }
+    }
+
+    const workerCount = Math.min(BULK_CONCURRENCY, sources.length);
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+    const successfulSources = results.filter(item => item.success).length;
+    return {
+        success: successfulSources > 0,
+        tmdbId,
+        ...(season !== null ? { season, episode } : {}),
+        totalSources: results.length,
+        successfulSources,
+        failedSources: results.length - successfulSources,
+        results,
+    };
+}
+
 async function handle(req, res) {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-    const pathname = url.pathname.replace(/\/+$/, '') || '/';
+    const pathname = url.pathname.replace(/\\/+$/, '') || '/';
 
     if (req.method === 'GET' && (pathname === '/health' || pathname === '/')) {
         return sendJson(res, 200, {
@@ -67,14 +160,17 @@ async function handle(req, res) {
             label: source.label,
             disabled: Boolean(source.disabled),
             dedicated: Boolean(source.dedicated),
+            bulkAllowed: BULK_ALLOWED_SOURCES.has(source.key.toLowerCase()),
         }));
         return sendJson(res, 200, { count: sources.length, sources });
     }
 
-    const movieMatch = pathname.match(/^\/api\/v1\/stream\/movie\/(\d+)$/);
-    const tvMatch = pathname.match(/^\/api\/v1\/stream\/tv\/(\d+)\/(\d+)\/(\d+)$/);
+    const movieMatch = pathname.match(/^\\/api\\/v1\\/stream\\/movie\\/(\\d+)$/);
+    const tvMatch = pathname.match(/^\\/api\\/v1\\/stream\\/tv\\/(\\d+)\\/(\\d+)\\/(\\d+)$/);
+    const bulkMovieMatch = pathname.match(/^\\/api\\/v1\\/streams\\/movie\\/(\\d+)$/);
+    const bulkTvMatch = pathname.match(/^\\/api\\/v1\\/streams\\/tv\\/(\\d+)\\/(\\d+)\\/(\\d+)$/);
 
-    if (!movieMatch && !tvMatch) {
+    if (!movieMatch && !tvMatch && !bulkMovieMatch && !bulkTvMatch) {
         return sendJson(res, 404, {
             error: 'Route not found',
             routes: [
@@ -82,8 +178,47 @@ async function handle(req, res) {
                 'GET /api/v1/sources',
                 'GET /api/v1/stream/movie/:tmdbId?source=:sourceKey',
                 'GET /api/v1/stream/tv/:tmdbId/:season/:episode?source=:sourceKey',
+                'GET /api/v1/streams/movie/:tmdbId',
+                'GET /api/v1/streams/tv/:tmdbId/:season/:episode',
             ],
         });
+    }
+
+    const match = movieMatch || tvMatch || bulkMovieMatch || bulkTvMatch;
+    const tmdbId = positiveInteger(match[1], 'tmdbId');
+    const season = (tvMatch || bulkTvMatch) ? positiveInteger(match[2], 'season') : null;
+    const episode = (tvMatch || bulkTvMatch) ? positiveInteger(match[3], 'episode') : null;
+    const clientIP = req.socket.remoteAddress || null;
+
+    if (bulkMovieMatch || bulkTvMatch) {
+        const requested = url.searchParams.get('sources');
+        const requestedKeys = requested
+            ? requested.split(',').map(value => value.trim().toLowerCase()).filter(Boolean)
+            : [...BULK_ALLOWED_SOURCES];
+
+        const notAllowed = requestedKeys.filter(key => !BULK_ALLOWED_SOURCES.has(key));
+        if (notAllowed.length) {
+            return sendJson(res, 403, {
+                error: 'One or more requested sources are not enabled for bulk resolution',
+                notAllowed,
+                hint: 'Add authorized provider keys to BULK_ALLOWED_SOURCES in the Render environment.',
+            });
+        }
+
+        const uniqueKeys = [...new Set(requestedKeys)];
+        const availableSources = sdk.getSources(true);
+        const sourceMap = new Map(availableSources.map(source => [source.key.toLowerCase(), source]));
+        const sources = uniqueKeys.map(key => sourceMap.get(key)).filter(Boolean);
+
+        if (!sources.length) {
+            return sendJson(res, 400, {
+                error: 'No enabled, authorized sources selected for bulk resolution',
+                allowedSources: [...BULK_ALLOWED_SOURCES],
+            });
+        }
+
+        const payload = await resolveBulk(sources, tmdbId, season, episode, clientIP);
+        return sendJson(res, payload.success ? 200 : 502, payload);
     }
 
     const sourceKey = url.searchParams.get('source');
@@ -91,20 +226,14 @@ async function handle(req, res) {
         return sendJson(res, 400, { error: 'Missing required query parameter: source' });
     }
 
-    const tmdbId = positiveInteger((movieMatch || tvMatch)[1], 'tmdbId');
-    const season = tvMatch ? positiveInteger(tvMatch[2], 'season') : null;
-    const episode = tvMatch ? positiveInteger(tvMatch[3], 'episode') : null;
-
     try {
-        const clientIP = req.socket.remoteAddress || null;
         const result = await sdk.getStream(sourceKey, tmdbId, season, episode, clientIP);
         if (!result) {
             return sendJson(res, 404, {
                 success: false,
                 source: sourceKey,
                 tmdbId,
-                season,
-                episode,
+                ...(season !== null ? { season, episode } : {}),
                 error: 'No stream found',
             });
         }
