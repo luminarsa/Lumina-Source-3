@@ -6,7 +6,7 @@ const API_KEY = process.env.API_KEY || '';
 // Only put providers here when you have permission to test/use them.
 // Default is Cinezo; add other authorized source keys as a comma-separated list.
 const BULK_ALLOWED_SOURCES = new Set(
-    (process.env.BULK_ALLOWED_SOURCES || 'cinezo')
+    (process.env.BULK_ALLOWED_SOURCES || 'cinezo,arrowtv')
         .split(',')
         .map(value => value.trim().toLowerCase())
         .filter(Boolean)
