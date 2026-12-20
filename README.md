@@ -120,6 +120,25 @@ If you are a content owner or provider operator and wish to have a source remove
 
 ---
 
+## Stream Result Contract
+
+`sdk.getStream(source, tmdbId, season?, episode?)` returns the upstream URL candidates supplied by the selected provider. The SDK does not itself relay media segments through a streaming proxy.
+
+Each candidate can include:
+
+- `url`: provider-returned playback candidate URL.
+- `server` and `label`: source/server labels when supplied.
+- `quality` and `type`: reported quality and media type. HLS and DASH are inferred from recognizable URL extensions; other URLs are not automatically assumed to be MP4.
+- `headers`: candidate-specific request headers, preserved independently for each URL.
+- `language` and `languageSource`: language value and whether it came from provider metadata or a source label.
+- `audioLanguage`, `audioLanguages`, `languages`, `audioTracks`: optional audio metadata.
+- `subtitleLanguages`, `subtitles`, `subtitleTracks`: optional subtitle language and track metadata.
+- `codec`, `bitrate`, `size`, `direct`, `skipProxy`: optional technical/playback hints, preserved only when supplied.
+
+The SDK normalizes candidate arrays returned as `allUrls`, `streams`, or `sources` into `allUrls` while retaining the existing top-level result shape. Unknown language and media-type information is left unset rather than guessed. A provider's `sub` or `dub` selection mode is not treated as a spoken-language value.
+
+**Playback caveat:** a provider-returned URL is not automatically guaranteed to be a directly playable media URL. Some providers return a media playlist or file, while others may return an intermediate link that needs provider-specific resolution. The consuming MSA/player should validate candidates and pass through the supplied headers where required.
+
 ## License
 
 Licensed under the **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)** license.

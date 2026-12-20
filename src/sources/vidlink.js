@@ -26,12 +26,24 @@ export async function getStream(args) {
             if (stream.playlist && !seenUrls.has(stream.playlist)) {
                 seenUrls.add(stream.playlist);
                 const isDash = stream.type === 'dash' || stream.deliveryType === 'dash' || stream.playlist.includes('.mpd');
+                const playbackMetadata = stream.playbackMetadata || {};
+                const language = playbackMetadata.audioLanguage
+                    ?? playbackMetadata.audio_language
+                    ?? playbackMetadata.language
+                    ?? stream.audioLanguage
+                    ?? stream.audio_language
+                    ?? stream.language;
                 allUrls.push({
                     url: stream.playlist,
-                    quality: stream.playbackMetadata?.resolutions?.[0] ? `${stream.playbackMetadata.resolutions[0]}p` : 'Auto',
+                    quality: playbackMetadata.resolutions?.[0] ? `${playbackMetadata.resolutions[0]}p` : 'Auto',
                     server: `Vidlink ${isDash ? 'DASH' : 'HLS'}`,
                     type: isDash ? 'dash' : 'hls',
                     headers: stream.playlistHeaders || {},
+                    ...(language ? { language, languageSource: 'provider' } : {}),
+                    ...(playbackMetadata.audioLanguages || stream.audioLanguages
+                        ? { audioLanguages: playbackMetadata.audioLanguages || stream.audioLanguages } : {}),
+                    ...(playbackMetadata.audioTracks || stream.audioTracks
+                        ? { audioTracks: playbackMetadata.audioTracks || stream.audioTracks } : {}),
                 });
             }
 
@@ -45,12 +57,24 @@ export async function getStream(args) {
                     const qData = stream.qualities[q];
                     if (!qData?.url || seenUrls.has(qData.url)) continue;
                     seenUrls.add(qData.url);
+                    const language = qData.audioLanguage
+                        ?? qData.audio_language
+                        ?? qData.language
+                        ?? qData.lang
+                        ?? stream.audioLanguage
+                        ?? stream.audio_language
+                        ?? stream.language;
                     allUrls.push({
                         url: qData.url,
                         quality: `${q}p`,
                         server: `Vidlink ${q}p`,
                         type: qData.type || 'mp4',
                         headers: qData.headers || {},
+                        ...(language ? { language, languageSource: 'provider' } : {}),
+                        ...(qData.audioLanguages || stream.audioLanguages
+                            ? { audioLanguages: qData.audioLanguages || stream.audioLanguages } : {}),
+                        ...(qData.audioTracks || stream.audioTracks
+                            ? { audioTracks: qData.audioTracks || stream.audioTracks } : {}),
                     });
                 }
             }

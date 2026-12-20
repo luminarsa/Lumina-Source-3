@@ -6,6 +6,36 @@ import { probeSource } from "./health.js";
 import { fetchSubtitles, getSubPathsMovie, getSubPathsTv } from "./subtitles.js";
 import { createStreamArgs } from "./utils/helpers.js";
 
+function normalizeStreamCandidate(candidate) {
+    if (!candidate) return null;
+    const item = typeof candidate === 'string' ? { url: candidate } : candidate;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+    const rawUrl = item.url || item.file || item.stream || item.src;
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null;
+    const url = rawUrl.trim();
+    const lowerUrl = url.toLowerCase();
+    const type = item.type || (/\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : undefined));
+    const explicitLanguage = item.audioLanguage ?? item.audio_language ?? item.language ?? item.lang;
+    const subtitles = Array.isArray(item.subtitles) ? item.subtitles : undefined;
+    const subtitleLanguages = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages : (subtitles ? [...new Set(subtitles.map(track => track?.language || track?.lang || track?.label).filter(Boolean))] : undefined);
+    const audioLanguages = Array.isArray(item.audioLanguages) ? item.audioLanguages : (Array.isArray(item.languages) ? item.languages : undefined);
+    return { ...item, url, quality: item.quality || 'Auto', ...(type ? { type } : {}), headers: item.headers && typeof item.headers === 'object' ? item.headers : {},
+        ...(explicitLanguage ? { language: item.language || explicitLanguage, audioLanguage: item.audioLanguage || explicitLanguage } : {}),
+        ...(audioLanguages ? { audioLanguages } : {}), ...(subtitleLanguages?.length ? { subtitleLanguages } : {}) };
+}
+
+function normalizeStreamResult(result) {
+    if (!result || typeof result !== 'object') return result;
+    const rawCandidates = Array.isArray(result.allUrls) && result.allUrls.length ? result.allUrls : (Array.isArray(result.streams) && result.streams.length ? result.streams : (Array.isArray(result.sources) && result.sources.length ? result.sources : [result]));
+    const candidates = rawCandidates.map(normalizeStreamCandidate).filter(Boolean);
+    if (!candidates.length) return result;
+    const primary = candidates.find(item => item.url === result.url) || candidates[0];
+    const normalized = { ...result, url: result.url || primary.url, headers: result.headers || primary.headers || {}, server: result.server || primary.server, quality: result.quality || primary.quality || 'Auto', ...(result.type || primary.type ? { type: result.type || primary.type } : {}), allUrls: candidates };
+    for (const key of ['language','languageSource','audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitles','codec','bitrate','size','direct','skipProxy']) {
+        if (normalized[key] === undefined && primary[key] !== undefined) normalized[key] = primary[key];
+    }
+    return normalized;
+}
 const ACTIVE_SOURCES = SOURCES.filter(cfg => !cfg.disabled);
 
 const SOURCE_MODULES = Object.fromEntries(
@@ -100,10 +130,7 @@ export default class VylaSDK {
         if (!mod) throw new Error(`Source module for key "${key}" not found`);
         const streamArgs = await createStreamArgs(cfg, this, id, s, e, clientIP);
         const result = await mod.getStream(streamArgs);
-        if (result && typeof result === 'object') {
-            delete result.subtitles;
-        }
-        return result;
+        return normalizeStreamResult(result);
     }
     async getSubtitles(id, s = null, e = null) {
         const paths = s != null && e != null
