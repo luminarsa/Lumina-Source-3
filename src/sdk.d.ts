@@ -33,7 +33,9 @@ export interface SubtitleResult {
     url?: string;
     lang?: string;
     language?: string;
-    type?: "vtt" | "srt" | "ass" | "ssa";
+    type?: "vtt" | "srt" | "ass" | "ssa" | string;
+    format?: string;
+    default?: boolean;
     source?: string;
     [key: string]: unknown;
 }
@@ -53,6 +55,7 @@ export interface StreamCandidate {
     audioTracks?: Array<Record<string, unknown>>;
     subtitleLanguages?: string[];
     subtitles?: SubtitleResult[];
+    subtitleTracks?: SubtitleResult[];
     audio?: string | Record<string, unknown>;
     codec?: string;
     bitrate?: number | string;
