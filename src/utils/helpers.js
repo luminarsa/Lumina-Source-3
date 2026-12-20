@@ -622,6 +622,25 @@ const TAG_PATTERNS = [
     [/\bhindi\b/i, 'Hindi'],
     [/\benglish\b/i, 'English'],
     [/\bindonesian\b|\bsubtitle\s+indonesia\b|\bsub(?:title)?\s*indo(?:nesia)?\b/i, 'Indonesian'],
+    [/\btamil\b|\btam\b/i, 'Tamil'],
+    [/\btelugu\b|\btel\b/i, 'Telugu'],
+    [/\bmalayalam\b|\bmal\b/i, 'Malayalam'],
+    [/\bkannada\b|\bkan\b/i, 'Kannada'],
+    [/\bbengali\b|\bbangla\b|\bben\b/i, 'Bengali'],
+    [/\bjapanese\b|\bjpn\b/i, 'Japanese'],
+    [/\bkorean\b|\bkor\b/i, 'Korean'],
+    [/\bchinese\b|\bmandarin\b|\bchi\b/i, 'Chinese'],
+    [/\bspanish\b|\bspa\b/i, 'Spanish'],
+    [/\bfrench\b|\bfre\b/i, 'French'],
+    [/\bgerman\b|\bger\b/i, 'German'],
+    [/\bportuguese\b|\bpor\b/i, 'Portuguese'],
+    [/\barabic\b|\bara\b/i, 'Arabic'],
+    [/\brussian\b|\brus\b/i, 'Russian'],
+    [/\bthai\b|\btha\b/i, 'Thai'],
+    [/\bvietnamese\b|\bvie\b/i, 'Vietnamese'],
+    [/\burdu\b/i, 'Urdu'],
+    [/\bturkish\b|\btur\b/i, 'Turkish'],
+    [/\bfilipino\b|\btagalog\b|\bfil\b/i, 'Filipino'],
 ];
 
 export function extractTags(...parts) {
@@ -771,6 +790,14 @@ export function toStreamResult(items, serverLabel, defaultHeaders = {}) {
             const quality = tags.find(t => /^(2160p|1080p|720p|540p|480p|400p|360p)$/i.test(t)) || 'Auto';
             const lower = it.url.toLowerCase();
             const type = lower.includes('.m3u8') ? 'hls' : (lower.includes('.mpd') ? 'dash' : 'mp4');
+            const explicitLanguage = it.audioLanguage ?? it.audio_language ?? it.language ?? it.lang;
+            const language = explicitLanguage ?? tags.find(tag => [
+                'English', 'Hindi', 'Indonesian', 'Tamil', 'Telugu', 'Malayalam',
+                'Kannada', 'Bengali', 'Japanese', 'Korean', 'Chinese', 'Spanish',
+                'French', 'German', 'Portuguese', 'Arabic', 'Russian', 'Thai',
+                'Vietnamese', 'Urdu', 'Turkish', 'Filipino',
+            ].includes(tag));
+
             return {
                 url: it.url,
                 server: it.name ? `${serverLabel} - ${it.name}` : serverLabel,
@@ -778,6 +805,13 @@ export function toStreamResult(items, serverLabel, defaultHeaders = {}) {
                 quality,
                 type,
                 headers: it.headers || defaultHeaders,
+                ...(language ? { language } : {}),
+                ...(explicitLanguage ? { languageSource: 'provider' } : (language ? { languageSource: 'label' } : {})),
+                ...(it.audioLanguage ? { audioLanguage: it.audioLanguage } : {}),
+                ...(it.audioLanguages ? { audioLanguages: it.audioLanguages } : {}),
+                ...(it.languages ? { languages: it.languages } : {}),
+                ...(it.audioTracks ? { audioTracks: it.audioTracks } : {}),
+                ...(it.subtitles ? { subtitles: it.subtitles } : {}),
             };
         });
     return formatStreamResult(mapped, defaultHeaders);
