@@ -53,6 +53,7 @@ function normalizeStreamResult(result) {
 
     for (const key of [
         'language',
+        'languageSource',
         'audioLanguage',
         'audioLanguages',
         'languages',
