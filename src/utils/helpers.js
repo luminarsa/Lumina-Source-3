@@ -751,39 +751,24 @@ export async function resolveIntermediateLinks(items, limit = 12) {
 
 export function toStreamResult(items, serverLabel, defaultHeaders = {}) {
     if (!Array.isArray(items) || !items.length) return null;
-    const mapped = items
-        .filter(it => it && typeof it.url === 'string' && it.url.startsWith('http'))
-        .map(it => {
-            const labelTags = extractTags(it.name || '', it.title || '', it.label || '');
-            const tags = Array.isArray(it.tags)
-                ? [...new Set([...it.tags, ...labelTags])]
-                : extractTags(it.name || '', it.title || '', it.url);
-            const quality = tags.find(t => /^(2160p|1080p|720p|540p|480p|400p|360p)$/i.test(t)) || 'Auto';
-            const lower = it.url.toLowerCase();
-            const type = lower.includes('.m3u8') ? 'hls' : (lower.includes('.mpd') ? 'dash' : 'mp4');
-            const explicitLanguage = it.audioLanguage ?? it.audio_language ?? it.language ?? it.lang;
-            const language = explicitLanguage ?? labelTags.find(tag => [
-                'English', 'Hindi', 'Indonesian', 'Tamil', 'Telugu', 'Malayalam',
-                'Kannada', 'Bengali', 'Japanese', 'Korean', 'Chinese', 'Spanish',
-                'French', 'German', 'Portuguese', 'Arabic', 'Russian', 'Thai',
-                'Vietnamese', 'Urdu', 'Turkish', 'Filipino',
-            ].includes(tag));
-
-            return {
-                url: it.url,
-                server: it.name ? `${serverLabel} - ${it.name}` : serverLabel,
-                label: it.name || serverLabel,
-                quality,
-                type,
-                headers: it.headers || defaultHeaders,
-                ...(language ? { language } : {}),
-                ...(explicitLanguage ? { languageSource: 'provider' } : (language ? { languageSource: 'label' } : {})),
-                ...(it.audioLanguage ? { audioLanguage: it.audioLanguage } : {}),
-                ...(it.audioLanguages ? { audioLanguages: it.audioLanguages } : {}),
-                ...(it.languages ? { languages: it.languages } : {}),
-                ...(it.audioTracks ? { audioTracks: it.audioTracks } : {}),
-                ...(it.subtitles ? { subtitles: it.subtitles } : {}),
-            };
-        });
+    const mapped = items.filter(it => it && typeof it.url === 'string' && it.url.startsWith('http')).map(it => {
+        const labelTags = extractTags(it.name || '', it.title || '', it.label || '');
+        const tags = Array.isArray(it.tags) ? [...new Set([...it.tags, ...labelTags])] : extractTags(it.name || '', it.title || '', it.url);
+        const quality = it.quality || tags.find(t => /^(2160p|1080p|720p|540p|480p|400p|360p)$/i.test(t)) || 'Auto';
+        const lower = it.url.toLowerCase();
+        const type = it.type || (/\\.m3u8(?:[?#]|$)/i.test(lower) ? 'hls' : (/\\.mpd(?:[?#]|$)/i.test(lower) ? 'dash' : undefined));
+        const explicitLanguage = it.audioLanguage ?? it.audio_language ?? it.language ?? it.lang;
+        const inferredLanguage = labelTags.find(tag => ['English','Hindi','Indonesian','Tamil','Telugu','Malayalam','Kannada','Bengali','Japanese','Korean','Chinese','Spanish','French','German','Portuguese','Arabic','Russian','Thai','Vietnamese','Urdu','Turkish','Filipino'].includes(tag));
+        const language = explicitLanguage || inferredLanguage;
+        const candidate = { ...it, url: it.url, server: it.server || (it.name ? `${serverLabel} - ${it.name}` : serverLabel), label: it.label || it.name || serverLabel, quality, ...(type ? { type } : {}), headers: it.headers && typeof it.headers === 'object' ? it.headers : defaultHeaders };
+        if (language) candidate.language = it.language || language;
+        if (explicitLanguage) { candidate.audioLanguage = it.audioLanguage || explicitLanguage; candidate.languageSource = 'provider'; }
+        else if (language && !it.languageSource) candidate.languageSource = 'label';
+        for (const key of ['audioLanguage','audioLanguages','languages','audioTracks','subtitleLanguages','subtitles','subtitleTracks','codec','bitrate','size','direct','skipProxy','audio']) {
+            if (it[key] !== undefined && it[key] !== null) candidate[key] = it[key];
+        }
+        if (!candidate.subtitleLanguages && Array.isArray(candidate.subtitles)) candidate.subtitleLanguages = [...new Set(candidate.subtitles.map(track => track?.language || track?.lang || track?.label).filter(Boolean))];
+        return candidate;
+    });
     return formatStreamResult(mapped, defaultHeaders);
 }
