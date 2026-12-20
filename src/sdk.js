@@ -4,7 +4,7 @@ import EMBEDS, { EMBED_MAP } from "./embed_config.js";
 import { fetchDownloads } from "./downloads/downloads.js";
 import { probeSource } from "./health.js";
 import { fetchSubtitles, getSubPathsMovie, getSubPathsTv } from "./subtitles.js";
-import { createStreamArgs } from "./utils/helpers.js";
+import { createStreamArgs, extractStreamMetadata } from "./utils/helpers.js";
 
 function normalizeStreamCandidate(candidate) {
     if (!candidate) return null;
@@ -19,8 +19,9 @@ function normalizeStreamCandidate(candidate) {
     const subtitles = Array.isArray(item.subtitles) ? item.subtitles : undefined;
     const subtitleLanguages = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages : (subtitles ? [...new Set(subtitles.map(track => track?.language || track?.lang || track?.label).filter(Boolean))] : undefined);
     const audioLanguages = Array.isArray(item.audioLanguages) ? item.audioLanguages : (Array.isArray(item.languages) ? item.languages : undefined);
-    return { ...item, url, quality: item.quality || 'Auto', ...(type ? { type } : {}), headers: item.headers && typeof item.headers === 'object' ? item.headers : {},
-        ...(explicitLanguage ? { language: item.language || explicitLanguage, audioLanguage: item.audioLanguage || explicitLanguage } : {}),
+    const extracted = extractStreamMetadata(item);
+    return { ...item, ...extracted, url, quality: item.quality || 'Auto', ...(type ? { type } : {}), headers: item.headers && typeof item.headers === 'object' ? item.headers : {},
+        ...(explicitLanguage ? { language: item.language || explicitLanguage, audioLanguage: item.audioLanguage || explicitLanguage, languageSource: item.languageSource || 'provider' } : {}),
         ...(audioLanguages ? { audioLanguages } : {}), ...(subtitleLanguages?.length ? { subtitleLanguages } : {}) };
 }
 
