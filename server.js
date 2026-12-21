@@ -151,28 +151,36 @@ async function handleResolverProxy(req, res, requestUrl) {
         });
         const contentType = upstream.headers.get('content-type') || '';
         const baseUrl = publicBaseUrl(req);
-        if (upstream.ok && (contentType.toLowerCase().includes('mpegurl')
-            || contentType.toLowerCase().includes('m3u8'))) {
-            const body = await upstream.text();
-            if (body.trimStart().startsWith('#EXTM3U')) {
-                const wrap = (reference) => {
-                    const child = new URL(reference, upstream.url || target).href;
-                    return buildResolverProxyUrl(child, extraHeaders, baseUrl);
-                };
-                const rewritten = body
-                    .replace(/^(?!#)(\S+)$/gm, line => wrap(line))
-                    .replace(/URI="([^"]+)"/g, (_match, reference) => `URI="${wrap(reference)}"`);
-                res.writeHead(200, {
-                    'Content-Type': 'application/vnd.apple.mpegurl',
-                    'Access-Control-Allow-Origin': '*',
-                    'Cache-Control': 'no-store',
-                });
-                return res.end(rewritten);
+        const reader = upstream.body?.getReader();
+        const first = reader ? await reader.read() : { done: true };
+        const head = first.value
+            ? new TextDecoder().decode(first.value.subarray(0, 128)).trimStart()
+            : '';
+        const isPlaylist = contentType.toLowerCase().includes('mpegurl')
+            || contentType.toLowerCase().includes('m3u8')
+            || head.startsWith('#EXTM3U');
+
+        if (upstream.ok && isPlaylist) {
+            const chunks = first.value ? [Buffer.from(first.value)] : [];
+            if (reader) {
+                for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+                    chunks.push(Buffer.from(chunk.value));
+                }
             }
-            // Some hosts omit the playlist MIME type; the body sniff above still
-            // protects the common case without buffering binary media.
-            res.writeHead(upstream.status, { 'Content-Type': contentType || 'application/octet-stream' });
-            return res.end(body);
+            const body = Buffer.concat(chunks).toString('utf8');
+            const wrap = (reference) => {
+                const child = new URL(reference, upstream.url || target).href;
+                return buildResolverProxyUrl(child, extraHeaders, baseUrl);
+            };
+            const rewritten = body
+                .replace(/^(?!#)(\\S+)$/gm, line => wrap(line))
+                .replace(/URI="([^"]+)"/g, (_match, reference) => `URI="${wrap(reference)}"`);
+            res.writeHead(200, {
+                'Content-Type': 'application/vnd.apple.mpegurl',
+                'Access-Control-Allow-Origin': '*',
+                'Cache-Control': 'no-store',
+            });
+            return res.end(rewritten);
         }
 
         const passHeaders = {};
@@ -182,8 +190,16 @@ async function handleResolverProxy(req, res, requestUrl) {
         }
         passHeaders['Access-Control-Allow-Origin'] = '*';
         res.writeHead(upstream.status, passHeaders);
-        if (!upstream.body) return res.end();
-        return Readable.fromWeb(upstream.body).on('error', () => res.destroy()).pipe(res);
+        if (first.done) return res.end();
+        res.write(first.value);
+        if (reader) {
+            for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+                if (!res.write(chunk.value)) {
+                    await new Promise(resolve => res.once('drain', resolve));
+                }
+            }
+        }
+        return res.end();
     } catch (error) {
         if (!res.headersSent) return sendJson(res, 502, { error: error.message || 'Resolver proxy request failed' });
         res.destroy();
