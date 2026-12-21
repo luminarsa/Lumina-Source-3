@@ -6,7 +6,7 @@ import { probeSource } from "./health.js";
 import { fetchSubtitles, getSubPathsMovie, getSubPathsTv } from "./subtitles.js";
 import { createStreamArgs, extractStreamMetadata } from "./utils/helpers.js";
 
-function inferMediaType(url, explicitType) {
+export function inferMediaType(url, explicitType) {
     let path = '';
     try { path = new URL(url).pathname.toLowerCase(); } catch {}
     const extensionTypes = [['.m3u8', 'hls'], ['.mpd', 'dash'], ['.mp4', 'mp4'], ['.m4v', 'm4v'], ['.webm', 'webm'], ['.mkv', 'mkv']];
@@ -18,7 +18,7 @@ function inferMediaType(url, explicitType) {
     return aliases[value] || (['hls', 'dash', 'mp4', 'm4v', 'webm', 'mkv'].includes(value) ? value : undefined);
 }
 
-function normalizeStreamCandidate(candidate) {
+export function normalizeStreamCandidate(candidate) {
     if (!candidate) return null;
     const item = typeof candidate === 'string' ? { url: candidate } : candidate;
     if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
