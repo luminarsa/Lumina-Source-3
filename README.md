@@ -211,3 +211,10 @@ while (true) {
 ```
 
 Disconnecting the client stops Vyla from scheduling additional resolver work. Resolver calls already in progress are allowed to finish because the current provider SDK methods do not accept a shared AbortSignal; provider-level cancellation can be added separately if the SDK supports it safely.
+
+
+## Resolver-owned playback proxy
+
+Bulk JSON and incremental SSE stream candidates preserve their direct `url` and also include `proxy_url` / `resolver_proxy_url` pointing to the VYLA-owned `GET /api/v1/proxy` endpoint. `requires_proxy` is true when a candidate has source-specific request headers that the browser cannot reliably supply; otherwise the direct URL remains the preferred candidate and the proxy is available as a fallback.
+
+The proxy streams MP4, M4V, WebM and other media responses without buffering the full file, forwards HTTP Range requests, and rewrites HLS playlist, segment and key URLs through the same resolver-owned endpoint. When `API_KEY` or `PROXY_SIGNING_SECRET` is configured, generated proxy URLs carry a time-limited HMAC signature so the player does not need the upstream API key. Configure `PUBLIC_BASE_URL` to the public VYLA service origin when deployed behind a reverse proxy. MSA only forwards these URLs; it never relays media.

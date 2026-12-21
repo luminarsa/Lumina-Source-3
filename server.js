@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { Readable } from 'node:stream';
 import VylaSDK from './src/sdk.js';
 import { runConcurrent } from './src/concurrent.js';
 
@@ -15,6 +16,196 @@ function boundedInteger(value, fallback, min, max) {
 
 const BULK_CONCURRENCY = boundedInteger(process.env.BULK_CONCURRENCY, 3, 1, 5);
 const BULK_TIMEOUT_MS = boundedInteger(process.env.BULK_TIMEOUT_MS, 20000, 1000, 60000);
+const PROXY_TTL_SECONDS = boundedInteger(process.env.PROXY_URL_TTL_SECONDS, 3600, 60, 86400);
+const PROXY_SECRET = process.env.PROXY_SIGNING_SECRET || API_KEY;
+const PROXY_BLOCKED_HEADERS = new Set(['host', 'content-length', 'connection', 'range']);
+
+function publicBaseUrl(req) {
+    const configured = String(process.env.PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '');
+    if (configured) return configured;
+    const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+    const host = forwardedHost || req.headers.host || '';
+    const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+    const protocol = forwardedProto || 'https';
+    return host ? `${protocol}://${host}` : '';
+}
+
+function normalizedProxyHeaders(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+    return Object.fromEntries(Object.entries(value).filter(([key, item]) =>
+        !PROXY_BLOCKED_HEADERS.has(key.toLowerCase())
+        && (typeof item === 'string' || item === null)
+    ));
+}
+
+function proxySignature(target, headersJson, expires) {
+    return createHmac('sha256', PROXY_SECRET)
+        .update(`${target}\n${headersJson}\n${expires}`)
+        .digest('hex');
+}
+
+function buildResolverProxyUrl(target, headers, baseUrl) {
+    const headersJson = JSON.stringify(normalizedProxyHeaders(headers));
+    const params = new URLSearchParams({ url: target });
+    if (headersJson !== '{}') params.set('headers', headersJson);
+    if (PROXY_SECRET) {
+        const expires = String(Math.floor(Date.now() / 1000) + PROXY_TTL_SECONDS);
+        params.set('expires', expires);
+        params.set('sig', proxySignature(target, headersJson, expires));
+    }
+    return `${baseUrl}/api/v1/proxy?${params.toString()}`;
+}
+
+function decorateStream(stream, baseUrl) {
+    if (!stream || typeof stream !== 'object' || typeof stream.url !== 'string') return stream;
+    if (!/^https?:\/\//i.test(stream.url) || stream.skipProxy === true || stream.skip_proxy === true) return stream;
+    const suppliedHeaders = stream.headers && typeof stream.headers === 'object' && Object.keys(stream.headers).length
+        ? stream.headers
+        : (stream.request_headers || stream.headers);
+    const headers = normalizedProxyHeaders(suppliedHeaders);
+    const existing = stream.resolver_proxy_url || stream.proxy_url || stream.proxyUrl || stream.playback_proxy_url;
+    const proxyUrl = typeof existing === 'string' && existing.trim()
+        ? existing.trim()
+        : buildResolverProxyUrl(stream.url, headers, baseUrl);
+    const requiresProxy = Boolean(
+        stream.requires_proxy || stream.proxy_required || Object.keys(headers).length
+    );
+    return {
+        ...stream,
+        proxy_url: proxyUrl,
+        resolver_proxy_url: proxyUrl,
+        requires_proxy: requiresProxy,
+        proxy_required: requiresProxy,
+    };
+}
+
+function proxyRequestHeaders(target, extraHeaders, rangeHeader) {
+    const origin = new URL(target).origin;
+    const headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+        Referer: `${origin}/`,
+    };
+    for (const [key, value] of Object.entries(normalizedProxyHeaders(extraHeaders))) {
+        for (const current of Object.keys(headers)) {
+            if (current.toLowerCase() === key.toLowerCase()) delete headers[current];
+        }
+        if (value !== null) headers[key] = value;
+    }
+    if (rangeHeader) headers.Range = rangeHeader;
+    return headers;
+}
+
+function validProxySignature(target, headersJson, expires, signature) {
+    if (!PROXY_SECRET) return true;
+    const expiry = Number(expires);
+    if (!Number.isSafeInteger(expiry) || expiry < Math.floor(Date.now() / 1000)
+        || expiry > Math.floor(Date.now() / 1000) + PROXY_TTL_SECONDS + 60) return false;
+    const expected = Buffer.from(proxySignature(target, headersJson, String(expires)), 'hex');
+    let supplied;
+    try { supplied = Buffer.from(String(signature || ''), 'hex'); } catch { return false; }
+    return expected.length === supplied.length && timingSafeEqual(expected, supplied);
+}
+
+function isSafeProxyTarget(value) {
+    try {
+        const parsed = new URL(value);
+        if (!['http:', 'https:'].includes(parsed.protocol)) return false;
+        const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+        if (host === 'localhost' || host.endsWith('.localhost') || host === '::1'
+            || host === '0.0.0.0' || host.startsWith('127.')
+            || host.startsWith('10.') || host.startsWith('192.168.')
+            || host.startsWith('169.254.')) return false;
+        const match = host.match(/^172\.(\d+)\./);
+        if (match && Number(match[1]) >= 16 && Number(match[1]) <= 31) return false;
+        return true;
+    } catch { return false; }
+}
+
+async function handleResolverProxy(req, res, requestUrl) {
+    const target = requestUrl.searchParams.get('url') || '';
+    const headersJson = requestUrl.searchParams.get('headers') || '{}';
+    const expires = requestUrl.searchParams.get('expires') || '';
+    const signature = requestUrl.searchParams.get('sig') || '';
+    if (!isSafeProxyTarget(target)) return sendJson(res, 400, { error: 'Invalid proxy target URL' });
+    if (PROXY_SECRET && !validProxySignature(target, headersJson, expires, signature)) {
+        return sendJson(res, 403, { error: 'Invalid or expired resolver proxy URL' });
+    }
+
+    let extraHeaders;
+    try {
+        extraHeaders = JSON.parse(headersJson);
+    } catch {
+        return sendJson(res, 400, { error: 'Invalid proxy headers' });
+    }
+    if (!extraHeaders || typeof extraHeaders !== 'object' || Array.isArray(extraHeaders)) {
+        return sendJson(res, 400, { error: 'Invalid proxy headers' });
+    }
+
+    const controller = new AbortController();
+    res.once('close', () => controller.abort());
+    try {
+        const upstream = await fetch(target, {
+            headers: proxyRequestHeaders(target, extraHeaders, req.headers.range),
+            redirect: 'follow',
+            signal: controller.signal,
+        });
+        const contentType = upstream.headers.get('content-type') || '';
+        const baseUrl = publicBaseUrl(req);
+        const reader = upstream.body?.getReader();
+        const first = reader ? await reader.read() : { done: true };
+        const head = first.value
+            ? new TextDecoder().decode(first.value.subarray(0, 128)).trimStart()
+            : '';
+        const isPlaylist = contentType.toLowerCase().includes('mpegurl')
+            || contentType.toLowerCase().includes('m3u8')
+            || head.startsWith('#EXTM3U');
+
+        if (upstream.ok && isPlaylist) {
+            const chunks = first.value ? [Buffer.from(first.value)] : [];
+            if (reader) {
+                for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+                    chunks.push(Buffer.from(chunk.value));
+                }
+            }
+            const body = Buffer.concat(chunks).toString('utf8');
+            const wrap = (reference) => {
+                const child = new URL(reference, upstream.url || target).href;
+                return buildResolverProxyUrl(child, extraHeaders, baseUrl);
+            };
+            const rewritten = body
+                .replace(/^(?!#)(\S+)$/gm, line => wrap(line))
+                .replace(/URI="([^"]+)"/g, (_match, reference) => `URI="${wrap(reference)}"`);
+            res.writeHead(200, {
+                'Content-Type': 'application/vnd.apple.mpegurl',
+                'Access-Control-Allow-Origin': '*',
+                'Cache-Control': 'no-store',
+            });
+            return res.end(rewritten);
+        }
+
+        const passHeaders = {};
+        for (const name of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'last-modified', 'etag']) {
+            const value = upstream.headers.get(name);
+            if (value) passHeaders[name] = value;
+        }
+        passHeaders['Access-Control-Allow-Origin'] = '*';
+        res.writeHead(upstream.status, passHeaders);
+        if (first.done) return res.end();
+        res.write(first.value);
+        if (reader) {
+            for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+                if (!res.write(chunk.value)) {
+                    await new Promise(resolve => res.once('drain', resolve));
+                }
+            }
+        }
+        return res.end();
+    } catch (error) {
+        if (!res.headersSent) return sendJson(res, 502, { error: error.message || 'Resolver proxy request failed' });
+        res.destroy();
+    }
+}
+
 
 const sdk = new VylaSDK({
     tmdbApiKey: process.env.TMDB_API_KEY,
@@ -69,14 +260,14 @@ function toStreamList(stream) {
     return stream.url ? [stream] : [];
 }
 
-async function resolveBulkSource(source, tmdbId, season, episode, clientIP) {
+async function resolveBulkSource(source, tmdbId, season, episode, clientIP, proxyBaseUrl) {
     const startedAt = Date.now();
     try {
         const stream = await withTimeout(
             sdk.getStream(source.key, tmdbId, season, episode, clientIP),
             BULK_TIMEOUT_MS,
         );
-        const streams = toStreamList(stream);
+        const streams = toStreamList(stream).map(candidate => decorateStream(candidate, proxyBaseUrl));
         if (!streams.length) {
             return {
                 source: source.key,
@@ -115,11 +306,11 @@ function prioritizeSources(sources) {
     );
 }
 
-async function resolveBulk(sources, tmdbId, season, episode, clientIP, options = {}) {
+async function resolveBulk(sources, tmdbId, season, episode, clientIP, proxyBaseUrl, options = {}) {
     const orderedSources = prioritizeSources(sources);
     const { results } = await runConcurrent(
         orderedSources,
-        source => resolveBulkSource(source, tmdbId, season, episode, clientIP),
+        source => resolveBulkSource(source, tmdbId, season, episode, clientIP, proxyBaseUrl),
         {
             concurrency: BULK_CONCURRENCY,
             onResult: options.onResult,
@@ -213,6 +404,7 @@ async function streamBulk(req, res, sources, tmdbId, season, episode, clientIP) 
             season,
             episode,
             clientIP,
+            publicBaseUrl(req),
             {
                 shouldContinue: () => clientConnected,
                 onResult: async (result, progress) => {
@@ -270,6 +462,13 @@ async function handle(req, res) {
             service: 'Lumina Source',
             version: '1.0.0',
         });
+    }
+
+    if (req.method === 'GET' && pathname === '/api/v1/proxy') {
+        if (!PROXY_SECRET && !authorized(req)) {
+            return sendJson(res, 401, { error: 'Unauthorized' });
+        }
+        return handleResolverProxy(req, res, url);
     }
 
     if (!authorized(req)) {
@@ -356,7 +555,7 @@ async function handle(req, res) {
             return streamBulk(req, res, sources, tmdbId, season, episode, clientIP);
         }
 
-        const payload = await resolveBulk(sources, tmdbId, season, episode, clientIP);
+        const payload = await resolveBulk(sources, tmdbId, season, episode, clientIP, publicBaseUrl(req));
         return sendJson(res, payload.success ? 200 : 502, payload);
     }
 
@@ -366,7 +565,14 @@ async function handle(req, res) {
     }
 
     try {
-        const result = await sdk.getStream(sourceKey, tmdbId, season, episode, clientIP);
+        const rawResult = await sdk.getStream(sourceKey, tmdbId, season, episode, clientIP);
+        const result = rawResult && typeof rawResult === 'object' ? { ...rawResult } : rawResult;
+        if (result && typeof result === 'object') {
+            for (const key of ['allUrls', 'streams', 'sources']) {
+                if (Array.isArray(result[key])) result[key] = result[key].map(candidate => decorateStream(candidate, publicBaseUrl(req)));
+            }
+            if (typeof result.url === 'string') Object.assign(result, decorateStream(result, publicBaseUrl(req)));
+        }
         if (!result) {
             return sendJson(res, 404, {
                 success: false,
