@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runConcurrent } from '../src/concurrent.js';
-import { inferMediaType, normalizeStreamCandidate } from '../src/sdk.js';
+import { inferMediaType, isProviderProxyUrl, normalizeStreamCandidate } from '../src/sdk.js';
 
 test('emits each result as soon as its task completes while preserving result indexes', async () => {
     const items = ['slow', 'fast'];
@@ -74,4 +74,11 @@ test('rejects slowdown endpoints and keeps HEVC as codec rather than language', 
     assert.equal(stream.type, 'mp4');
     assert.equal(stream.codec, 'HEVC');
     assert.equal(stream.language, null);
+});
+
+test('recognizes provider-owned proxy endpoints and excludes the VYLA proxy', () => {
+    const provider = 'https://www.chillflix.pw/api/cinepro/proxy?px=abc';
+    assert.equal(isProviderProxyUrl(provider), true);
+    assert.equal(isProviderProxyUrl('https://cdn.example/episode.mp4'), false);
+    assert.equal(isProviderProxyUrl('https://lumina-source-3.onrender.com/api/v1/proxy?url=x', 'https://lumina-source-3.onrender.com'), false);
 });
