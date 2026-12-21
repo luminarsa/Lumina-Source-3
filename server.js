@@ -173,7 +173,7 @@ async function handleResolverProxy(req, res, requestUrl) {
                 return buildResolverProxyUrl(child, extraHeaders, baseUrl);
             };
             const rewritten = body
-                .replace(/^(?!#)(\\S+)$/gm, line => wrap(line))
+                .replace(/^(?!#)(\S+)$/gm, line => wrap(line))
                 .replace(/URI="([^"]+)"/g, (_match, reference) => `URI="${wrap(reference)}"`);
             res.writeHead(200, {
                 'Content-Type': 'application/vnd.apple.mpegurl',
