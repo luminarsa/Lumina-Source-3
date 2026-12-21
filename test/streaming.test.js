@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runConcurrent } from '../src/concurrent.js';
+import { inferMediaType, normalizeStreamCandidate } from '../src/sdk.js';
 
 test('emits each result as soon as its task completes while preserving result indexes', async () => {
     const items = ['slow', 'fast'];
@@ -52,4 +53,25 @@ test('does not schedule more tasks after the consumer disconnects', async () => 
     assert.equal(completed, 2);
     assert.equal(total, 5);
     assert.deepEqual(started, [1, 2]);
+});
+
+
+test('infers MP4-family containers from URL extensions and does not guess opaque URLs', () => {
+    assert.equal(inferMediaType('https://cdn.test/episode.mp4?token=1', 'file'), 'mp4');
+    assert.equal(inferMediaType('https://cdn.test/episode.m4v', 'mp4'), 'm4v');
+    assert.equal(inferMediaType('https://cdn.test/episode.webm', 'mp4'), 'webm');
+    assert.equal(inferMediaType('https://cdn.test/episode.mkv', 'mp4'), 'mkv');
+    assert.equal(inferMediaType('https://cdn.test/stream/s/opaque', 'file'), undefined);
+});
+
+test('rejects slowdown endpoints and keeps HEVC as codec rather than language', () => {
+    assert.equal(normalizeStreamCandidate({ url: 'https://st.111477.xyz/slowdown', type: 'mp4' }), null);
+    const stream = normalizeStreamCandidate({
+        url: 'https://cdn.test/episode.mp4',
+        type: 'file',
+        language: 'HEVC',
+    });
+    assert.equal(stream.type, 'mp4');
+    assert.equal(stream.codec, 'HEVC');
+    assert.equal(stream.language, null);
 });
