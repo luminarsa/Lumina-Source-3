@@ -183,7 +183,12 @@ async function handleResolverProxy(req, res, requestUrl) {
             return res.end(rewritten);
         }
 
-        const passHeaders = {};
+        const passHeaders = {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Expose-Headers': 'Accept-Ranges, Content-Length, Content-Range, Content-Type, ETag, Last-Modified',
+        };
+        // Preserve the upstream media type and byte-range contract. Never pass
+        // Content-Disposition: attachment through to the browser media element.
         for (const name of ['content-type', 'content-length', 'content-range', 'accept-ranges', 'last-modified', 'etag']) {
             const value = upstream.headers.get(name);
             if (value) passHeaders[name] = value;
@@ -462,6 +467,17 @@ async function handle(req, res) {
             service: 'Lumina Source',
             version: '1.0.0',
         });
+    }
+
+    if (req.method === 'OPTIONS' && pathname === '/api/v1/proxy') {
+        res.writeHead(204, {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+            'Access-Control-Allow-Headers': 'Range, Content-Type, Authorization',
+            'Access-Control-Expose-Headers': 'Accept-Ranges, Content-Length, Content-Range, Content-Type, ETag, Last-Modified',
+            'Access-Control-Max-Age': '86400',
+        });
+        return res.end();
     }
 
     if (req.method === 'GET' && pathname === '/api/v1/proxy') {
