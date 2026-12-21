@@ -527,7 +527,7 @@ export function formatStreamResult(streams, defaultHeaders = {}, extra = {}) {
         if (typeof itemUrl !== 'string' || !itemUrl.trim()) return null;
         const url = itemUrl.trim();
         const lowerUrl = url.toLowerCase();
-        const type = item.type || (/\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : undefined));
+        const type = item.type || (/\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : (/\.(?:mp4|m4v|webm|mkv)(?:[?#]|$)/i.test(lowerUrl) ? 'file' : undefined)));
         const explicitLanguage = item.audioLanguage ?? item.audio_language ?? item.language ?? item.lang;
         const metadata = {};
         for (const key of ['audioLanguage','audioLanguages','languages','audioTracks','languageSource','subtitleLanguages','subtitleSource','codec','bitrate','size','direct','skipProxy','proxy_url','proxyUrl','playback_proxy_url','audio','label','subtitles','subtitleTracks']) {
