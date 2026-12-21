@@ -106,9 +106,19 @@ async function resolveBulkSource(source, tmdbId, season, episode, clientIP) {
     }
 }
 
+const PRIORITY_SOURCE_ORDER = new Map([['cno', 0], ['hdhub', 1]]);
+
+function prioritizeSources(sources) {
+    return [...sources].sort((a, b) =>
+        (PRIORITY_SOURCE_ORDER.get(a.key.toLowerCase()) ?? 2)
+        - (PRIORITY_SOURCE_ORDER.get(b.key.toLowerCase()) ?? 2)
+    );
+}
+
 async function resolveBulk(sources, tmdbId, season, episode, clientIP, options = {}) {
+    const orderedSources = prioritizeSources(sources);
     const { results } = await runConcurrent(
-        sources,
+        orderedSources,
         source => resolveBulkSource(source, tmdbId, season, episode, clientIP),
         {
             concurrency: BULK_CONCURRENCY,
