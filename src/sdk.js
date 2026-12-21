@@ -14,7 +14,7 @@ function normalizeStreamCandidate(candidate) {
     if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null;
     const url = rawUrl.trim();
     const lowerUrl = url.toLowerCase();
-    const type = item.type || (/\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : undefined));
+    const type = item.type || (/\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : (/\.(?:mp4|m4v|webm|mkv)(?:[?#]|$)/i.test(lowerUrl) ? 'file' : undefined)));
     const explicitLanguage = item.audioLanguage ?? item.audio_language ?? item.language ?? item.lang;
     const subtitles = Array.isArray(item.subtitles) ? item.subtitles : undefined;
     const subtitleLanguages = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages : (subtitles ? [...new Set(subtitles.map(track => track?.language || track?.lang || track?.label).filter(Boolean))] : undefined);
