@@ -18,6 +18,20 @@ export function inferMediaType(url, explicitType) {
     return aliases[value] || (['hls', 'dash', 'mp4', 'm4v', 'webm', 'mkv'].includes(value) ? value : undefined);
 }
 
+export function isProviderProxyUrl(value, ownBaseUrl = '') {
+    if (typeof value !== 'string' || !value.trim()) return false;
+    try {
+        const parsed = new URL(value);
+        if (!['http:', 'https:'].includes(parsed.protocol)) return false;
+        if (ownBaseUrl) {
+            try { if (parsed.origin === new URL(ownBaseUrl).origin) return false; } catch {}
+        }
+        // A provider-owned proxy endpoint is already the media URL. Do not
+        // wrap it in a Lumina resolver proxy and relay its bytes again.
+        return parsed.pathname.toLowerCase().split('/').includes('proxy');
+    } catch { return false; }
+}
+
 export function normalizeStreamCandidate(candidate) {
     if (!candidate) return null;
     const item = typeof candidate === 'string' ? { url: candidate } : candidate;

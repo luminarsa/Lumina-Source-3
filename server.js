@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { Readable } from 'node:stream';
-import VylaSDK from './src/sdk.js';
+import VylaSDK, { isProviderProxyUrl } from './src/sdk.js';
 import { runConcurrent } from './src/concurrent.js';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -58,12 +58,34 @@ function buildResolverProxyUrl(target, headers, baseUrl) {
 
 function decorateStream(stream, baseUrl) {
     if (!stream || typeof stream !== 'object' || typeof stream.url !== 'string') return stream;
-    if (!/^https?:\/\//i.test(stream.url) || stream.skipProxy === true || stream.skip_proxy === true) return stream;
+    if (!/^https?:\/\//i.test(stream.url)) return stream;
     const suppliedHeaders = stream.headers && typeof stream.headers === 'object' && Object.keys(stream.headers).length
         ? stream.headers
         : (stream.request_headers || stream.headers);
     const headers = normalizedProxyHeaders(suppliedHeaders);
     const existing = stream.resolver_proxy_url || stream.proxy_url || stream.proxyUrl || stream.playback_proxy_url;
+    const providerProxy = isProviderProxyUrl(stream.url, baseUrl)
+        ? stream.url
+        : (isProviderProxyUrl(existing, baseUrl) ? existing : null);
+
+    // Provider proxy URLs (e.g. /api/cinepro/proxy) are already proxied by
+    // the source provider. Pass them through as the playback URL; never relay
+    // them through VYLA, even when resolver metadata includes browser headers.
+    if (providerProxy) {
+        return {
+            ...stream,
+            ...(providerProxy !== stream.url ? { original_url: stream.url } : {}),
+            url: providerProxy,
+            proxy_url: null,
+            resolver_proxy_url: null,
+            playback_proxy_url: null,
+            requires_proxy: false,
+            proxy_required: false,
+            skipProxy: true,
+        };
+    }
+
+    if (stream.skipProxy === true || stream.skip_proxy === true) return stream;
     const proxyUrl = typeof existing === 'string' && existing.trim()
         ? existing.trim()
         : buildResolverProxyUrl(stream.url, headers, baseUrl);
