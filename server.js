@@ -21,7 +21,7 @@ const PROXY_SECRET = process.env.PROXY_SIGNING_SECRET || API_KEY;
 const PROXY_BLOCKED_HEADERS = new Set(['host', 'content-length', 'connection', 'range']);
 
 function publicBaseUrl(req) {
-    const configured = String(process.env.PUBLIC_BASE_URL || '').trim().replace(/\\/+$/, '');
+    const configured = String(process.env.PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '');
     if (configured) return configured;
     const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
     const host = forwardedHost || req.headers.host || '';
@@ -40,7 +40,7 @@ function normalizedProxyHeaders(value) {
 
 function proxySignature(target, headersJson, expires) {
     return createHmac('sha256', PROXY_SECRET)
-        .update(`${target}\\n${headersJson}\\n${expires}`)
+        .update(`${target}\n${headersJson}\n${expires}`)
         .digest('hex');
 }
 
@@ -58,7 +58,7 @@ function buildResolverProxyUrl(target, headers, baseUrl) {
 
 function decorateStream(stream, baseUrl) {
     if (!stream || typeof stream !== 'object' || typeof stream.url !== 'string') return stream;
-    if (!/^https?:\\/\\//i.test(stream.url) || stream.skipProxy === true || stream.skip_proxy === true) return stream;
+    if (!/^https?:\/\//i.test(stream.url) || stream.skipProxy === true || stream.skip_proxy === true) return stream;
     const suppliedHeaders = stream.headers && typeof stream.headers === 'object' && Object.keys(stream.headers).length
         ? stream.headers
         : (stream.request_headers || stream.headers);
@@ -110,12 +110,12 @@ function isSafeProxyTarget(value) {
     try {
         const parsed = new URL(value);
         if (!['http:', 'https:'].includes(parsed.protocol)) return false;
-        const host = parsed.hostname.toLowerCase().replace(/^\\[|\\]$/g, '');
+        const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
         if (host === 'localhost' || host.endsWith('.localhost') || host === '::1'
             || host === '0.0.0.0' || host.startsWith('127.')
             || host.startsWith('10.') || host.startsWith('192.168.')
             || host.startsWith('169.254.')) return false;
-        const match = host.match(/^172\\.(\\d+)\\./);
+        const match = host.match(/^172\.(\d+)\./);
         if (match && Number(match[1]) >= 16 && Number(match[1]) <= 31) return false;
         return true;
     } catch { return false; }
@@ -160,7 +160,7 @@ async function handleResolverProxy(req, res, requestUrl) {
                     return buildResolverProxyUrl(child, extraHeaders, baseUrl);
                 };
                 const rewritten = body
-                    .replace(/^(?!#)(\\S+)$/gm, line => wrap(line))
+                    .replace(/^(?!#)(\S+)$/gm, line => wrap(line))
                     .replace(/URI="([^"]+)"/g, (_match, reference) => `URI="${wrap(reference)}"`);
                 res.writeHead(200, {
                     'Content-Type': 'application/vnd.apple.mpegurl',
