@@ -58,7 +58,7 @@ function buildResolverProxyUrl(target, headers, baseUrl) {
 
 function decorateStream(stream, baseUrl) {
     if (!stream || typeof stream !== 'object' || typeof stream.url !== 'string') return stream;
-    if (!/^https?:\\/\\//i.test(stream.url)) return stream;
+    if (!/^https?:\/\//i.test(stream.url)) return stream;
     const suppliedHeaders = stream.headers && typeof stream.headers === 'object' && Object.keys(stream.headers).length
         ? stream.headers
         : (stream.request_headers || stream.headers);
