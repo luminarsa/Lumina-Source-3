@@ -530,7 +530,7 @@ export function formatStreamResult(streams, defaultHeaders = {}, extra = {}) {
         const type = item.type || (/\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : undefined));
         const explicitLanguage = item.audioLanguage ?? item.audio_language ?? item.language ?? item.lang;
         const metadata = {};
-        for (const key of ['audioLanguage','audioLanguages','languages','audioTracks','languageSource','subtitleLanguages','subtitleSource','codec','bitrate','size','direct','skipProxy','audio','label','subtitles','subtitleTracks']) {
+        for (const key of ['audioLanguage','audioLanguages','languages','audioTracks','languageSource','subtitleLanguages','subtitleSource','codec','bitrate','size','direct','skipProxy','proxy_url','proxyUrl','playback_proxy_url','audio','label','subtitles','subtitleTracks']) {
             if (item[key] !== undefined && item[key] !== null) metadata[key] = item[key];
         }
         const extracted = extractStreamMetadata(item);
