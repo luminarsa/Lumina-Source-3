@@ -28,7 +28,7 @@ export function isProviderProxyUrl(value, ownBaseUrl = '') {
         }
         // A provider-owned proxy endpoint is already the media URL. Do not
         // wrap it in a Lumina resolver proxy and relay its bytes again.
-        return /(?:^|\\/)proxy(?:\\/|$)/i.test(parsed.pathname);
+        return parsed.pathname.toLowerCase().split('/').includes('proxy');
     } catch { return false; }
 }
 
