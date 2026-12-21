@@ -20,7 +20,9 @@ function normalizeStreamCandidate(candidate) {
     const subtitleLanguages = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages : (subtitles ? [...new Set(subtitles.map(track => track?.language || track?.lang || track?.label).filter(Boolean))] : undefined);
     const audioLanguages = Array.isArray(item.audioLanguages) ? item.audioLanguages : (Array.isArray(item.languages) ? item.languages : undefined);
     const extracted = extractStreamMetadata(item);
-    return { ...item, ...extracted, url, quality: item.quality || 'Auto', ...(type ? { type } : {}), headers: item.headers && typeof item.headers === 'object' ? item.headers : {},
+    return { ...item, ...extracted, url, quality: item.quality || 'Auto', ...(type ? { type } : {}), headers: item.headers && typeof item.headers === 'object' && Object.keys(item.headers).length
+            ? item.headers
+            : (item.request_headers && typeof item.request_headers === 'object' ? item.request_headers : {}),
         ...(explicitLanguage ? { language: item.language || explicitLanguage, audioLanguage: item.audioLanguage || explicitLanguage, languageSource: item.languageSource || 'provider' } : {}),
         ...(audioLanguages ? { audioLanguages } : {}), ...(subtitleLanguages?.length ? { subtitleLanguages } : {}) };
 }
