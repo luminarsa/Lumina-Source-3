@@ -6,24 +6,42 @@ import { probeSource } from "./health.js";
 import { fetchSubtitles, getSubPathsMovie, getSubPathsTv } from "./subtitles.js";
 import { createStreamArgs, extractStreamMetadata } from "./utils/helpers.js";
 
-function normalizeStreamCandidate(candidate) {
+export function inferMediaType(url, explicitType) {
+    let path = '';
+    try { path = new URL(url).pathname.toLowerCase(); } catch {}
+    const extensionTypes = [['.m3u8', 'hls'], ['.mpd', 'dash'], ['.mp4', 'mp4'], ['.m4v', 'm4v'], ['.webm', 'webm'], ['.mkv', 'mkv']];
+    const match = extensionTypes.find(([extension]) => path.endsWith(extension));
+    if (match) return match[1];
+    const value = String(explicitType || '').trim().toLowerCase();
+    const aliases = { 'video/mp4': 'mp4', 'video/x-m4v': 'm4v', 'video/webm': 'webm',
+        'video/x-matroska': 'mkv', 'application/vnd.apple.mpegurl': 'hls', m3u8: 'hls', mpd: 'dash' };
+    return aliases[value] || (['hls', 'dash', 'mp4', 'm4v', 'webm', 'mkv'].includes(value) ? value : undefined);
+}
+
+export function normalizeStreamCandidate(candidate) {
     if (!candidate) return null;
     const item = typeof candidate === 'string' ? { url: candidate } : candidate;
     if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
     const rawUrl = item.url || item.file || item.stream || item.src;
     if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null;
     const url = rawUrl.trim();
+    let parsedUrl;
+    try { parsedUrl = new URL(url); } catch { return null; }
+    if (!['http:', 'https:'].includes(parsedUrl.protocol) || /\/(?:slowdown|captcha|blocked|access-denied)\/?$/i.test(parsedUrl.pathname)) return null;
     const lowerUrl = url.toLowerCase();
-    const type = item.type || (/\.m3u8(?:[?#]|$)/i.test(lowerUrl) ? 'hls' : (/\.mpd(?:[?#]|$)/i.test(lowerUrl) ? 'dash' : undefined));
+    const type = inferMediaType(url, item.type);
     const explicitLanguage = item.audioLanguage ?? item.audio_language ?? item.language ?? item.lang;
     const subtitles = Array.isArray(item.subtitles) ? item.subtitles : undefined;
     const subtitleLanguages = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages : (subtitles ? [...new Set(subtitles.map(track => track?.language || track?.lang || track?.label).filter(Boolean))] : undefined);
     const audioLanguages = Array.isArray(item.audioLanguages) ? item.audioLanguages : (Array.isArray(item.languages) ? item.languages : undefined);
     const extracted = extractStreamMetadata(item);
-    return { ...item, ...extracted, url, quality: item.quality || 'Auto', ...(type ? { type } : {}), headers: item.headers && typeof item.headers === 'object' && Object.keys(item.headers).length
+    const codec = item.codec || item.videoCodec || item.video_codec || extracted.codec || extracted.videoCodec;
+    const languageIsCodec = typeof explicitLanguage === 'string' && /^(hevc|h\.?265|avc|h\.?264|av1|vp9|vp8)$/i.test(explicitLanguage.trim());
+    return { ...item, ...extracted, url, quality: item.quality || 'Auto', type, ...(codec || languageIsCodec ? { codec: codec || explicitLanguage } : {}), headers: item.headers && typeof item.headers === 'object' && Object.keys(item.headers).length
             ? item.headers
             : (item.request_headers && typeof item.request_headers === 'object' ? item.request_headers : {}),
-        ...(explicitLanguage ? { language: item.language || explicitLanguage, audioLanguage: item.audioLanguage || explicitLanguage, languageSource: item.languageSource || 'provider' } : {}),
+        ...(explicitLanguage && !languageIsCodec ? { language: item.language || explicitLanguage, audioLanguage: item.audioLanguage || explicitLanguage, languageSource: item.languageSource || 'provider' } : {}),
+        ...(languageIsCodec ? { language: null, audioLanguage: null } : {}),
         ...(audioLanguages ? { audioLanguages } : {}), ...(subtitleLanguages?.length ? { subtitleLanguages } : {}) };
 }
 
