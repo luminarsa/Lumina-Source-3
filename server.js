@@ -674,11 +674,11 @@ server.on('upgrade', (req, socket, head) => {
     let url;
     try { url = new URL(req.url, `http://${req.headers.host || 'localhost'}`); }
     catch { socket.destroy(); return; }
-    const movie = url.pathname.match(/^\\/api\\/v1\\/ws\\/streams\\/movie\\/(\\d+)$/);
-    const tv = url.pathname.match(/^\\/api\\/v1\\/ws\\/streams\\/tv\\/(\\d+)\\/(\\d+)\\/(\\d+)$/);
+    const movie = url.pathname.match(/^\/api\/v1\/ws\/streams\/movie\/(\d+)$/);
+    const tv = url.pathname.match(/^\/api\/v1\/ws\/streams\/tv\/(\d+)\/(\d+)\/(\d+)$/);
     if (!movie && !tv) { socket.destroy(); return; }
     if (!authorized(req)) {
-        socket.write('HTTP/1.1 401 Unauthorized\\r\\nConnection: close\\r\\n\\r\\n');
+        socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
         socket.destroy();
         return;
     }
@@ -691,7 +691,7 @@ server.on('upgrade', (req, socket, head) => {
             episode = positiveInteger(match[3], 'episode');
         }
     } catch {
-        socket.write('HTTP/1.1 400 Bad Request\\r\\nConnection: close\\r\\n\\r\\n');
+        socket.write('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
         socket.destroy();
         return;
     }
