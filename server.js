@@ -3,6 +3,7 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { Readable } from 'node:stream';
 import VylaSDK, { isProviderProxyUrl } from './src/sdk.js';
 import { runConcurrent } from './src/concurrent.js';
+import { WebSocketServer, WebSocket } from 'ws';
 
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.API_KEY || '';
@@ -602,6 +603,60 @@ async function handle(req, res) {
     }
 }
 
+
+async function streamBulkWebSocket(ws, sources, tmdbId, season, episode, clientIP, proxyBaseUrl) {
+    const requestId = randomUUID();
+    let connected = true;
+    ws.once('close', () => { connected = false; });
+    const send = (type, payload = {}) => {
+        if (!connected || ws.readyState !== WebSocket.OPEN) return false;
+        ws.send(JSON.stringify({ type, ...payload }));
+        return true;
+    };
+    send('request_started', {
+        requestId, provider: 'vyla-sdk', tmdbId,
+        ...(season !== null ? { season, episode } : {}),
+        totalResolvers: sources.length, concurrency: BULK_CONCURRENCY,
+    });
+    const heartbeat = setInterval(() => send('heartbeat'), 15000);
+    try {
+        const payload = await resolveBulk(
+            sources, tmdbId, season, episode, clientIP, proxyBaseUrl,
+            {
+                shouldContinue: () => connected,
+                onResult: async (result, progress) => {
+                    send('resolver_result', {
+                        requestId, provider: 'vyla-sdk',
+                        resolverId: result.source,
+                        sequence: progress.completed,
+                        completedResolvers: progress.completed,
+                        totalResolvers: progress.total,
+                        result,
+                    });
+                },
+            },
+        );
+        if (connected) send('complete', {
+            requestId, provider: 'vyla-sdk', tmdbId,
+            ...(season !== null ? { season, episode } : {}),
+            totalResolvers: payload.totalSources,
+            completedResolvers: payload.results.length,
+            successfulResolvers: payload.successfulSources,
+            failedResolvers: payload.failedSources,
+            uniqueStreamCount: payload.uniqueStreamCount,
+            success: payload.success,
+        });
+    } catch (error) {
+        send('stream_error', {
+            requestId, provider: 'vyla-sdk',
+            error: error.message || 'Incremental source resolution failed',
+        });
+    } finally {
+        clearInterval(heartbeat);
+        if (connected && ws.readyState === WebSocket.OPEN) ws.close(1000, 'complete');
+    }
+}
+
 const server = createServer((req, res) => {
     handle(req, res).catch(error => {
         console.error('[request-error]', error);
@@ -610,6 +665,55 @@ const server = createServer((req, res) => {
         } else {
             res.destroy();
         }
+    });
+});
+
+
+const websocketServer = new WebSocketServer({ noServer: true });
+server.on('upgrade', (req, socket, head) => {
+    let url;
+    try { url = new URL(req.url, `http://${req.headers.host || 'localhost'}`); }
+    catch { socket.destroy(); return; }
+    const movie = url.pathname.match(/^\\/api\\/v1\\/ws\\/streams\\/movie\\/(\\d+)$/);
+    const tv = url.pathname.match(/^\\/api\\/v1\\/ws\\/streams\\/tv\\/(\\d+)\\/(\\d+)\\/(\\d+)$/);
+    if (!movie && !tv) { socket.destroy(); return; }
+    if (!authorized(req)) {
+        socket.write('HTTP/1.1 401 Unauthorized\\r\\nConnection: close\\r\\n\\r\\n');
+        socket.destroy();
+        return;
+    }
+    const match = movie || tv;
+    let tmdbId, season = null, episode = null;
+    try {
+        tmdbId = positiveInteger(match[1], 'tmdbId');
+        if (tv) {
+            season = positiveInteger(match[2], 'season');
+            episode = positiveInteger(match[3], 'episode');
+        }
+    } catch {
+        socket.write('HTTP/1.1 400 Bad Request\\r\\nConnection: close\\r\\n\\r\\n');
+        socket.destroy();
+        return;
+    }
+    websocketServer.handleUpgrade(req, socket, head, ws => {
+        const available = sdk.getSources(true);
+        const sourceMap = new Map(available.map(source => [source.key.toLowerCase(), source]));
+        const requested = url.searchParams.get('sources');
+        const keys = requested
+            ? [...new Set(requested.split(',').map(value => value.trim().toLowerCase()).filter(Boolean))]
+            : null;
+        if (keys && keys.some(key => !sourceMap.has(key))) {
+            ws.send(JSON.stringify({ type: 'stream_error', error: 'One or more requested sources do not exist or are disabled' }));
+            ws.close(1008, 'Invalid sources');
+            return;
+        }
+        const sources = keys ? keys.map(key => sourceMap.get(key)) : available;
+        if (!sources.length) {
+            ws.send(JSON.stringify({ type: 'stream_error', error: 'The SDK has no enabled sources available' }));
+            ws.close(1008, 'No sources');
+            return;
+        }
+        streamBulkWebSocket(ws, sources, tmdbId, season, episode, req.socket.remoteAddress || null, publicBaseUrl(req));
     });
 });
 
